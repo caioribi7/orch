@@ -2,4 +2,6 @@
 //! Assim ela pode ser testada com `cargo test -p orch-core` e reaproveitada
 //! pelo ORCH Server (headless) no passo 8.
 
+pub mod agents;
+pub mod pty;
 pub mod storage;

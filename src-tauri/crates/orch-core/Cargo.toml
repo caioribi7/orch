@@ -9,6 +9,7 @@ description = "Núcleo do ORCH sem dependência de interface (armazenamento, e d
 serde = { version = "1", features = ["derive"] }
 dirs = "6"
 thiserror = "2"
+portable-pty = "0.9"
 
 [dev-dependencies]
 tempfile = "3"

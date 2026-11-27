@@ -1,10 +1,13 @@
 //! Backend do ORCH (Tauri 2).
 //!
-//! Passo 1: só a persistência em ~/.orch/. Nos próximos passos entram aqui os módulos de
-//! PTY (terminais), bridge entre agentes, git, etc. — cada um no seu arquivo.
+//! Aqui ficam só os "comandos" que a interface chama (invoke). A lógica mora no crate
+//! `orch-core`: armazenamento em ~/.orch/ (passo 1) e terminais/PTY + detecção de agentes (passo 2).
 
+use orch_core::agents;
+use orch_core::pty::{PtyError, PtyManager, SpawnOptions};
 use orch_core::storage::{Storage, StorageError};
-use tauri::{Manager, State};
+use tauri::ipc::{Channel, InvokeResponseBody};
+use tauri::{Manager, RunEvent, State};
 
 #[tauri::command]
 fn storage_read(store: State<'_, Storage>, path: String) -> Result<Option<String>, StorageError> {
@@ -26,6 +29,61 @@ fn storage_root(store: State<'_, Storage>) -> String {
     store.root().display().to_string()
 }
 
+// ---------- terminais ----------
+
+/// Abre um terminal. A saída vai em bytes crus por `on_data` (sem JSON, para ser barato);
+/// quando o processo termina, `on_exit` recebe o código de saída.
+#[tauri::command]
+fn pty_spawn(
+    pty: State<'_, PtyManager>,
+    id: String,
+    opts: SpawnOptions,
+    on_data: Channel<InvokeResponseBody>,
+    on_exit: Channel<Option<u32>>,
+) -> Result<Option<u32>, PtyError> {
+    pty.spawn(
+        &id,
+        opts,
+        move |bytes| {
+            let _ = on_data.send(InvokeResponseBody::Raw(bytes));
+        },
+        move |code| {
+            let _ = on_exit.send(code);
+        },
+    )
+}
+
+#[tauri::command]
+fn pty_write(pty: State<'_, PtyManager>, id: String, data: String) -> Result<(), PtyError> {
+    pty.write(&id, data.as_bytes())
+}
+
+#[tauri::command]
+fn pty_resize(pty: State<'_, PtyManager>, id: String, cols: u16, rows: u16) -> Result<(), PtyError> {
+    pty.resize(&id, cols, rows)
+}
+
+#[tauri::command]
+fn pty_kill(pty: State<'_, PtyManager>, id: String) -> Result<(), PtyError> {
+    pty.kill(&id)
+}
+
+/// A interface acabou de (re)carregar: nenhum terminal antigo tem mais dono, então encerra todos.
+#[tauri::command]
+fn pty_reset(pty: State<'_, PtyManager>) {
+    pty.kill_all();
+}
+
+#[tauri::command]
+fn agents_detect(commands: Vec<String>) -> Vec<(String, Option<String>)> {
+    agents::detect(&commands)
+}
+
+#[tauri::command]
+fn default_shell() -> String {
+    agents::default_shell()
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
@@ -34,9 +92,28 @@ pub fn run() {
         .setup(|app| {
             let root = Storage::default_root()?;
             app.manage(Storage::new(root));
+            app.manage(PtyManager::new());
             Ok(())
         })
-        .invoke_handler(tauri::generate_handler![storage_read, storage_write, storage_remove, storage_root])
-        .run(tauri::generate_context!())
-        .expect("erro ao iniciar o ORCH");
+        .invoke_handler(tauri::generate_handler![
+            storage_read,
+            storage_write,
+            storage_remove,
+            storage_root,
+            pty_spawn,
+            pty_write,
+            pty_resize,
+            pty_kill,
+            pty_reset,
+            agents_detect,
+            default_shell
+        ])
+        .build(tauri::generate_context!())
+        .expect("erro ao iniciar o ORCH")
+        .run(|app, event| {
+            // Ao fechar o ORCH, nenhum processo de terminal fica órfão.
+            if let RunEvent::Exit = event {
+                app.state::<PtyManager>().kill_all();
+            }
+        });
 }
