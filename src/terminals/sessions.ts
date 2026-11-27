@@ -27,6 +27,7 @@ import { notifyAttention } from "./notify";
 import { defaultShell } from "./presets";
 import { findRole } from "./roles";
 import { smartCopy } from "./text";
+import { bridgeEnv } from "@/bridge/listen";
 import { resolveScheme } from "./themeStore";
 
 export type TermState = "idle" | "starting" | "running" | "exited" | "error";
@@ -286,6 +287,8 @@ async function spawnOptions(s: Session, cfg: TerminalConfig) {
     ["ORCH_TERMINAL_ID", s.id],
     ["ORCH_WORKSPACE", ws?.name ?? ""],
   ];
+  // Ponte do ORCH (CLI `orch`): só no terminal local — WSL/SSH/Docker não enxergam 127.0.0.1 do app.
+  if (cfg.env.kind === "local") env.push(...(await bridgeEnv(s.id)));
   const role = findRole(cfg.roleId);
   let roleFile: string | undefined;
   if (role) {
@@ -630,4 +633,21 @@ async function pasteImage(s: Session, blob: Blob) {
   } catch (err) {
     toast(i18n.t("terminal.pasteImageFailed", { error: String(err) }));
   }
+}
+
+/**
+ * Escreve uma mensagem no terminal como se fosse colada (bracketed paste) e aperta Enter.
+ * Usado pela ponte para entregar mensagens entre agentes. Devolve false se o processo não está vivo.
+ */
+export function typeIntoTerminal(id: Id, text: string): boolean {
+  const s = sessions.get(id);
+  if (!s?.spawned || !isTauri) return false;
+  // Tira marcadores de colagem do próprio texto (senão ele "fecharia" a colagem antes da hora).
+  const clean = text.split("\x1b[200~").join("").split("\x1b[201~").join("").replace(/\r?\n/g, "\r");
+  s.attention.submit(Date.now());
+  scheduleQuiet(s);
+  void invoke("pty_write", { id, data: `\x1b[200~${clean}\x1b[201~` }).then(() =>
+    window.setTimeout(() => void invoke("pty_write", { id, data: "\r" }).catch(() => {}), 150),
+  );
+  return true;
 }

@@ -8,6 +8,7 @@ import {
   type LucideIcon,
   MousePointer2,
   Hand,
+  Cable,
   PenTool,
   SquareTerminal,
   StickyNote,
@@ -37,4 +38,5 @@ export const TOOLS: { id: Tool; icon: LucideIcon; shortcut: `tool.${Tool}` }[] =
   { id: "fileTree", icon: FolderTree, shortcut: "tool.fileTree" },
   { id: "portal", icon: Globe, shortcut: "tool.portal" },
   { id: "drawing", icon: PenTool, shortcut: "tool.drawing" },
+  { id: "connect", icon: Cable, shortcut: "tool.connect" },
 ];

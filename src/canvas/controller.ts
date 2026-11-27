@@ -307,7 +307,7 @@ export async function pasteClipboard(data: { text: string; image?: Blob }) {
   const at = pastePoint(a.c);
   const payload = org.parsePayload(data.text);
   if (payload) {
-    const r = org.pasteNodes(a.c.doc, payload.nodes, at);
+    const r = org.pasteNodes(a.c.doc, payload.nodes, at, payload.edges);
     store().commit(a.wsId, r.doc);
     store().setSelection(a.wsId, r.ids);
     return;

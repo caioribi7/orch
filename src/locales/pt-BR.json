@@ -81,7 +81,8 @@
       "text": "Texto",
       "fileTree": "Árvore de arquivos",
       "portal": "Portal",
-      "drawing": "Desenho"
+      "drawing": "Desenho",
+      "connect": "Conectar"
     },
     "theme": "Alternar tema",
     "designSystem": "Design system",
@@ -228,7 +229,11 @@
         "ungroup": "Desagrupar",
         "tidy": "Organizar seleção (grade, linha, coluna)",
         "binder": "Colocar notas selecionadas em um Binder",
-        "exportImage": "Exportar canvas (ou seleção) como imagem"
+        "exportImage": "Exportar canvas (ou seleção) como imagem",
+        "connect": "Ligar nós selecionados",
+        "nextLinked": "Próximo nó pelo cabo",
+        "prevLinked": "Nó anterior pelo cabo",
+        "chainNote": "Nova nota encadeada"
       },
       "tool": {
         "select": "Selecionar",
@@ -238,7 +243,8 @@
         "text": "Texto",
         "fileTree": "Árvore de arquivos",
         "portal": "Portal",
-        "drawing": "Desenho"
+        "drawing": "Desenho",
+        "connect": "Ferramenta Conectar"
       },
       "terminal": {
         "nextAttention": "Próximo terminal pedindo atenção",
@@ -476,5 +482,25 @@
     "copied": "Imagem copiada",
     "empty": "Nada para exportar",
     "failed": "Não deu para exportar: {{error}}"
+  },
+  "cables": {
+    "cut": "Cabo cortado",
+    "cutHint": "{{names}} — clique para cortar",
+    "tieHint": "Cable tie — arraste para mover, duplo clique desfaz",
+    "connectHint": "Arraste de um nó até outro para ligar · Esc sai",
+    "already": "Esses nós já estão ligados",
+    "noLinks": "Este nó não tem cabos",
+    "chainHint": "Selecione uma nota para encadear outra",
+    "popover": "Conexões de {{name}}",
+    "connections_one": "{{count}} conexão",
+    "connections_other": "{{count}} conexões",
+    "goTo": "Ir até ele",
+    "disconnect": "Desligar {{name}}",
+    "style": "Estilo dos cabos",
+    "rope": "Corda",
+    "circuit": "Circuito",
+    "chain": "Nova nota encadeada",
+    "connectTo": "Conectar…",
+    "skills": "Instalar a skill do ORCH nos agentes"
   }
 }

@@ -4,6 +4,7 @@
  * Performance: cada NodeView assina SÓ o seu próprio nó no store e é memoizado.
  * Mover um nó re-renderiza só ele; mover a câmera não re-renderiza nenhum.
  */
+import { CableBadge } from "./cables/ConnectionsPopover";
 import { createContext, memo, useContext, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Eye, EyeOff, Lock } from "lucide-react";
@@ -99,6 +100,7 @@ export const NodeView = memo(function NodeView({ wsId, id }: { wsId: Id; id: Id 
           </span>
         )}
         <span className="flex-1" />
+        <CableBadge wsId={wsId} id={id} />
         {term?.attention && (
           <span role="status" aria-label={t("terminal.attention")} title={t("terminal.attention")} className="size-2.5 rounded-full bg-attention shrink-0 animate-pulse" />
         )}

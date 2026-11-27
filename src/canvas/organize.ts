@@ -2,9 +2,10 @@
  * Organização do canvas (funções puras, testadas em canvas.test.ts):
  * grupos, alinhar, distribuir, Tidy e copiar/colar.
  */
-import { type CanvasDoc, type CanvasNode, GRID, type Id, newId } from "@/core/model";
+import { type CanvasDoc, type CanvasNode, type Edge, GRID, type Id, newId } from "@/core/model";
 import { type Point, type Rect, boundsOf } from "./camera";
 import { snapToGrid } from "./snap";
+import { edgesWithin, normalizeEdges, remapEdges } from "./cables/edges";
 
 export const GROUP_PAD = 24;
 
@@ -102,7 +103,7 @@ export function normalizeBinders(doc: CanvasDoc): CanvasDoc {
 
 /** Tudo que mantém o doc coerente (roda em todo setDoc/commit). */
 export function normalizeDoc(doc: CanvasDoc): CanvasDoc {
-  return normalizeGroups(normalizeBinders(doc));
+  return normalizeEdges(normalizeGroups(normalizeBinders(doc)));
 }
 
 /** Binder em que a nota está (ou undefined). */
@@ -319,6 +320,8 @@ export interface ClipPayload {
   orch: "canvas-nodes";
   version: 1;
   nodes: CanvasNode[];
+  /** Cabos entre os nós copiados. */
+  edges?: Edge[];
 }
 
 export function copyPayload(doc: CanvasDoc, ids: Id[]): ClipPayload {
@@ -326,7 +329,8 @@ export function copyPayload(doc: CanvasDoc, ids: Id[]): ClipPayload {
   const visible = doc.order.filter((id) => all.includes(id));
   const hidden = all.filter((id) => !doc.order.includes(id) && doc.nodes[id]);
   const nodes = [...visible, ...hidden].map((id) => doc.nodes[id]!);
-  return { orch: "canvas-nodes", version: 1, nodes };
+  const edges = edgesWithin(doc, all);
+  return { orch: "canvas-nodes", version: 1, nodes, ...(edges.length ? { edges } : {}) };
 }
 
 export function parsePayload(text: string): ClipPayload | null {
@@ -334,7 +338,8 @@ export function parsePayload(text: string): ClipPayload | null {
     const o = JSON.parse(text) as Partial<ClipPayload>;
     if (o?.orch !== "canvas-nodes" || !Array.isArray(o.nodes)) return null;
     const nodes = o.nodes.filter((n) => n && typeof n.id === "string" && typeof n.kind === "string" && Number.isFinite(n.x) && Number.isFinite(n.y));
-    return nodes.length ? { orch: "canvas-nodes", version: 1, nodes } : null;
+    const edges = Array.isArray(o.edges) ? o.edges.filter((e) => e && typeof e.a === "string" && typeof e.b === "string") : [];
+    return nodes.length ? { orch: "canvas-nodes", version: 1, nodes, edges } : null;
   } catch {
     return null;
   }
@@ -344,7 +349,7 @@ export function parsePayload(text: string): ClipPayload | null {
  * Coloca cópias dos nós com o canto superior esquerdo em `at`. Ids novos; grupos apontam para
  * as cópias dos membros. Notas viram cópias (o texto vem de `seedText`/`copyFrom`).
  */
-export function pasteNodes(doc: CanvasDoc, nodes: CanvasNode[], at: Point): { doc: CanvasDoc; ids: Id[] } {
+export function pasteNodes(doc: CanvasDoc, nodes: CanvasNode[], at: Point, edges: Edge[] = []): { doc: CanvasDoc; ids: Id[] } {
   if (!nodes.length) return { doc, ids: [] };
   const pageIds = new Set(nodes.flatMap((n) => n.binder?.pages ?? []));
   const plain = nodes.filter((n) => !isGroup(n) && !pageIds.has(n.id));
@@ -367,7 +372,7 @@ export function pasteNodes(doc: CanvasDoc, nodes: CanvasNode[], at: Point): { do
     nodes: { ...doc.nodes, ...Object.fromEntries(added.map((n) => [n.id, n])) },
     order: [...doc.order, ...added.map((n) => n.id)],
   };
-  const done = normalizeDoc(next);
+  const done = normalizeDoc(remapEdges(next, edges, map));
   return { doc: done, ids: added.filter((n) => done.order.includes(n.id)).map((n) => n.id) };
 }
 
@@ -388,7 +393,7 @@ export function duplicateNodes(doc: CanvasDoc, ids: Id[], offset: number): { doc
   const plain = p.nodes.filter((n) => !isGroup(n) && !pageIds.has(n.id));
   const b = boundsOf((plain.length ? plain : p.nodes).map(rectOf))!;
   // pasteNodes encaixa na grade; para deslocamento 0 (Alt+arrastar) usamos a posição exata.
-  const r = pasteNodes(doc, p.nodes, { x: b.x + offset, y: b.y + offset });
+  const r = pasteNodes(doc, p.nodes, { x: b.x + offset, y: b.y + offset }, p.edges);
   if (offset === 0) {
     const fix = snapToGrid(b.x) - b.x;
     const fixY = snapToGrid(b.y) - b.y;

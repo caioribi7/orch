@@ -1,4 +1,5 @@
 /** Casca do app: barra lateral | toolbar + canvas. Também liga todos os atalhos globais. */
+import * as cables from "@/canvas/cables/actions";
 import { exportCanvasImage } from "@/canvas/exportImage";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -89,6 +90,10 @@ function useGlobalShortcuts(toggleDesign: () => void, theme: "dark" | "light") {
       "canvas.tidy": ctl.tidySelection,
       "canvas.binder": ctl.binderSelection,
       "canvas.exportImage": () => void exportCanvasImage("file"),
+      "canvas.connect": cables.connectSelection,
+      "canvas.nextLinked": () => cables.jumpLinked(1),
+      "canvas.prevLinked": () => cables.jumpLinked(-1),
+      "canvas.chainNote": cables.chainNote,
       "draw.thinner": () => ctl.stepDrawWidth(-1),
       "draw.thicker": () => ctl.stepDrawWidth(1),
       "canvas.deselect": () => {

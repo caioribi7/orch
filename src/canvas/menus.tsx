@@ -1,4 +1,7 @@
 /** Itens de menu do canvas (botão direito / duplo clique no vazio) e extras por tipo de nó. */
+import { useApp } from "@/state/appStore";
+import { Cable, GitFork } from "lucide-react";
+import * as cables from "./cables/actions";
 import { BookMarked, ClipboardPaste, Copy, FilePlus, FolderPlus, FolderOpen, Group, ImageDown, Plus, RotateCcw, Save, Stamp, Type, Ungroup } from "lucide-react";
 import type { DrawConfig } from "@/core/model";
 import { DRAW_COLORS, WIDTHS } from "./draw/drawStore";
@@ -22,7 +25,7 @@ const t = i18n.t.bind(i18n);
 
 /** "Adicionar aqui": presets de terminal, os outros tipos, arquivos e pasta. */
 export function addMenuItems(at: Point): MenuItem[] {
-  const kinds = TOOLS.filter((x) => x.id !== "select" && x.id !== "hand" && x.id !== "terminal");
+  const kinds = TOOLS.filter((x) => x.id !== "select" && x.id !== "hand" && x.id !== "terminal" && x.id !== "connect");
   return [
     { type: "label", label: t("canvas.menu.terminal") },
     ...PRESETS.filter((p) => p.id !== "custom").map<MenuItem>((p) => {
@@ -41,7 +44,7 @@ export function addMenuItems(at: Point): MenuItem[] {
     { type: "label", label: t("canvas.menu.add") },
     ...kinds.map<MenuItem>((x) => {
       const Icon = KIND_META[x.id as keyof typeof KIND_META].icon;
-      return { label: t(`toolbar.tools.${x.id}`), icon: <Icon size={14} />, shortcut: shortcutLabel(x.shortcut), onSelect: () => ctl.addNodeAt(x.id as Exclude<typeof x.id, "select" | "hand">, at) };
+      return { label: t(`toolbar.tools.${x.id}`), icon: <Icon size={14} />, shortcut: shortcutLabel(x.shortcut), onSelect: () => ctl.addNodeAt(x.id as Exclude<typeof x.id, "select" | "hand" | "connect">, at) };
     }),
     { label: t("canvas.kinds.binder"), icon: <BookMarked size={14} />, onSelect: () => ctl.addNodeAt("binder", at) },
     ...(isTauri
@@ -69,6 +72,18 @@ export function canvasMenuItems(at: Point): MenuItem[] {
     { type: "separator" },
     { label: t("exportImage.save"), icon: <ImageDown size={14} />, shortcut: shortcutLabel("canvas.exportImage"), onSelect: () => void exportCanvasImage("file") },
     { label: t("exportImage.copy"), icon: <Copy size={14} />, onSelect: () => void exportCanvasImage("clipboard") },
+    { type: "separator" },
+    { type: "label", label: t("cables.style") },
+    ...(["rope", "circuit"] as const).map<MenuItem>((s) => ({
+      label: t(`cables.${s}`),
+      checked: (useApp.getState().ui.cableStyle ?? "rope") === s,
+      onSelect: () => useApp.getState().setUi({ cableStyle: s }),
+    })),
+    {
+      label: t("cables.skills"),
+      checked: useApp.getState().ui.installSkills !== false,
+      onSelect: () => useApp.getState().setUi({ installSkills: useApp.getState().ui.installSkills === false }),
+    },
   ];
 }
 
@@ -81,6 +96,12 @@ function commit(wsId: Id, id: Id, fn: (n: CanvasNode) => CanvasNode) {
 export function nodeExtraItems(wsId: Id, node: CanvasNode, selection: Id[]): MenuItem[] {
   const items: MenuItem[] = [];
   const doc = useCanvas.getState().canvases[wsId]?.doc;
+  if (node.kind !== "group") {
+    const multi = selection.filter((id) => doc?.nodes[id]?.kind !== "group").length >= 2;
+    items.push({ label: t(multi ? "shortcuts.desc.canvas.connect" : "cables.connectTo"), icon: <Cable size={14} />, shortcut: shortcutLabel("canvas.connect"), onSelect: cables.connectSelection });
+  }
+  if (node.kind === "note" || node.kind === "text")
+    items.push({ label: t("cables.chain"), icon: <GitFork size={14} />, shortcut: shortcutLabel("canvas.chainNote"), onSelect: cables.chainNote });
   const inGroup = !!doc && Object.values(doc.nodes).some((g) => g.group?.members.includes(node.id));
   if (selection.filter((id) => doc?.nodes[id]?.kind === "note").length >= 1 && node.kind === "note")
     items.push({ label: t("binder.putIn"), icon: <BookMarked size={14} />, shortcut: shortcutLabel("canvas.binder"), onSelect: ctl.binderSelection });

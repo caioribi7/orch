@@ -81,7 +81,8 @@
       "text": "Text",
       "fileTree": "File tree",
       "portal": "Portal",
-      "drawing": "Drawing"
+      "drawing": "Drawing",
+      "connect": "Connect"
     },
     "theme": "Toggle theme",
     "designSystem": "Design system",
@@ -228,7 +229,11 @@
         "ungroup": "Ungroup",
         "tidy": "Tidy selection (grid, row, column)",
         "binder": "Put selected notes in a Binder",
-        "exportImage": "Export canvas (or selection) as image"
+        "exportImage": "Export canvas (or selection) as image",
+        "connect": "Connect selected nodes",
+        "nextLinked": "Next node along the cable",
+        "prevLinked": "Previous node along the cable",
+        "chainNote": "New chained note"
       },
       "tool": {
         "select": "Select",
@@ -238,7 +243,8 @@
         "text": "Text",
         "fileTree": "File tree",
         "portal": "Portal",
-        "drawing": "Drawing"
+        "drawing": "Drawing",
+        "connect": "Connect tool"
       },
       "terminal": {
         "nextAttention": "Next terminal needing attention",
@@ -476,5 +482,25 @@
     "copied": "Image copied",
     "empty": "Nothing to export",
     "failed": "Could not export: {{error}}"
+  },
+  "cables": {
+    "cut": "Cable cut",
+    "cutHint": "{{names}} — click to cut",
+    "tieHint": "Cable tie — drag to move, double-click to undo",
+    "connectHint": "Drag from one node to another to connect · Esc exits",
+    "already": "These nodes are already connected",
+    "noLinks": "This node has no cables",
+    "chainHint": "Select a note to chain another one",
+    "popover": "Connections of {{name}}",
+    "connections_one": "{{count}} connection",
+    "connections_other": "{{count}} connections",
+    "goTo": "Go to it",
+    "disconnect": "Disconnect {{name}}",
+    "style": "Cable style",
+    "rope": "Rope",
+    "circuit": "Circuit",
+    "chain": "New chained note",
+    "connectTo": "Connect…",
+    "skills": "Install the ORCH skill in agents"
   }
 }

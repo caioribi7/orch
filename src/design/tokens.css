@@ -230,3 +230,25 @@ textarea,
 .orch-md .hljs-title, .orch-md .hljs-function, .orch-md .hljs-section { color: var(--orch-signal); }
 .orch-md .hljs-type, .orch-md .hljs-class { color: #a78bfa; }
 [data-theme="light"] .orch-md .hljs-string, [data-theme="light"] .orch-md .hljs-attr { color: #14945f; }
+
+/* ---------- Cabos ---------- */
+.orch-cable-vis {
+  stroke: var(--orch-signal);
+  stroke-opacity: 0.75;
+  transition: stroke 120ms;
+}
+.orch-cable:hover .orch-cable-vis {
+  stroke: var(--orch-danger);
+  stroke-opacity: 1;
+}
+.orch-cable-flow {
+  stroke-dasharray: 1 9;
+  stroke-linecap: round;
+  stroke-opacity: 1;
+  animation: orch-cable-flow 0.6s linear infinite;
+}
+@keyframes orch-cable-flow {
+  to {
+    stroke-dashoffset: -10;
+  }
+}

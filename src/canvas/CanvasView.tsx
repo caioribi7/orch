@@ -40,6 +40,12 @@ import { dropPaths } from "@/terminals/sessions";
 import { SelectionBar } from "./SelectionBar";
 import { Minimap } from "./Minimap";
 import { ZoomControls } from "./ZoomControls";
+import { CableLayer } from "./cables/CableLayer";
+import { ConnectionsPopover } from "./cables/ConnectionsPopover";
+import { connectNodes } from "./cables/actions";
+import { cablePolylines } from "./cables/cableStore";
+import { tieEdges } from "./cables/edges";
+import { anchorOn, crossing } from "./cables/physics";
 
 type Gesture =
   | { kind: "pan"; start: Point; cam0: { x: number; y: number }; moved: boolean; button: number }
@@ -47,7 +53,9 @@ type Gesture =
   | { kind: "insert"; start: Point }
   | { kind: "move"; start: Point; ids: Id[]; origin: CanvasDoc; before: CanvasDoc }
   | { kind: "resize"; start: Point; id: Id; handle: ops.Handle; origin: Rect; before: CanvasDoc }
-  | { kind: "draw"; points: Pt[] };
+  | { kind: "draw"; points: Pt[] }
+  | { kind: "connect"; from: Id }
+  | { kind: "tie"; start: Point; end: Point };
 
 const DRAG_THRESHOLD = 4;
 
@@ -61,7 +69,15 @@ export function CanvasView({ ws }: { ws: Workspace }) {
   const spaceDown = useRef(false);
   const [spaceHeld, setSpaceHeld] = useState(false);
   const [panning, setPanning] = useState(false);
-  const [overlay, setOverlay] = useState<{ box?: Rect; insert?: Rect; guides?: Guide[]; dropBinder?: Rect }>({});
+  const [overlay, setOverlay] = useState<{
+    box?: Rect;
+    insert?: Rect;
+    guides?: Guide[];
+    dropBinder?: Rect;
+    /** Linha em coordenadas de mundo (cabo sendo criado ou traço do cable tie). */
+    line?: { a: Point; b: Point; tie?: boolean };
+    target?: Rect;
+  }>({});
   const [draft, setDraft] = useState<CanvasNode | null>(null);
 
   useEffect(() => {
@@ -261,6 +277,26 @@ export function CanvasView({ ws }: { ws: Workspace }) {
     };
   }, [wsId, get, local, t]);
 
+  // Ferramenta Conectar: arrastar de um nó (qualquer parte dele) até outro.
+  const onPointerDownCapture = (e: React.PointerEvent) => {
+    if (tool !== "connect" || e.button !== 0 || spaceDown.current) return;
+    const el = (e.target as HTMLElement).closest?.("[data-node]") as HTMLElement | null;
+    const from = el?.dataset.node;
+    if (!from) return;
+    e.stopPropagation();
+    e.preventDefault();
+    viewportRef.current!.setPointerCapture(e.pointerId);
+    gesture.current = { kind: "connect", from };
+  };
+
+  const nodeUnder = (e: { clientX: number; clientY: number }, skip: Id): Id | undefined => {
+    for (const el of document.elementsFromPoint(e.clientX, e.clientY)) {
+      const id = (el as HTMLElement).closest?.("[data-node]")?.getAttribute("data-node");
+      if (id && id !== skip) return id;
+    }
+    return undefined;
+  };
+
   // ---------- gestos que começam no fundo ----------
   const onPointerDown = (e: React.PointerEvent) => {
     const c = get();
@@ -280,11 +316,16 @@ export function CanvasView({ ws }: { ws: Workspace }) {
     viewportRef.current!.focus({ preventScroll: true });
     viewportRef.current!.setPointerCapture(e.pointerId);
     const w = screenToWorld(c.camera, p);
-    if (tool === "select") {
+    if (tool === "select" && e.altKey) {
+      // Alt + traço curto por cima de cordas = cable tie
+      gesture.current = { kind: "tie", start: w, end: w };
+    } else if (tool === "select") {
       gesture.current = { kind: "box", start: w, base: e.shiftKey ? c.selection : [] };
       if (!e.shiftKey) useCanvas.getState().setSelection(wsId, []);
     } else if (tool === "drawing") {
       gesture.current = { kind: "draw", points: [{ ...w, p: e.pointerType === "pen" ? e.pressure || 0.5 : 0.5 }] };
+      useCanvas.getState().setSelection(wsId, []);
+    } else if (tool === "connect") {
       useCanvas.getState().setSelection(wsId, []);
     } else {
       gesture.current = { kind: "insert", start: w };
@@ -322,6 +363,18 @@ export function CanvasView({ ws }: { ws: Workspace }) {
       }
       case "insert":
         setOverlay({ insert: rectFromPoints(g.start, w) });
+        return;
+      case "connect": {
+        const src = c.doc.nodes[g.from];
+        if (!src) return;
+        const tid = nodeUnder(e, g.from);
+        const target = tid ? c.doc.nodes[tid] : undefined;
+        setOverlay({ line: { a: anchorOn(ops.nodeRect(src), w), b: w }, ...(target ? { target: ops.nodeRect(target) } : {}) });
+        return;
+      }
+      case "tie":
+        g.end = w;
+        setOverlay({ line: { a: g.start, b: w, tie: true } });
         return;
       case "draw": {
         const shape = useDraw.getState().shape;
@@ -393,13 +446,31 @@ export function CanvasView({ ws }: { ws: Workspace }) {
       case "insert": {
         const w = screenToWorld(c.camera, local(e));
         const r = rectFromPoints(g.start, w);
-        const kind = tool as Exclude<typeof tool, "select" | "hand">;
+        const kind = tool as Exclude<typeof tool, "select" | "hand" | "connect">;
         const small = r.w * c.camera.zoom < 12 && r.h * c.camera.zoom < 12;
         const node = ops.makeNode(kind, small ? { x: g.start.x, y: g.start.y } : r, ctl.defaultTitle(kind, c.doc));
         if (kind === "text") node.text = { content: "", size: 20 };
         useCanvas.getState().commit(wsId, ops.addNode(c.doc, node));
         useCanvas.getState().setSelection(wsId, [node.id]);
         useCanvas.getState().setTool("select");
+        return;
+      }
+      case "connect": {
+        const to = nodeUnder(e, g.from);
+        if (to) connectNodes(wsId, g.from, [to]);
+        return;
+      }
+      case "tie": {
+        const hits: { id: Id; at: Point }[] = [];
+        for (const id of Object.keys(c.doc.edges ?? {})) {
+          const line = cablePolylines.get(id);
+          const at = line && crossing(g.start, g.end, line);
+          if (at) hits.push({ id, at });
+        }
+        if (hits.length >= 2) {
+          const at = { x: hits.reduce((s, h) => s + h.at.x, 0) / hits.length, y: hits.reduce((s, h) => s + h.at.y, 0) / hits.length };
+          useCanvas.getState().commit(wsId, tieEdges(c.doc, hits.map((h) => h.id), at));
+        }
         return;
       }
       case "draw": {
@@ -472,6 +543,7 @@ export function CanvasView({ ws }: { ws: Workspace }) {
         data-canvas-viewport
         className="relative flex-1 overflow-hidden outline-none"
         style={{ ...bgStyle, cursor, touchAction: "none" }}
+        onPointerDownCapture={onPointerDownCapture}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}
@@ -490,6 +562,7 @@ export function CanvasView({ ws }: { ws: Workspace }) {
           className="absolute left-0 top-0 origin-top-left will-change-transform"
           style={{ transform: `translate(${camera.x}px, ${camera.y}px) scale(${camera.zoom})` }}
         >
+          <CableLayer wsId={wsId} />
           <NodeLayer wsId={wsId} />
           {draft?.draw && (
             <div className="pointer-events-none absolute left-0 top-0" style={{ transform: `translate(${draft.x}px, ${draft.y}px)`, width: draft.w, height: draft.h }}>
@@ -500,6 +573,23 @@ export function CanvasView({ ws }: { ws: Workspace }) {
 
         {overlay.box && (
           <div className="pointer-events-none absolute border border-signal bg-signal-soft rounded-xs" style={toScreen(overlay.box)} />
+        )}
+        {overlay.target && (
+          <div className="pointer-events-none absolute rounded-lg border-2 border-signal" style={toScreen(overlay.target)} />
+        )}
+        {overlay.line && (
+          <svg className="pointer-events-none absolute inset-0 size-full" aria-hidden>
+            <line
+              x1={overlay.line.a.x * camera.zoom + camera.x}
+              y1={overlay.line.a.y * camera.zoom + camera.y}
+              x2={overlay.line.b.x * camera.zoom + camera.x}
+              y2={overlay.line.b.y * camera.zoom + camera.y}
+              stroke={overlay.line.tie ? "var(--orch-attention)" : "var(--orch-signal)"}
+              strokeWidth={2}
+              strokeDasharray="6 5"
+              strokeLinecap="round"
+            />
+          </svg>
         )}
         {overlay.dropBinder && (
           <div className="pointer-events-none absolute rounded-lg border-2 border-accent bg-accent-soft" style={toScreen(overlay.dropBinder)} />
@@ -518,9 +608,10 @@ export function CanvasView({ ws }: { ws: Workspace }) {
         <SelectionBar wsId={wsId} camera={camera} hidden={!!overlay.box || !!overlay.guides || panning} />
 
         {tool === "drawing" && <DrawPalette />}
+        <ConnectionsPopover />
         {tool !== "select" && tool !== "hand" && tool !== "drawing" && (
           <div className="pointer-events-none absolute top-3 left-1/2 -translate-x-1/2 px-3 h-8 flex items-center rounded-md bg-glass border border-line text-xs text-fg-2 backdrop-blur">
-            {t("toolbar.insertHint")}
+            {t(tool === "connect" ? "cables.connectHint" : "toolbar.insertHint")}
           </div>
         )}
 

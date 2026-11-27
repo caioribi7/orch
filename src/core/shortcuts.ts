@@ -43,6 +43,10 @@ export const SHORTCUTS = [
   { id: "canvas.tidy", group: "canvas", keys: ["Mod+Shift+T"] },
   { id: "canvas.binder", group: "canvas", keys: ["Mod+Shift+B"] },
   { id: "canvas.exportImage", group: "canvas", keys: ["Mod+Shift+E"] },
+  { id: "canvas.connect", group: "canvas", keys: ["Mod+L"] },
+  { id: "canvas.nextLinked", group: "canvas", keys: ["Mod+Alt+ArrowRight"] },
+  { id: "canvas.prevLinked", group: "canvas", keys: ["Mod+Alt+ArrowLeft"] },
+  { id: "canvas.chainNote", group: "canvas", keys: ["Mod+Alt+N"], whileTyping: true },
   { id: "canvas.deselect", group: "canvas", keys: ["Escape"] },
   { id: "canvas.zoomIn", group: "canvas", keys: ["Mod+=", "Mod+Shift+="] },
   { id: "canvas.zoomOut", group: "canvas", keys: ["Mod+-"] },
@@ -79,6 +83,7 @@ export const SHORTCUTS = [
   { id: "tool.fileTree", group: "tools", keys: ["F"] },
   { id: "tool.portal", group: "tools", keys: ["P"] },
   { id: "tool.drawing", group: "tools", keys: ["B"] },
+  { id: "tool.connect", group: "tools", keys: ["C"] },
   { id: "draw.thinner", group: "tools", keys: ["["] },
   { id: "draw.thicker", group: "tools", keys: ["]"] },
 ] as const satisfies readonly ShortcutDef[];
