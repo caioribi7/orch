@@ -11,6 +11,7 @@ import { migrateCanvas, migrateState } from "@/core/migrations";
 import { debounced, readJson, removePath, writeJson } from "@/core/storage";
 import { toStateFile, useApp } from "./appStore";
 import { useCanvas } from "./canvasStore";
+import { flushNotes } from "@/notes/noteStore";
 import { markForSeed, seedCanvas } from "./seed";
 
 const canvasPath = (id: Id) => `workspaces/${id}/canvas.json`;
@@ -93,5 +94,6 @@ export async function startPersistence(): Promise<void> {
   window.addEventListener("beforeunload", () => {
     saveState.flush();
     for (const s of canvasSavers.values()) s.flush();
+    flushNotes();
   });
 }

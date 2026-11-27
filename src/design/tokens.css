@@ -185,3 +185,48 @@ textarea,
 [data-canvas-viewport]:focus-visible {
   outline: none;
 }
+
+/* ---------- Nota formatada (Markdown) ---------- */
+.orch-md {
+  font-family: var(--note-font);
+  font-size: var(--note-size, 14px);
+  line-height: 1.6;
+  color: var(--orch-fg);
+  user-select: text;
+  overflow-wrap: anywhere;
+}
+.orch-md > :first-child { margin-top: 0; }
+.orch-md h1, .orch-md h2, .orch-md h3, .orch-md h4 { font-weight: 700; line-height: 1.25; margin: 1em 0 0.45em; }
+.orch-md h1 { font-size: 1.5em; }
+.orch-md h2 { font-size: 1.25em; }
+.orch-md h3 { font-size: 1.08em; }
+.orch-md p, .orch-md ul, .orch-md ol, .orch-md pre, .orch-md table, .orch-md blockquote { margin: 0 0 0.75em; }
+.orch-md ul, .orch-md ol { padding-left: 1.4em; }
+.orch-md ul { list-style: disc; }
+.orch-md ol { list-style: decimal; }
+.orch-md li > input[type="checkbox"] { margin-right: 0.35em; accent-color: var(--orch-signal); }
+.orch-md a { color: var(--orch-signal); text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
+.orch-md strong { font-weight: 700; }
+.orch-md em { font-style: italic; }
+.orch-md blockquote { border-left: 3px solid var(--orch-accent); padding-left: 0.8em; color: var(--orch-fg-2); }
+.orch-md hr { border: 0; border-top: 1px solid var(--orch-line); margin: 1em 0; }
+.orch-md code { font-family: "JetBrains Mono Variable", "JetBrains Mono", monospace; font-size: 0.88em; background: var(--orch-surface-2); padding: 0.1em 0.35em; border-radius: 4px; }
+.orch-md pre { background: var(--orch-surface); border: 1px solid var(--orch-line-soft); border-radius: 8px; padding: 0.7em 0.9em; overflow-x: auto; }
+.orch-md pre code { background: none; padding: 0; font-size: 0.85em; }
+.orch-md table { border-collapse: collapse; display: block; overflow-x: auto; max-width: 100%; }
+.orch-md th, .orch-md td { border: 1px solid var(--orch-line); padding: 0.3em 0.6em; text-align: left; }
+.orch-md th { background: var(--orch-surface-2); font-weight: 700; }
+.orch-md img { max-width: 100%; border-radius: 6px; }
+.orch-md .math-block { overflow-x: auto; margin: 0 0 0.75em; }
+.orch-md .mermaid-src { margin: 0 0 0.75em; }
+.orch-md .mermaid-src svg { max-width: 100%; height: auto; }
+.orch-md .mermaid-error { color: var(--orch-danger); font-size: 0.85em; }
+.orch-md .empty { color: var(--orch-fg-3); }
+/* Código: cores do highlight.js com os tokens do ORCH */
+.orch-md .hljs-keyword, .orch-md .hljs-selector-tag, .orch-md .hljs-built_in { color: var(--orch-accent); }
+.orch-md .hljs-string, .orch-md .hljs-attr, .orch-md .hljs-template-variable { color: #3ddc97; }
+.orch-md .hljs-number, .orch-md .hljs-literal { color: var(--orch-attention); }
+.orch-md .hljs-comment, .orch-md .hljs-quote { color: var(--orch-fg-3); font-style: italic; }
+.orch-md .hljs-title, .orch-md .hljs-function, .orch-md .hljs-section { color: var(--orch-signal); }
+.orch-md .hljs-type, .orch-md .hljs-class { color: #a78bfa; }
+[data-theme="light"] .orch-md .hljs-string, [data-theme="light"] .orch-md .hljs-attr { color: #14945f; }

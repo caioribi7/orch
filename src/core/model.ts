@@ -32,6 +32,38 @@ export interface CanvasNode {
   locked?: boolean;
   /** Só para kind = "terminal": como abrir o processo. Ausente = mostra o Quick Start. */
   term?: TerminalConfig;
+  /** kind = "note": o texto mora num arquivo .md (ver notes/noteStore.ts). */
+  note?: NoteConfig;
+  /** kind = "text": bloco de texto livre (o texto fica no próprio canvas). */
+  text?: TextConfig;
+  /** kind = "file" (mídia) e "fileTree" (pasta): caminho no disco. */
+  file?: { path: string };
+  /** kind = "group": ids dos membros. A moldura se ajusta sozinha em volta deles. */
+  group?: { members: Id[] };
+}
+
+export interface NoteConfig {
+  /** Caminho absoluto de um .md/.txt externo. Ausente = ~/.orch/workspaces/<ws>/notes/<id>.md */
+  path?: string;
+  /** Conteúdo travado: dá para ler, não para editar (agentes também só leem). */
+  readOnly?: boolean;
+  /** Título fixo (renomeado à mão). Sem isso, o título segue a 1ª linha da nota. */
+  fixedTitle?: boolean;
+  mode?: "raw" | "view";
+  fontFamily?: string;
+  fontSize?: number;
+  /** Conteúdo inicial de uma cópia (duplicar/colar), gravado no arquivo no primeiro carregamento. */
+  seedText?: string;
+  /** Cópia de outra nota: o texto inicial vem do arquivo dela (lido no primeiro carregamento). */
+  copyFrom?: { wsId?: Id; id: Id; path?: string };
+}
+
+export interface TextConfig {
+  content: string;
+  size: number;
+  color?: string;
+  align?: "left" | "center" | "right";
+  bold?: boolean;
 }
 
 /** Onde o processo roda. `target` = distro (WSL), host (SSH) ou contêiner (Docker). */
