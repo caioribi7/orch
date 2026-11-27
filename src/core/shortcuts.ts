@@ -7,7 +7,7 @@
  *   (Settings → Atalhos, passo 8) é só trocar `overrides`, sem mexer em componente nenhum.
  */
 
-export type ShortcutGroup = "app" | "workspace" | "canvas" | "tools";
+export type ShortcutGroup = "app" | "workspace" | "canvas" | "terminal" | "tools";
 
 export interface ShortcutDef {
   id: string;
@@ -54,6 +54,9 @@ export const SHORTCUTS = [
   { id: "canvas.nudgeRight", group: "canvas", keys: ["ArrowRight", "Shift+ArrowRight"] },
   { id: "canvas.nudgeUp", group: "canvas", keys: ["ArrowUp", "Shift+ArrowUp"] },
   { id: "canvas.nudgeDown", group: "canvas", keys: ["ArrowDown", "Shift+ArrowDown"] },
+  // Terminais (funcionam com o foco dentro do terminal)
+  { id: "terminal.nextAttention", group: "terminal", keys: ["Mod+Shift+A"], whileTyping: true },
+  { id: "terminal.attentionList", group: "terminal", keys: ["Mod+Alt+A"], whileTyping: true },
   // Ferramentas (tecla única, só quando nada está sendo digitado)
   { id: "tool.select", group: "tools", keys: ["V"] },
   { id: "tool.hand", group: "tools", keys: ["H"] },

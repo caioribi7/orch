@@ -53,6 +53,7 @@ export function defaultState(): AppStateFile {
     activeHubId: hub.id,
     activeWorkspaceId: ws.id,
     ui: { theme: "dark", locale: "pt-BR", sidebarCollapsed: false, minimapVisible: true },
+    roles: [],
   };
 }
 
@@ -87,6 +88,7 @@ export function migrateState(raw: unknown): AppStateFile {
     activeHubId,
     activeWorkspaceId,
     ui: { ...base.ui, ...(r.ui ?? {}) },
+    roles: Array.isArray(r.roles) ? r.roles.filter((x) => x && typeof x.id === "string") : [],
   };
 }
 

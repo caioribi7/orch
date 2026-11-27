@@ -138,7 +138,8 @@
       "app": "App",
       "workspace": "Workspaces",
       "canvas": "Canvas",
-      "tools": "Tools"
+      "tools": "Tools",
+      "terminal": "Terminals"
     },
     "desc": {
       "app": {
@@ -184,6 +185,10 @@
         "fileTree": "File tree",
         "portal": "Portal",
         "drawing": "Drawing"
+      },
+      "terminal": {
+        "nextAttention": "Next terminal needing attention",
+        "attentionList": "List terminals needing attention"
       }
     }
   },
@@ -192,5 +197,82 @@
     "reviewer": "Reviewer",
     "plan": "Plan",
     "welcome": "Welcome to ORCH"
+  },
+  "terminal": {
+    "browserOnly": "Real terminals only run in the desktop app (pnpm tauri dev).",
+    "exited": "process exited (code {{code}})",
+    "failed": "could not open the terminal",
+    "restart": "Restart",
+    "lift": "Lift",
+    "unlift": "Back to canvas",
+    "lifted": "Terminal lifted. Double-click the panel header to put it back.",
+    "search": "Search terminal",
+    "prevMatch": "Previous",
+    "nextMatch": "Next",
+    "attention": "Needs attention",
+    "noAttention": "No terminal needs attention",
+    "env": {
+      "local": "Local",
+      "wsl": "WSL",
+      "ssh": "SSH",
+      "docker": "Docker exec"
+    },
+    "target": {
+      "wsl": "Distro",
+      "ssh": "Host",
+      "docker": "Container"
+    },
+    "targetPlaceholder": {
+      "wsl": "Ubuntu (empty = default)",
+      "ssh": "user@server or ~/.ssh/config alias",
+      "docker": "container name or id"
+    },
+    "qs": {
+      "agent": "Agent",
+      "installed": "installed",
+      "missing": "not found",
+      "command": "Command",
+      "customPlaceholder": "e.g. aider --model sonnet",
+      "notFoundHint": "“{{cmd}}” is not on PATH. Install the CLI or use Custom with the full path.",
+      "env": "Environment",
+      "cwd": "Directory",
+      "cwdPlaceholder": "empty = workspace directory",
+      "role": "Role",
+      "noRole": "No role",
+      "start": "Start"
+    }
+  },
+  "roles": {
+    "title": "Roles",
+    "manage": "Manage roles",
+    "new": "New role",
+    "newName": "New role",
+    "name": "Name",
+    "instructions": "Instructions",
+    "instructionsHint": "Saved to ~/.orch/roles/<id>.md; the terminal gets ORCH_ROLE and ORCH_ROLE_FILE.",
+    "builtinHint": "Built-in ORCH role (read-only). Create a new one to customize.",
+    "builtinTag": "built-in",
+    "builtin": {
+      "lead": {
+        "name": "Lead",
+        "instructions": "You coordinate the work. Break the goal into small tasks, delegate to the other agents, track progress and integrate the results. Don't implement alone what can be delegated."
+      },
+      "builder": {
+        "name": "Builder",
+        "instructions": "You implement. Make small, focused changes for the task you got, run the tests and report what changed and what is left."
+      },
+      "reviewer": {
+        "name": "Reviewer",
+        "instructions": "You review. Read the diff carefully, look for bugs, edge cases and security risks. Point to concrete problems with file and line; don't rewrite the code."
+      },
+      "tester": {
+        "name": "Tester",
+        "instructions": "You test. Write and run tests for what was implemented, reproduce reported bugs and report objective results."
+      },
+      "docs": {
+        "name": "Writer",
+        "instructions": "You document. Keep the README, guides and comments clear and up to date with what the team shipped."
+      }
+    }
   }
 }

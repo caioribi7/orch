@@ -3,7 +3,7 @@
  * Persistido em ~/.orch/state.json (ver state/persist.ts).
  */
 import { create } from "zustand";
-import { type AppStateFile, type Hub, type Id, type UiPrefs, type Workspace, newId } from "@/core/model";
+import { type AppStateFile, type Hub, type Id, type Role, type UiPrefs, type Workspace, newId } from "@/core/model";
 import { defaultState, defaultWorkspace } from "@/core/migrations";
 
 interface AppState extends AppStateFile {
@@ -26,6 +26,9 @@ interface AppState extends AppStateFile {
   reorderHub(id: Id, beforeId: Id | null): void;
 
   setUi(patch: Partial<UiPrefs>): void;
+
+  saveRole(role: Role): void;
+  deleteRole(id: Id): void;
 }
 
 export function toStateFile(s: AppStateFile): AppStateFile {
@@ -36,6 +39,7 @@ export function toStateFile(s: AppStateFile): AppStateFile {
     activeHubId: s.activeHubId,
     activeWorkspaceId: s.activeWorkspaceId,
     ui: s.ui,
+    roles: s.roles,
   };
 }
 
@@ -167,6 +171,16 @@ export const useApp = create<AppState>()((set, get) => ({
 
   setUi(patch) {
     set((s) => ({ ui: { ...s.ui, ...patch } }));
+  },
+
+  saveRole(role) {
+    set((s) => ({
+      roles: s.roles.some((r) => r.id === role.id) ? s.roles.map((r) => (r.id === role.id ? role : r)) : [...s.roles, role],
+    }));
+  },
+
+  deleteRole(id) {
+    set((s) => ({ roles: s.roles.filter((r) => r.id !== id) }));
   },
 }));
 

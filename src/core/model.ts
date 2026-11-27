@@ -30,6 +30,31 @@ export interface CanvasNode {
   /** Cor de destaque opcional (hex). Sem cor = usa a cor padrão do tipo. */
   color?: string;
   locked?: boolean;
+  /** Só para kind = "terminal": como abrir o processo. Ausente = mostra o Quick Start. */
+  term?: TerminalConfig;
+}
+
+/** Onde o processo roda. `target` = distro (WSL), host (SSH) ou contêiner (Docker). */
+export type EnvKind = "local" | "wsl" | "ssh" | "docker";
+
+export interface TerminalConfig {
+  /** id do preset (shell, claude, codex…) — ver terminals/presets.ts */
+  preset: string;
+  /** Comando digitado no shell depois que ele abre ("" = só o shell). */
+  command: string;
+  /** Diretório; vazio = diretório do workspace. */
+  cwd: string;
+  env: { kind: EnvKind; target: string };
+  roleId?: string;
+  fontSize: number;
+}
+
+/** Papel de um agente (Lead, Revisor…). Os papéis prontos vêm do código; estes são os do usuário. */
+export interface Role {
+  id: Id;
+  name: string;
+  color: string;
+  instructions: string;
 }
 
 /** Parte do canvas que entra no desfazer/refazer. */
@@ -87,6 +112,8 @@ export interface AppStateFile {
   activeHubId: Id;
   activeWorkspaceId: Id | null;
   ui: UiPrefs;
+  /** Papéis criados pelo usuário (os prontos ficam em terminals/roles.ts). */
+  roles: Role[];
 }
 
 /** Arquivo ~/.orch/workspaces/<id>/canvas.json */

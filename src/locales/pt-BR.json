@@ -138,7 +138,8 @@
       "app": "App",
       "workspace": "Workspaces",
       "canvas": "Canvas",
-      "tools": "Ferramentas"
+      "tools": "Ferramentas",
+      "terminal": "Terminais"
     },
     "desc": {
       "app": {
@@ -184,6 +185,10 @@
         "fileTree": "Árvore de arquivos",
         "portal": "Portal",
         "drawing": "Desenho"
+      },
+      "terminal": {
+        "nextAttention": "Próximo terminal pedindo atenção",
+        "attentionList": "Lista de terminais pedindo atenção"
       }
     }
   },
@@ -192,5 +197,82 @@
     "reviewer": "Revisor",
     "plan": "Plano",
     "welcome": "Bem-vindo ao ORCH"
+  },
+  "terminal": {
+    "browserOnly": "Terminais reais só no app desktop (pnpm tauri dev).",
+    "exited": "processo terminou (código {{code}})",
+    "failed": "não foi possível abrir o terminal",
+    "restart": "Reiniciar",
+    "lift": "Elevar (Lift)",
+    "unlift": "Devolver ao canvas",
+    "lifted": "Terminal elevado. Duplo clique no cabeçalho do painel para devolver.",
+    "search": "Buscar no terminal",
+    "prevMatch": "Anterior",
+    "nextMatch": "Próximo",
+    "attention": "Pede atenção",
+    "noAttention": "Nenhum terminal pedindo atenção",
+    "env": {
+      "local": "Local",
+      "wsl": "WSL",
+      "ssh": "SSH",
+      "docker": "Docker exec"
+    },
+    "target": {
+      "wsl": "Distro",
+      "ssh": "Host",
+      "docker": "Contêiner"
+    },
+    "targetPlaceholder": {
+      "wsl": "Ubuntu (vazio = padrão)",
+      "ssh": "usuario@servidor ou alias do ~/.ssh/config",
+      "docker": "nome ou id do contêiner"
+    },
+    "qs": {
+      "agent": "Agente",
+      "installed": "instalado",
+      "missing": "não achado",
+      "command": "Comando",
+      "customPlaceholder": "ex.: aider --model sonnet",
+      "notFoundHint": "“{{cmd}}” não está no PATH. Instale o CLI ou use Custom com o caminho completo.",
+      "env": "Ambiente",
+      "cwd": "Diretório",
+      "cwdPlaceholder": "vazio = diretório do workspace",
+      "role": "Papel",
+      "noRole": "Sem papel",
+      "start": "Iniciar"
+    }
+  },
+  "roles": {
+    "title": "Papéis",
+    "manage": "Gerenciar papéis",
+    "new": "Novo papel",
+    "newName": "Novo papel",
+    "name": "Nome",
+    "instructions": "Instruções",
+    "instructionsHint": "Vão para ~/.orch/roles/<id>.md; o terminal recebe ORCH_ROLE e ORCH_ROLE_FILE.",
+    "builtinHint": "Papel pronto do ORCH (só leitura). Crie um novo para personalizar.",
+    "builtinTag": "pronto",
+    "builtin": {
+      "lead": {
+        "name": "Lead",
+        "instructions": "Você coordena o trabalho. Quebre o objetivo em tarefas pequenas, delegue para os outros agentes, acompanhe o andamento e integre os resultados. Não implemente sozinho o que pode ser delegado."
+      },
+      "builder": {
+        "name": "Construtor",
+        "instructions": "Você implementa. Faça mudanças pequenas e focadas na tarefa recebida, rode os testes e relate o que mudou e o que ficou pendente."
+      },
+      "reviewer": {
+        "name": "Revisor",
+        "instructions": "Você revisa. Leia o diff com atenção, procure bugs, casos de borda e riscos de segurança. Aponte problemas concretos com arquivo e linha; não reescreva o código."
+      },
+      "tester": {
+        "name": "Testador",
+        "instructions": "Você testa. Escreva e rode testes para o que foi implementado, reproduza bugs relatados e informe resultados objetivos."
+      },
+      "docs": {
+        "name": "Documentador",
+        "instructions": "Você documenta. Mantenha README, guias e comentários claros e atualizados com o que o time entregou."
+      }
+    }
   }
 }

@@ -77,7 +77,8 @@ export async function startPersistence(): Promise<void> {
       s.workspaces !== prev.workspaces ||
       s.activeHubId !== prev.activeHubId ||
       s.activeWorkspaceId !== prev.activeWorkspaceId ||
-      s.ui !== prev.ui
+      s.ui !== prev.ui ||
+      s.roles !== prev.roles
     )
       saveState();
   });
