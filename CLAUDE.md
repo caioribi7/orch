@@ -38,10 +38,13 @@ Zustand · Tailwind + tokens próprios (claro/escuro) · canvas próprio (CSS tr
 | App de celular | ORCH Mobile |
 
 ## Onde está o quê
-- `docs/ROADMAP.md` — os 8 passos (uma rodada de Claude Code cada) e o status.
-- `docs/SPEC.md` — todas as funcionalidades marcadas [V] / [F] / [X].
+- `docs/ROADMAP.md` — os 8 passos até o app completo (uma rodada de Claude Code cada) e o status.
+- `docs/SPEC.md` — todas as funcionalidades, cada uma com o passo em que entra.
 - `docs/BRAND.md` — direções de identidade visual e a escolhida.
+- `docs/passos/` — plano detalhado de cada passo.
 - Paper: arquivo "orch" (https://app.paper.design/file/01M8DG76X6C1PSJC3MTC2SRKMH) com as identidades.
 
 ## Fase atual
-Fase 1 = SÓ VISUAL, dados mockados, sem backend real. Arquitetura preparada para a lógica depois.
+O app completo é construído em **8 passos** (`docs/ROADMAP.md`). Cada passo entrega visual +
+funcionamento real. O plano detalhado do passo em andamento fica em `docs/passos/PASSO-N.md`.
+Identidade escolhida: **01B Neon Ciano** (`docs/BRAND.md`).
