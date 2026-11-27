@@ -33,9 +33,9 @@ Ao concluir um item, troque `(n)` por `✅`.
 - ✅ Ciclar entre nós (Ctrl+Tab / Ctrl+Shift+Tab)
 - ✅ Pular para terminal por número (segurar modificador mostra badges)
 - ✅ Minimapa (Ctrl+Shift+M) e controles de zoom no canto inferior direito
-- (3) Grupos: Ctrl+G cria moldura nomeada com cor; Ctrl+Shift+G desagrupa; renomear; mover junto; membros travados; clique atravessa; grupo de 1 se dissolve; copiar/colar/duplicar/undo preservam grupo
-- (3) Alinhar e distribuir (8 ações)
-- (3) Tidy (Ctrl+Shift+T): organiza em grade e cicla layouts
+- ✅ Grupos: Ctrl+G cria moldura nomeada com cor; Ctrl+Shift+G desagrupa; renomear; mover junto; membros travados; clique atravessa; grupo de 1 se dissolve; copiar/colar/duplicar/undo preservam grupo
+- ✅ Alinhar e distribuir (8 ações)
+- ✅ Tidy (Ctrl+Shift+T): organiza em grade e cicla layouts
 - ✅ Snap magnético (Ctrl ao arrastar) nas bordas dos vizinhos
 - ✅ Seleção tracejada; clique no vazio desseleciona; Shift+clique soma; caixa de seleção
 - ✅ Reordenar elementos (frente/trás)
@@ -43,9 +43,9 @@ Ao concluir um item, troque `(n)` por `✅`.
 - (8) Foco ao passar o mouse (opcional), "Reset Focus"
 - (8) Feedback háptico (toggle) — depende de hardware
 - (8) Suporte a toque no canvas
-- (3) Menu de botão direito → Add (presets de terminal, Nota, Arquivo, Árvore, Portal, Texto)
-- (3) Colar no local clicado / ao lado da última colagem, preservando conexões e grupos
-- (3) Clicar em qualquer lugar para criar nota ou abrir seletor de terminal
+- ✅ Menu de botão direito → Add (presets de terminal, Nota, Arquivo, Árvore, Portal, Texto)
+- ✅ Colar no local clicado / ao lado da última colagem, preservando conexões e grupos
+- ✅ Clicar em qualquer lugar para criar nota ou abrir seletor de terminal
 - (3) Soltar pasta → árvore; soltar vídeo → player; soltar imagem no terminal → envia ao agente
 - (4) Posicionamento inteligente, em espaço livre, de nós criados por agentes
 - (3) Padrões de novo elemento (adotar tamanho/fonte/tema/cor de um existente)
@@ -60,8 +60,8 @@ Ao concluir um item, troque `(n)` por `✅`.
 - (3) Raio de canto ajustável e preenchimento sólido
 - (3) Pincel com pressão (caneta)
 - (3) Espessura de traço ([ e ])
-- (3) Colocar com botão direito / colar na posição do cursor
-- (3) Blocos de texto multilinha (Shift+Enter)
+- ✅ Colocar com botão direito / colar na posição do cursor
+- ✅ Blocos de texto multilinha (Shift+Enter)
 - (3) Atalhos de tecla única: H mão, B retângulo, V seleção, N nota, L texto, T terminal, F árvore, P portal, Espaço pan/Quick Look
 
 ## 3. Workspaces
@@ -154,16 +154,16 @@ Ao concluir um item, troque `(n)` por `✅`.
 - (5) Enter envia, Shift+Enter nova linha; tamanho do texto ajustável
 
 ## 8. Notas
-- (3) Nota = arquivo .md fixado no canvas
-- (3) Modo cru e formatado (tabelas, títulos, código, negrito, itálico)
-- (3) LaTeX nas notas
-- (3) Imagens coladas na nota
-- (3) Mermaid (flowchart, sequence, class, state, ER, pie, gitgraph…)
-- (3) Tabelas: copiar como HTML/RTF/TSV, Markdown, célula
-- (3) Travar conteúdo (agente lê mas não escreve)
-- (3) Nome automático pela primeira linha ou fixo
+- ✅ Nota = arquivo .md fixado no canvas
+- ✅ Modo cru e formatado (tabelas, títulos, código, negrito, itálico)
+- ✅ LaTeX nas notas
+- ✅ Imagens coladas na nota
+- ✅ Mermaid (flowchart, sequence, class, state, ER, pie, gitgraph…)
+- ✅ Tabelas: copiar como HTML/RTF/TSV, Markdown, célula
+- ✅ Travar conteúdo (agente lê mas não escreve)
+- ✅ Nome automático pela primeira linha ou fixo
 - (3) Encadear notas (mapa mental)
-- (3) Mover arquivo para caminho próprio; usar .md/.txt externos
+- ✅ Mover arquivo para caminho próprio; usar .md/.txt externos
 - (3) Fontes customizadas
 - (4) Agentes registram progresso e decisões automaticamente
 
