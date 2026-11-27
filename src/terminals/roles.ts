@@ -1,0 +1,38 @@
+/**
+ * Papéis (roles). Cinco vêm prontos (texto no i18n); o usuário pode criar outros (state.json).
+ * Ao abrir um terminal com papel, as instruções vão para ~/.orch/roles/<id>.md e o processo
+ * recebe ORCH_ROLE e ORCH_ROLE_FILE. A injeção direta em cada CLI chega no passo 2b.
+ */
+import i18n from "@/core/i18n";
+import type { Role } from "@/core/model";
+import { useApp } from "@/state/appStore";
+
+export const BUILTIN_ROLES = [
+  { id: "lead", color: "#FF3EA5" },
+  { id: "builder", color: "#2EE6FF" },
+  { id: "reviewer", color: "#FFD23F" },
+  { id: "tester", color: "#3DDC97" },
+  { id: "docs", color: "#A78BFA" },
+] as const;
+
+export function builtinRole(id: string): Role | null {
+  const b = BUILTIN_ROLES.find((r) => r.id === id);
+  if (!b) return null;
+  return {
+    id: b.id,
+    color: b.color,
+    name: i18n.t(`roles.builtin.${b.id}.name`),
+    instructions: i18n.t(`roles.builtin.${b.id}.instructions`),
+  };
+}
+
+export function allRoles(custom: Role[]): Role[] {
+  return [...BUILTIN_ROLES.map((r) => builtinRole(r.id)!), ...custom];
+}
+
+export function findRole(id: string | undefined): Role | null {
+  if (!id) return null;
+  return builtinRole(id) ?? useApp.getState().roles.find((r) => r.id === id) ?? null;
+}
+
+export const isBuiltinRole = (id: string) => BUILTIN_ROLES.some((r) => r.id === id);
