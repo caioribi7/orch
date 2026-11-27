@@ -4,7 +4,7 @@
  */
 import { invoke } from "@tauri-apps/api/core";
 import i18n from "@/core/i18n";
-import type { Camera, CanvasDoc, CanvasNode, Id, NodeKind } from "@/core/model";
+import type { Camera, CanvasDoc, CanvasNode, DrawConfig, Id, NodeKind } from "@/core/model";
 import { isTauri } from "@/core/storage";
 import { toast } from "@/design/ui/Toast";
 import { savePastedImage, titleFromText, useNotes } from "@/notes/noteStore";
@@ -16,6 +16,8 @@ import { useCanvas } from "@/state/canvasStore";
 import { promptDialog } from "@/design/ui/Dialog";
 import { type Point, boundsOf, clampZoom, fitBounds, screenToWorld, zoomAt } from "./camera";
 import * as ops from "./ops";
+import { applyDefaults, terminalDefaults } from "./defaults";
+import { stepWidth, useDraw } from "./draw/drawStore";
 
 /** Tamanho atual do viewport (atualizado pelo CanvasView). */
 export const viewport = { w: 1200, h: 800 };
@@ -134,7 +136,7 @@ export function zoomReset() {
 export function zoomToFit() {
   const a = active();
   if (!a) return;
-  const b = boundsOf(Object.values(a.c.doc.nodes).map(ops.nodeRect));
+  const b = boundsOf(a.c.doc.order.map((id) => ops.nodeRect(a.c.doc.nodes[id]!)));
   if (b) setCamera(fitBounds(b, viewport.w, viewport.h));
 }
 
@@ -167,7 +169,7 @@ export function cycleNode(dir: 1 | -1) {
   const a = active();
   if (!a || a.c.doc.order.length === 0) return;
   // Ordem de leitura: de cima para baixo, da esquerda para a direita.
-  const list = Object.values(a.c.doc.nodes).sort((p, q) => p.y - q.y || p.x - q.x);
+  const list = a.c.doc.order.map((id) => a.c.doc.nodes[id]!).sort((p, q) => p.y - q.y || p.x - q.x);
   const cur = list.findIndex((n) => n.id === a.c.selection[0]);
   const next = list[(cur + dir + list.length) % list.length]!;
   store().setSelection(a.wsId, [next.id]);
@@ -185,8 +187,14 @@ export function addNodeAt(
   const size = ops.makeNode(kind, { x: 0, y: 0 }, "");
   const x = screen ? p.x : p.x - size.w / 2;
   const y = screen ? p.y : p.y - size.h / 2;
-  const node = ops.makeNode(kind, { x, y }, defaultTitle(kind, a.c.doc));
+  let node = ops.makeNode(kind, { x, y }, defaultTitle(kind, a.c.doc));
   if (kind === "text") node.text = { content: "", size: 20 };
+  if (kind === "binder") node.binder = { pages: [] };
+  if (kind === "drawing") {
+    const d = useDraw.getState();
+    node.draw = { shape: d.shape === "pen" || d.shape === "line" || d.shape === "arrow" ? "rect" : d.shape, stroke: d.stroke, width: d.width, fill: d.fill, radius: d.radius };
+  }
+  node = applyDefaults(node);
   store().commit(a.wsId, ops.addNode(a.c.doc, node));
   store().setSelection(a.wsId, [node.id]);
 }
@@ -417,9 +425,89 @@ export function addTerminalPreset(presetId: string, screen?: Point) {
           cwd: "",
           env: { kind: "local", target: "" },
           fontSize: 13,
+          ...terminalDefaults(),
         },
       },
     ],
     at,
   );
+}
+
+// ---------- coordenadas ----------
+
+/** Ponto da tela (clientX/Y) → mundo, usando o viewport e a câmera do workspace ativo. */
+export function clientToWorld(clientX: number, clientY: number): Point | null {
+  const a = active();
+  const el = document.querySelector<HTMLElement>("[data-canvas-viewport]");
+  if (!a || !el) return null;
+  const r = el.getBoundingClientRect();
+  return screenToWorld(a.c.camera, { x: clientX - r.left, y: clientY - r.top });
+}
+
+// ---------- desenho ----------
+
+/** Aplica um estilo aos desenhos selecionados (paleta, menu). */
+export function patchSelectedDrawings(p: Partial<DrawConfig>) {
+  const a = active();
+  if (!a) return;
+  const ids = a.c.selection.filter((id) => a.c.doc.nodes[id]?.kind === "drawing");
+  if (!ids.length) return;
+  store().commit(a.wsId, ops.updateNodes(a.c.doc, ids, (n) => (n.draw ? { ...n, draw: { ...n.draw, ...p } } : n)));
+}
+
+/** [ e ]: traço mais fino/grosso na ferramenta e nos desenhos selecionados. */
+export function stepDrawWidth(dir: 1 | -1) {
+  const a = active();
+  const sel = a ? a.c.selection.map((id) => a.c.doc.nodes[id]).filter((n) => n?.kind === "drawing") : [];
+  const base = sel[0]?.draw?.width ?? useDraw.getState().width;
+  const width = stepWidth(base, dir);
+  useDraw.getState().set({ width });
+  patchSelectedDrawings({ width });
+  toast(i18n.t("draw.widthToast", { width }), undefined, 900);
+}
+
+// ---------- binders ----------
+
+/** Selecionar notas → "Colocar em Binder". */
+export function binderSelection() {
+  const a = active();
+  if (!a) return;
+  const notes = a.c.selection.filter((id) => a.c.doc.nodes[id]?.kind === "note");
+  if (!notes.length) return;
+  const count = Object.values(a.c.doc.nodes).filter((n) => n.kind === "binder").length;
+  const title = `${i18n.t("canvas.kinds.binder")} ${count + 1}`;
+  const r = org.makeBinder(a.c.doc, notes, title);
+  if (!r.id) return;
+  store().commit(a.wsId, r.doc);
+  store().setSelection(a.wsId, [r.id]);
+}
+
+/** Troca a página visível (não entra no desfazer). */
+export function setBinderPage(wsId: Id, binderId: Id, page: Id) {
+  const c = store().canvases[wsId];
+  const b = c?.doc.nodes[binderId];
+  if (!c || !b?.binder || b.binder.active === page) return;
+  store().setDoc(wsId, ops.updateNodes(c.doc, [binderId], (n) => ({ ...n, binder: { ...n.binder!, active: page } })));
+}
+
+export function moveBinderPage(wsId: Id, binderId: Id, page: Id, index: number) {
+  const c = store().canvases[wsId];
+  if (c) store().commit(wsId, org.reorderPage(c.doc, binderId, page, index));
+}
+
+/** Arrastar a aba para fora: a nota volta para o canvas onde foi solta. */
+export function releaseBinderPage(wsId: Id, binderId: Id, page: Id, at: Point) {
+  const c = store().canvases[wsId];
+  if (!c) return;
+  store().commit(wsId, org.removeFromBinder(c.doc, binderId, page, at));
+  store().setSelection(wsId, [page]);
+}
+
+/** Nova página (nota vazia) dentro do binder. */
+export function addBinderPage(wsId: Id, binderId: Id) {
+  const c = store().canvases[wsId];
+  const b = c?.doc.nodes[binderId];
+  if (!c || !b) return;
+  const note = applyDefaults(ops.makeNode("note", { x: b.x, y: b.y }, defaultTitle("note", c.doc)));
+  store().commit(wsId, org.addToBinder(ops.addNode(c.doc, note), binderId, [note.id]));
 }

@@ -14,11 +14,14 @@ import { KIND_META } from "./kinds";
 import { TerminalBody } from "@/terminals/TerminalBody";
 import { NoteBody, NoteHeaderActions } from "@/notes/NoteBody";
 import { FileBody, FolderBody, TextBody } from "./bodies";
+import { BinderBody } from "./BinderBody";
+import { DrawingView } from "./draw/DrawingView";
 import type { CanvasNode } from "@/core/model";
 import { setBlur, terminalOrder, useTerminals } from "@/terminals/sessions";
 import { toggleLift } from "@/terminals/LiftOverlay";
 import { findRole } from "@/terminals/roles";
 import type { Handle } from "./ops";
+import { HANDLES } from "./handles";
 
 export interface NodeGestures {
   startMove(e: React.PointerEvent, id: Id): void;
@@ -29,16 +32,6 @@ export interface NodeGestures {
 
 export const GesturesContext = createContext<NodeGestures | null>(null);
 
-const HANDLES: { h: Handle; cls: string; cursor: string }[] = [
-  { h: "n", cls: "top-[-4px] left-3 right-3 h-2", cursor: "ns-resize" },
-  { h: "s", cls: "bottom-[-4px] left-3 right-3 h-2", cursor: "ns-resize" },
-  { h: "w", cls: "left-[-4px] top-3 bottom-3 w-2", cursor: "ew-resize" },
-  { h: "e", cls: "right-[-4px] top-3 bottom-3 w-2", cursor: "ew-resize" },
-  { h: "nw", cls: "top-[-5px] left-[-5px] size-3", cursor: "nwse-resize" },
-  { h: "se", cls: "bottom-[-5px] right-[-5px] size-3", cursor: "nwse-resize" },
-  { h: "ne", cls: "top-[-5px] right-[-5px] size-3", cursor: "nesw-resize" },
-  { h: "sw", cls: "bottom-[-5px] left-[-5px] size-3", cursor: "nesw-resize" },
-];
 
 export const NodeView = memo(function NodeView({ wsId, id }: { wsId: Id; id: Id }) {
   const node = useCanvas((s) => s.canvases[wsId]?.doc.nodes[id]);
@@ -57,6 +50,7 @@ export const NodeView = memo(function NodeView({ wsId, id }: { wsId: Id; id: Id 
 
   if (node.kind === "group") return <GroupFrame node={node} selected={selected} color={color} g={g} />;
   if (node.kind === "text") return <TextNodeView node={node} wsId={wsId} selected={selected} g={g} />;
+  if (node.kind === "drawing" && node.draw) return <DrawingView node={node} selected={selected} g={g} />;
 
   return (
     <div
@@ -95,6 +89,7 @@ export const NodeView = memo(function NodeView({ wsId, id }: { wsId: Id; id: Id 
           <span className="size-2.5 rounded-[3px] shrink-0" style={{ background: color }} />
         )}
         <span className="font-bold text-sm text-fg truncate">{node.title}</span>
+        {node.kind === "binder" && <span className="text-xs text-fg-3 tabular-nums shrink-0">{node.binder?.pages.length ?? 0}</span>}
         {role && (
           <span
             className="shrink-0 text-2xs font-semibold px-1.5 h-5 inline-flex items-center rounded-full border"
@@ -136,6 +131,8 @@ export const NodeView = memo(function NodeView({ wsId, id }: { wsId: Id; id: Id 
         <FileBody node={node} />
       ) : node.kind === "fileTree" && node.file ? (
         <FolderBody node={node} />
+      ) : node.kind === "binder" ? (
+        <BinderBody node={node} wsId={wsId} color={color} />
       ) : (
         <div className="flex-1 min-h-0 overflow-hidden flex flex-col items-center justify-center gap-3 p-4 text-center">
           <Icon size={28} style={{ color }} aria-hidden />

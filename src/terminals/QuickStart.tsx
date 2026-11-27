@@ -2,6 +2,7 @@
  * Quick Start: aparece dentro de um nó de terminal novo. Escolhe agente (preset), diretório,
  * ambiente e papel; "Iniciar" grava a configuração no nó e o terminal abre.
  */
+import { terminalDefaults } from "@/canvas/defaults";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Check, Play, Settings2 } from "lucide-react";
@@ -47,6 +48,7 @@ export function QuickStart({ node, wsId }: { node: CanvasNode; wsId: Id }) {
       env: { kind: env, target: target.trim() },
       roleId: roleId || undefined,
       fontSize: 13,
+      ...terminalDefaults(),
     };
     const c = useCanvas.getState().canvases[wsId];
     if (!c) return;

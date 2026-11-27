@@ -13,11 +13,12 @@
  *   insert  arrastar no vazio com uma ferramenta de nó (define tamanho e posição)
  *   move    arrastar pelo header (Alt duplica; Ctrl/⌘ liga o snap magnético)
  *   resize  arrastar uma alça
+ *   draw    ferramenta Desenho: pincel, linha/seta ou forma (com prévia ao vivo)
  */
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ArrowDownToLine, ArrowUpToLine, Copy, Lock, PencilLine, Trash2 } from "lucide-react";
-import type { CanvasDoc, Id, Workspace } from "@/core/model";
+import type { CanvasDoc, CanvasNode, Id, Workspace } from "@/core/model";
 import { useCanvas } from "@/state/canvasStore";
 import { loadCanvas } from "@/state/persist";
 import { openMenu, type MenuItem } from "@/design/ui";
@@ -29,7 +30,13 @@ import * as ctl from "./controller";
 import { GesturesContext, type NodeGestures, NodeLayer } from "./NodeView";
 import { terminalMenuItems } from "@/terminals/menu";
 import { canvasMenuItems, addMenuItems, nodeExtraItems } from "./menus";
-import { expandGroups } from "./organize";
+import { addToBinder, binderAt, expandGroups } from "./organize";
+import { DrawPalette } from "./draw/DrawPalette";
+import { DrawShape } from "./draw/DrawShape";
+import { buildDrawing } from "./draw/build";
+import { styleFor, useDraw } from "./draw/drawStore";
+import type { Pt } from "./draw/geometry";
+import { dropPaths } from "@/terminals/sessions";
 import { SelectionBar } from "./SelectionBar";
 import { Minimap } from "./Minimap";
 import { ZoomControls } from "./ZoomControls";
@@ -39,7 +46,8 @@ type Gesture =
   | { kind: "box"; start: Point; base: Id[] }
   | { kind: "insert"; start: Point }
   | { kind: "move"; start: Point; ids: Id[]; origin: CanvasDoc; before: CanvasDoc }
-  | { kind: "resize"; start: Point; id: Id; handle: ops.Handle; origin: Rect; before: CanvasDoc };
+  | { kind: "resize"; start: Point; id: Id; handle: ops.Handle; origin: Rect; before: CanvasDoc }
+  | { kind: "draw"; points: Pt[] };
 
 const DRAG_THRESHOLD = 4;
 
@@ -53,7 +61,8 @@ export function CanvasView({ ws }: { ws: Workspace }) {
   const spaceDown = useRef(false);
   const [spaceHeld, setSpaceHeld] = useState(false);
   const [panning, setPanning] = useState(false);
-  const [overlay, setOverlay] = useState<{ box?: Rect; insert?: Rect; guides?: Guide[] }>({});
+  const [overlay, setOverlay] = useState<{ box?: Rect; insert?: Rect; guides?: Guide[]; dropBinder?: Rect }>({});
+  const [draft, setDraft] = useState<CanvasNode | null>(null);
 
   useEffect(() => {
     void loadCanvas(wsId);
@@ -274,6 +283,9 @@ export function CanvasView({ ws }: { ws: Workspace }) {
     if (tool === "select") {
       gesture.current = { kind: "box", start: w, base: e.shiftKey ? c.selection : [] };
       if (!e.shiftKey) useCanvas.getState().setSelection(wsId, []);
+    } else if (tool === "drawing") {
+      gesture.current = { kind: "draw", points: [{ ...w, p: e.pointerType === "pen" ? e.pressure || 0.5 : 0.5 }] };
+      useCanvas.getState().setSelection(wsId, []);
     } else {
       gesture.current = { kind: "insert", start: w };
     }
@@ -311,6 +323,24 @@ export function CanvasView({ ws }: { ws: Workspace }) {
       case "insert":
         setOverlay({ insert: rectFromPoints(g.start, w) });
         return;
+      case "draw": {
+        const shape = useDraw.getState().shape;
+        const pen = e.pointerType === "pen";
+        if (shape === "pen") {
+          const evs = e.nativeEvent.getCoalescedEvents?.() ?? [];
+          const list = evs.length ? evs : [e.nativeEvent];
+          for (const ev of list) {
+            const q = screenToWorld(c.camera, local(ev));
+            const last = g.points[g.points.length - 1]!;
+            if (Math.hypot(q.x - last.x, q.y - last.y) * c.camera.zoom < 1.5) continue;
+            g.points.push({ ...q, p: pen ? ev.pressure || 0.5 : 0.5 });
+          }
+        } else {
+          g.points = [g.points[0]!, { ...w, p: 0.5 }];
+        }
+        setDraft(buildDrawing(shape, styleFor(shape), g.points, { smart: false, square: e.shiftKey, title: "" }));
+        return;
+      }
       case "move": {
         let dx = w.x - g.start.x;
         let dy = w.y - g.start.y;
@@ -334,11 +364,14 @@ export function CanvasView({ ws }: { ws: Workspace }) {
           guides = m.guides;
         }
         useCanvas.getState().setDoc(wsId, ops.moveFrom(c.doc, g.origin, g.ids, dx, dy, !magnetic));
-        setOverlay(guides.length ? { guides } : {});
+        // Arrastando notas por cima de um binder: destaca o binder (soltar = vira página).
+        const target = g.ids.some((id) => g.origin.nodes[id]?.kind === "note") ? binderAt(c.doc, w, g.ids) : undefined;
+        setOverlay({ ...(guides.length ? { guides } : {}), ...(target ? { dropBinder: ops.nodeRect(target) } : {}) });
         return;
       }
       case "resize": {
-        const r = ops.resizeRect(g.origin, g.handle, w.x - g.start.x, w.y - g.start.y, !e.altKey);
+        const small = c.doc.nodes[g.id]?.kind === "drawing" ? { w: 16, h: 16 } : undefined;
+        const r = ops.resizeRect(g.origin, g.handle, w.x - g.start.x, w.y - g.start.y, !e.altKey && !small, small);
         useCanvas.getState().setDoc(wsId, ops.updateNodes(c.doc, [g.id], (n) => ({ ...n, ...r })));
         return;
       }
@@ -369,7 +402,43 @@ export function CanvasView({ ws }: { ws: Workspace }) {
         useCanvas.getState().setTool("select");
         return;
       }
-      case "move":
+      case "draw": {
+        setDraft(null);
+        const shape = useDraw.getState().shape;
+        const node = buildDrawing(shape, styleFor(shape), g.points, {
+          smart: useDraw.getState().smart,
+          square: e.shiftKey,
+          title: ctl.defaultTitle("drawing", c.doc),
+        });
+        if (!node) return;
+        useCanvas.getState().commit(wsId, ops.addNode(c.doc, node));
+        useCanvas.getState().setSelection(wsId, [node.id]);
+        return;
+      }
+      case "move": {
+        if (c.doc === g.before) return;
+        const w = screenToWorld(c.camera, local(e));
+        // Nó de arquivo solto em cima de um terminal: manda o caminho ao agente e volta ao lugar.
+        const only = g.ids.length === 1 ? c.doc.nodes[g.ids[0]!] : undefined;
+        if (only?.kind === "file" && only.file) {
+          const host = document.elementsFromPoint(e.clientX, e.clientY).find((el) => (el as HTMLElement).dataset?.termId) as HTMLElement | undefined;
+          if (host?.dataset.termId) {
+            useCanvas.getState().setDoc(wsId, g.before);
+            void dropPaths(host.dataset.termId, [only.file.path]);
+            return;
+          }
+        }
+        // Notas soltas em cima de um binder viram páginas.
+        const notes = g.ids.filter((id) => c.doc.nodes[id]?.kind === "note");
+        const target = notes.length ? binderAt(c.doc, w, g.ids) : undefined;
+        if (target) {
+          useCanvas.getState().commit(wsId, addToBinder(c.doc, target.id, notes), g.before);
+          useCanvas.getState().setSelection(wsId, [target.id]);
+          return;
+        }
+        useCanvas.getState().commit(wsId, c.doc, g.before);
+        return;
+      }
       case "resize":
         if (c.doc !== g.before) useCanvas.getState().commit(wsId, c.doc, g.before);
         return;
@@ -417,14 +486,23 @@ export function CanvasView({ ws }: { ws: Workspace }) {
         onAuxClick={(e) => e.preventDefault()}
       >
         <div
+          data-canvas-world
           className="absolute left-0 top-0 origin-top-left will-change-transform"
           style={{ transform: `translate(${camera.x}px, ${camera.y}px) scale(${camera.zoom})` }}
         >
           <NodeLayer wsId={wsId} />
+          {draft?.draw && (
+            <div className="pointer-events-none absolute left-0 top-0" style={{ transform: `translate(${draft.x}px, ${draft.y}px)`, width: draft.w, height: draft.h }}>
+              <DrawShape cfg={draft.draw} w={draft.w} h={draft.h} />
+            </div>
+          )}
         </div>
 
         {overlay.box && (
           <div className="pointer-events-none absolute border border-signal bg-signal-soft rounded-xs" style={toScreen(overlay.box)} />
+        )}
+        {overlay.dropBinder && (
+          <div className="pointer-events-none absolute rounded-lg border-2 border-accent bg-accent-soft" style={toScreen(overlay.dropBinder)} />
         )}
         {overlay.insert && (
           <div className="pointer-events-none absolute border-[1.5px] border-dashed border-accent bg-accent-soft rounded-lg" style={toScreen(overlay.insert)} />
@@ -439,7 +517,8 @@ export function CanvasView({ ws }: { ws: Workspace }) {
 
         <SelectionBar wsId={wsId} camera={camera} hidden={!!overlay.box || !!overlay.guides || panning} />
 
-        {tool !== "select" && tool !== "hand" && (
+        {tool === "drawing" && <DrawPalette />}
+        {tool !== "select" && tool !== "hand" && tool !== "drawing" && (
           <div className="pointer-events-none absolute top-3 left-1/2 -translate-x-1/2 px-3 h-8 flex items-center rounded-md bg-glass border border-line text-xs text-fg-2 backdrop-blur">
             {t("toolbar.insertHint")}
           </div>

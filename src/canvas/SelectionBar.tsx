@@ -12,6 +12,7 @@ import {
   AlignStartHorizontal,
   AlignStartVertical,
   AlignVerticalDistributeCenter,
+  BookMarked,
   Group,
   LayoutGrid,
   Lock,
@@ -73,6 +74,7 @@ export function SelectionBar({ wsId, camera, hidden }: { wsId: Id; camera: Camer
           {btn(t("canvas.group"), <Group size={15} />, ctl.groupSelection, shortcutLabel("canvas.group"))}
         </>
       )}
+      {nodes.filter((n) => n.kind === "note").length >= 2 && btn(t("binder.putIn"), <BookMarked size={15} />, ctl.binderSelection, shortcutLabel("canvas.binder"))}
       {hasGroup && btn(t("canvas.ungroup"), <Ungroup size={15} />, ctl.ungroupSelection, shortcutLabel("canvas.ungroup"))}
       {btn(locked ? t("canvas.menu.unlock") : t("canvas.menu.lock"), locked ? <LockOpen size={15} /> : <Lock size={15} />, () => ctl.toggleLock())}
       {btn(t("common.delete"), <Trash2 size={15} />, ctl.deleteSelection, shortcutLabel("canvas.delete"))}
