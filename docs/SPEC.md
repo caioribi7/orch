@@ -11,34 +11,34 @@ Cada linha começa com o **passo do `docs/ROADMAP.md`** em que ela fica pronta (
 Ao concluir um item, troque `(n)` por `✅`.
 
 ## 1. Canvas
-- (1) Canvas infinito 2D onde tudo fica
-- (1) Fundos: grade, liso ou transparente
-- (1) Inserir nó escolhendo a ferramenta e arrastando um retângulo (tamanho + posição)
+- ✅ Canvas infinito 2D onde tudo fica
+- ✅ Fundos: grade, liso ou transparente
+- ✅ Inserir nó escolhendo a ferramenta e arrastando um retângulo (tamanho + posição)
 - (3) Tipos de nó: Terminal, Nota, Texto, Desenho, Árvore de arquivos, Portal, Arquivo/mídia, Grupo
-- (1) Tamanhos padrão configuráveis; tamanhos encaixam em grade de 20px
-- (1) Mover pelo header; redimensionar por cantos e bordas
-- (1) Duplicar com Alt+arrastar ou menu → Duplicar
-- (1) Deletar com Ctrl+W, menu ou lixeira na toolbar contextual
-- (1) Focar nó na viewport
-- (1) Zoom para seleção e zoom para caber tudo
-- (1) Zoom por scrub; modo de câmera instantânea opcional
+- (1) Tamanhos padrão configuráveis; tamanhos encaixam em grade de 20px — *tamanhos padrão fixos por tipo; configurar fica para Settings (passo 8)*
+- ✅ Mover pelo header; redimensionar por cantos e bordas
+- ✅ Duplicar com Alt+arrastar ou menu → Duplicar
+- (1) Deletar com Ctrl+W, menu ou lixeira na toolbar contextual — *Ctrl+W/Delete e menu prontos; toolbar contextual no passo 3*
+- ✅ Focar nó na viewport
+- ✅ Zoom para seleção e zoom para caber tudo
+- (1) Zoom por scrub; modo de câmera instantânea opcional — *scrub e câmera instantânea: pendente*
 - (2) Blur: esconde conteúdo atrás de ícone de olho (header continua visível)
 - (2) Lift: duplo clique no header eleva o nó para painel centralizado; duplo clique devolve
 - (6) Árvore de arquivos com editor abre como split largo quando elevada
 - (2) Dock: arrastar painel elevado até a borda vira coluna fixa
 - (2) Trocar de nó elevado (Ctrl+Tab, Ctrl+1–9)
-- (1) Navegação: trackpad, botão do meio, Alt+scroll, espaço+arrastar, H = mão, botão direito, auto-scroll na borda
+- (1) Navegação: trackpad, botão do meio, Alt+scroll, espaço+arrastar, H = mão, botão direito, auto-scroll na borda — *trackpad, botão do meio, Alt/Ctrl+scroll, espaço, H e botão direito prontos; auto-scroll na borda pendente*
 - (8) Modificador de zoom configurável, com detecção de conflito de gestos
 - (4) Pular para próximo/anterior nó conectado pelo cabo (Ctrl+Alt+→/←)
-- (1) Ciclar entre nós (Ctrl+Tab / Ctrl+Shift+Tab)
+- ✅ Ciclar entre nós (Ctrl+Tab / Ctrl+Shift+Tab)
 - (2) Pular para terminal por número (segurar modificador mostra badges)
-- (1) Minimapa (Ctrl+Shift+M) e controles de zoom no canto inferior direito
+- ✅ Minimapa (Ctrl+Shift+M) e controles de zoom no canto inferior direito
 - (3) Grupos: Ctrl+G cria moldura nomeada com cor; Ctrl+Shift+G desagrupa; renomear; mover junto; membros travados; clique atravessa; grupo de 1 se dissolve; copiar/colar/duplicar/undo preservam grupo
 - (3) Alinhar e distribuir (8 ações)
 - (3) Tidy (Ctrl+Shift+T): organiza em grade e cicla layouts
-- (1) Snap magnético (Ctrl ao arrastar) nas bordas dos vizinhos
-- (1) Seleção tracejada; clique no vazio desseleciona; Shift+clique soma; caixa de seleção
-- (1) Reordenar elementos (frente/trás)
+- ✅ Snap magnético (Ctrl ao arrastar) nas bordas dos vizinhos
+- ✅ Seleção tracejada; clique no vazio desseleciona; Shift+clique soma; caixa de seleção
+- ✅ Reordenar elementos (frente/trás)
 - (2) Material do nó: vidro translúcido ou opaco; estilos de seleção
 - (8) Foco ao passar o mouse (opcional), "Reset Focus"
 - (8) Feedback háptico (toggle) — depende de hardware
@@ -49,9 +49,9 @@ Ao concluir um item, troque `(n)` por `✅`.
 - (3) Soltar pasta → árvore; soltar vídeo → player; soltar imagem no terminal → envia ao agente
 - (4) Posicionamento inteligente, em espaço livre, de nós criados por agentes
 - (3) Padrões de novo elemento (adotar tamanho/fonte/tema/cor de um existente)
-- (1) Undo/redo por workspace (Ctrl+Z / Ctrl+Shift+Z) — arquitetura de comandos preparada no passo 2
+- ✅ Undo/redo por workspace (Ctrl+Z / Ctrl+Shift+Z) — arquitetura de comandos preparada no passo 2
 - (3) Exportar canvas como imagem
-- (1) Copiar e colar pelo menu Editar
+- (1) Copiar e colar pelo menu Editar — *pendente (vai junto com o menu Editar)*
 
 ## 2. Desenho e formas
 - (3) Ferramentas de esboço: setas, fluxos, formas à mão livre
@@ -65,31 +65,31 @@ Ao concluir um item, troque `(n)` por `✅`.
 - (3) Atalhos de tecla única: H mão, B retângulo, V seleção, N nota, L texto, T terminal, F árvore, P portal, Espaço pan/Quick Look
 
 ## 3. Workspaces
-- (1) Workspace = projeto com diretório, ícone, nome e layout salvo
+- ✅ Workspace = projeto com diretório, ícone, nome e layout salvo
 - (2) Rodam em segundo plano; vários ativos ao mesmo tempo
-- (1) Cada workspace lembra onde você parou
-- (1) Criar pelo + da sidebar; editar nome, ícone, diretório e instruções de agente
+- ✅ Cada workspace lembra onde você parou
+- ✅ Criar pelo + da sidebar; editar nome, ícone, diretório e instruções de agente
 - (2) Gerenciar CLAUDE.md e AGENTS.md na tela de edição, com sincronização opcional
 - (5) Importar/exportar workspace como arquivo `.orch` (com prévia)
-- (1) Duplicar e deletar workspace (menu)
+- ✅ Duplicar e deletar workspace (menu)
 - (6) Preferência de IDE por workspace e "Abrir no editor"
-- (1) Ícones: picker de ícones, emoji e cor customizada
-- (1) Sidebar: pastas, divisórias, seleção múltipla, reordenação
-- (1) Mini sidebar (só ícones; hover mostra nome)
-- (1) Ícones de terminal na sidebar: apagados = hibernados, opacos = carregados
+- ✅ Ícones: picker de ícones, emoji e cor customizada
+- (1) Sidebar: pastas, divisórias, seleção múltipla, reordenação — *reordenação pronta; pastas, divisórias e seleção múltipla pendentes*
+- ✅ Mini sidebar (só ícones; hover mostra nome)
+- (1) Ícones de terminal na sidebar: apagados = hibernados, opacos = carregados — *depende dos terminais reais (passo 2)*
 - (2) Unload / hibernação de workspace; ao abrir o app só o ativo carrega
-- (1) Trocar de workspace: Ctrl+↑/↓, Ctrl+[ / ], Ctrl+número
-- (1) Novo workspace (Ctrl+Shift+N)
+- ✅ Trocar de workspace: Ctrl+↑/↓, Ctrl+[ / ], Ctrl+número
+- ✅ Novo workspace (Ctrl+Shift+N)
 - [X] Indexação no Spotlight (só macOS; talvez extra opcional)
 - (8) Abrir em nova janela
 
 ## 4. Hubs (agrupadores de workspaces)
-- (1) Sidebar dividida em listas (trabalho, pessoal, cliente)
-- (1) Ícones na base da sidebar; clicar troca; arrastar reordena
-- (1) Ponto de atenção quando algum agente do Hub precisa de você
-- (1) Primeiro Hub não pode ser deletado
-- (1) Criar com nome, ícone e cor; editar; deletar move workspaces para o primeiro
-- (1) Mover workspace entre Hubs ("Mover para", "Novo Hub…")
+- ✅ Sidebar dividida em listas (trabalho, pessoal, cliente)
+- ✅ Ícones na base da sidebar; clicar troca; arrastar reordena
+- (1) Ponto de atenção quando algum agente do Hub precisa de você — *depende dos agentes (passo 2)*
+- ✅ Primeiro Hub não pode ser deletado
+- ✅ Criar com nome, ícone e cor; editar; deletar move workspaces para o primeiro
+- ✅ Mover workspace entre Hubs ("Mover para", "Novo Hub…")
 - (8) Hub de outro computador (via ORCH Link), ícones apagados offline, reconexão
 - (8) Copiar/colar elementos entre computadores (até 2 GB, toast de progresso)
 - (4) CLI: hub list/create, workspace move --hub
@@ -335,8 +335,8 @@ Ao concluir um item, troque `(n)` por `✅`.
 - (8) Abas de Settings: Geral, Canvas, Terminal, Notas, Editor, Agentes (Papéis, Contas, Uso, Skills, Controle), Notificações, Atalhos, Link, Toolbar, Dados
 - (8) Lista de notificações; contadores de atenção; confirmação ao fechar
 - (8) "Reportar problema" com diagnóstico local
-- (1) Localização: pt-BR e en desde o início (mais idiomas depois)
-- (1) Privacidade: zero telemetria, JSON + Markdown local, sem conta (princípio de arquitetura)
+- ✅ Localização: pt-BR e en desde o início (mais idiomas depois)
+- ✅ Privacidade: zero telemetria, JSON + Markdown local, sem conta (princípio de arquitetura)
 
 ## 26. Fora do escopo
 - [X] Licença, trial, Pro e Teams — ORCH é gratuito

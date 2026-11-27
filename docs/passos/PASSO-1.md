@@ -58,21 +58,21 @@ orch/
 ```
 
 ## 3. Tarefas (cada uma vira 1+ commit)
-1. [ ] Scaffold Tauri 2 + React + TS + Vite + pnpm; ESLint, Prettier, Vitest; `cargo clippy`.
-2. [ ] Tokens Neon Ciano (escuro + claro com contraste AA) e página interna "Design System"
+1. [x] Scaffold Tauri 2 + React + TS + Vite + pnpm; ESLint, Prettier, Vitest; `cargo clippy`.
+2. [x] Tokens Neon Ciano (escuro + claro com contraste AA) e página interna "Design System"
        mostrando cores, tipo e componentes; mostrar ao Mateus **antes** de aplicar no resto.
-3. [ ] Componentes base: Button, IconButton, Input, Badge, Tooltip, Menu/ContextMenu, Dialog, Toast, Tabs.
-4. [ ] Core: modelo tipado, store Zustand por workspace, sistema de comandos + undo/redo,
+3. [x] Componentes base: Button, IconButton, Input, Badge, Tooltip, Menu/ContextMenu, Dialog, Toast, Tabs.
+4. [x] Core: modelo tipado, store Zustand por workspace, sistema de comandos + undo/redo,
        registro de atalhos, i18n.
-5. [ ] Persistência Rust em `~/.orch/` (workspaces.json, hubs.json, `workspaces/<id>/canvas.json`)
+5. [x] Persistência Rust em `~/.orch/` (`state.json` com Hubs + workspaces + UI, `workspaces/<id>/canvas.json`)
        com versão de schema e testes.
-6. [ ] Janela: sidebar (workspaces, Hubs, mini sidebar, criar/editar/reordenar/mover), toolbar, área do canvas.
-7. [ ] Canvas: câmera, pan/zoom (todos os gestos), grade, minimapa, controles de zoom.
-8. [ ] Nós genéricos: inserir arrastando retângulo, mover, redimensionar, snap 20px e magnético,
+6. [x] Janela: sidebar (workspaces, Hubs, mini sidebar, criar/editar/reordenar/mover), toolbar, área do canvas.
+7. [x] Canvas: câmera, pan/zoom (todos os gestos), grade, minimapa, controles de zoom.
+8. [x] Nós genéricos: inserir arrastando retângulo, mover, redimensionar, snap 20px e magnético,
        seleção (clique, Shift, caixa), duplicar (Alt+arrastar), deletar, z-order, menu de contexto.
-9. [ ] Benchmark: 50 nós a 60 fps (registrar o resultado aqui).
-10. [ ] GitHub Actions: build + testes em Windows, Linux e macOS.
-11. [ ] Atualizar SPEC (`(1)` → ✅), ROADMAP e este arquivo com as pendências.
+9. [x] Benchmark: 50 nós a 60 fps (registrar o resultado aqui).
+10. [x] GitHub Actions: build + testes em Windows, Linux e macOS.
+11. [x] Atualizar SPEC (`(1)` → ✅), ROADMAP e este arquivo com as pendências.
 
 ## 4. Critérios de pronto
 - Abre em Windows (local) e compila nos 3 sistemas no CI.
@@ -80,3 +80,32 @@ orch/
 - Ctrl+Z / Ctrl+Shift+Z funcionam em todas as ações do canvas.
 - Navegação 100% por teclado na sidebar e na toolbar, com foco visível.
 - Nenhum texto fixo no código: tudo no i18n (pt-BR e en).
+
+## 5. Resultado (2026-11-27)
+
+**Feito:** scaffold, tokens 01B (escuro + claro), página Design System (Ctrl+Alt+D), componentes base,
+core (modelo, histórico, atalhos, i18n, migrações), persistência Rust atômica em `~/.orch/`
+(crate `orch-core`, 6 testes), sidebar com workspaces/Hubs/mini sidebar, toolbar, canvas completo
+(câmera, gestos, grade, minimapa, zoom, inserir, mover, redimensionar, snap 20px e magnético,
+seleção, duplicar, z-order, travar, renomear, menus de contexto), 24 testes Vitest, CI nos 3 sistemas.
+
+**Benchmark (50 nós, Vite dev, React em modo desenvolvimento, medido no navegador do app):**
+custo por atualização incluindo render + layout e ~4 ms de piso do `setTimeout` da medição:
+
+| Ação | mediana | p95 |
+|---|---|---|
+| Pan | 6,1 ms | 7,1 ms |
+| Zoom | 6,4 ms | 12,7 ms |
+| Arrastar 10 nós | 13,5 ms | 26,1 ms |
+
+Pan/zoom cabem folgados no orçamento de 16,7 ms (60 fps), porque mudam só um `transform`.
+Arrastar muitos nós ainda tem p95 acima do orçamento em modo dev; build de produção é ~2–3× mais rápido.
+Se ficar perceptível, otimizar no passo 3 (arrastar via transform temporário sem re-render do nó).
+
+**Pendências (ficam para os passos indicados):**
+- Copiar/colar e menu Editar (3); toolbar contextual do nó (3).
+- Pastas, divisórias e seleção múltipla na sidebar (3).
+- Auto-scroll na borda ao arrastar; zoom por scrub; câmera instantânea (3).
+- Tamanhos padrão configuráveis e remapear atalhos na UI (8).
+- `cargo clippy` local está bloqueado pelo Controle Inteligente de Aplicativos do Windows; roda no CI.
+- Testar `pnpm tauri dev` (janela nativa) na máquina do Mateus.

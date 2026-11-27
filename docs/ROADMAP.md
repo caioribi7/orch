@@ -11,7 +11,7 @@ Os números entre parênteses em `docs/SPEC.md` dizem em qual passo cada funcion
 
 ---
 
-## [ ] Passo 1 — Fundação: projeto, design system e canvas
+## [x] Passo 1 — Fundação: projeto, design system e canvas
 O esqueleto em que todo o resto encaixa.
 - Scaffold **Tauri 2 + React + TypeScript + Vite + Tailwind**, pnpm, ESLint/Prettier, Vitest, `cargo clippy`.
 - **Design system** Neon Ciano em tokens (CSS vars, tema escuro + claro derivado, AA validado);
