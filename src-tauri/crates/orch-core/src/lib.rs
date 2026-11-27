@@ -1,0 +1,5 @@
+//! Núcleo do ORCH: lógica de backend que não depende do Tauri.
+//! Assim ela pode ser testada com `cargo test -p orch-core` e reaproveitada
+//! pelo ORCH Server (headless) no passo 8.
+
+pub mod storage;
