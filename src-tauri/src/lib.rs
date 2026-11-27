@@ -58,6 +58,11 @@ fn fs_write_text(path: String, contents: String) -> Result<(), String> {
     files::write_text(&path, &contents)
 }
 
+#[tauri::command]
+fn fs_write_export(path: String, base64: String) -> Result<(), String> {
+    files::write_export(&path, &files::decode_base64(&base64)?)
+}
+
 /// Libera um arquivo (ou pasta) escolhido pelo usuário para o WebView exibir (imagem, vídeo, PDF).
 /// Por padrão o protocolo de assets só enxerga ~/.orch.
 #[tauri::command]
@@ -188,6 +193,7 @@ pub fn run() {
             fs_stat,
             fs_read_text,
             fs_write_text,
+            fs_write_export,
             asset_allow,
             pty_spawn,
             pty_write,

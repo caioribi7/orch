@@ -79,6 +79,22 @@ pub fn write_text(path: &str, contents: &str) -> Result<(), String> {
     fs::rename(&tmp, &p).map_err(|e| e.to_string())
 }
 
+/// Grava uma imagem exportada (PNG/SVG) no caminho escolhido pelo usuário no diálogo "Salvar".
+pub fn write_export(path: &str, bytes: &[u8]) -> Result<(), String> {
+    let p = Path::new(path);
+    if !p.is_absolute() {
+        return Err(format!("caminho precisa ser absoluto: {path}"));
+    }
+    let ext = p.extension().and_then(|e| e.to_str()).unwrap_or("").to_lowercase();
+    if ext != "png" && ext != "svg" {
+        return Err(format!("só .png ou .svg: {path}"));
+    }
+    if bytes.len() > 64 * 1024 * 1024 {
+        return Err("imagem grande demais".into());
+    }
+    fs::write(p, bytes).map_err(|e| e.to_string())
+}
+
 /// Decodifica base64 padrão (com ou sem `=`). Pequeno e sem dependência.
 pub fn decode_base64(s: &str) -> Result<Vec<u8>, String> {
     fn val(c: u8) -> Option<u32> {
@@ -115,6 +131,18 @@ pub fn decode_base64(s: &str) -> Result<Vec<u8>, String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn export_only_images() {
+        let dir = std::env::temp_dir().join(format!("orch-export-{}", std::process::id()));
+        fs::create_dir_all(&dir).unwrap();
+        let png = dir.join("canvas.png");
+        write_export(png.to_str().unwrap(), b"PNG").unwrap();
+        assert_eq!(fs::read(&png).unwrap(), b"PNG");
+        assert!(write_export(dir.join("x.exe").to_str().unwrap(), b"x").is_err());
+        assert!(write_export("relativo.png", b"x").is_err());
+        let _ = fs::remove_dir_all(&dir);
+    }
 
     #[test]
     fn base64() {
