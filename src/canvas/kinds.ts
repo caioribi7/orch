@@ -1,5 +1,6 @@
 /** Ícone, cor padrão e passo de chegada de cada tipo de nó. */
 import {
+  BookMarked,
   FileImage,
   FolderTree,
   Frame,
@@ -24,6 +25,7 @@ export const KIND_META: Record<NodeKind, { icon: LucideIcon; color: string; step
   portal: { icon: Globe, color: "#5B8CFF", step: 7 },
   file: { icon: FileImage, color: "var(--orch-fg-2)", step: 3 },
   group: { icon: Frame, color: "var(--orch-fg-3)", step: 3 },
+  binder: { icon: BookMarked, color: "#F59E6B", step: 3 },
 };
 
 export const TOOLS: { id: Tool; icon: LucideIcon; shortcut: `tool.${Tool}` }[] = [

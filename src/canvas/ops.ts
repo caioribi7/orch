@@ -67,29 +67,36 @@ export function nudge(doc: CanvasDoc, ids: Id[], dx: number, dy: number): Canvas
 export type Handle = "n" | "s" | "e" | "w" | "ne" | "nw" | "se" | "sw";
 
 /** Redimensiona a partir do retângulo original arrastando a alça `handle` por (dx, dy). */
-export function resizeRect(o: Rect, handle: Handle, dx: number, dy: number, grid = true): Rect {
+export function resizeRect(o: Rect, handle: Handle, dx: number, dy: number, grid = true, min: { w: number; h: number } = MIN_NODE_SIZE): Rect {
   let { x, y, w, h } = o;
   const s = (v: number) => (grid ? snapToGrid(v) : v);
   if (handle.includes("e")) w = s(o.x + o.w + dx) - x;
   if (handle.includes("s")) h = s(o.y + o.h + dy) - y;
   if (handle.includes("w")) {
     const right = o.x + o.w;
-    x = Math.min(s(o.x + dx), right - MIN_NODE_SIZE.w);
+    x = Math.min(s(o.x + dx), right - min.w);
     w = right - x;
   }
   if (handle.includes("n")) {
     const bottom = o.y + o.h;
-    y = Math.min(s(o.y + dy), bottom - MIN_NODE_SIZE.h);
+    y = Math.min(s(o.y + dy), bottom - min.h);
     h = bottom - y;
   }
-  return { x, y, w: Math.max(MIN_NODE_SIZE.w, w), h: Math.max(MIN_NODE_SIZE.h, h) };
+  return { x, y, w: Math.max(min.w, w), h: Math.max(min.h, h) };
 }
 
 export function removeNodes(doc: CanvasDoc, ids: Iterable<Id>): CanvasDoc {
   const kill = new Set(ids);
   if (kill.size === 0) return doc;
   const nodes = { ...doc.nodes };
-  for (const id of kill) delete nodes[id];
+  for (const id of kill) {
+    // Apagar um binder devolve as páginas ao canvas, em cascata a partir do canto dele.
+    const b = nodes[id];
+    b?.binder?.pages.forEach((p, i) => {
+      if (nodes[p] && !kill.has(p)) nodes[p] = { ...nodes[p]!, x: b.x + i * GRID * 2, y: b.y + i * GRID * 2 };
+    });
+    delete nodes[id];
+  }
   return { nodes, order: doc.order.filter((id) => !kill.has(id)) };
 }
 

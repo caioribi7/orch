@@ -24,12 +24,13 @@ export function normalizeGroups(doc: CanvasDoc): CanvasDoc {
   let nodes: Record<Id, CanvasNode> | null = null;
   let order = doc.order;
   const taken = new Set<Id>();
+  const visible = new Set(doc.order);
   for (const id of doc.order) {
     const g = (nodes ?? doc.nodes)[id];
     if (!g || g.kind !== "group") continue;
     const members = (g.group?.members ?? []).filter((m) => {
       const n = doc.nodes[m];
-      if (!n || isGroup(n) || taken.has(m)) return false;
+      if (!n || isGroup(n) || taken.has(m) || !visible.has(m)) return false;
       taken.add(m);
       return true;
     });
@@ -54,6 +55,133 @@ export function expandGroups(doc: CanvasDoc, ids: Id[]): Id[] {
   const out = new Set(ids);
   for (const id of ids) for (const m of doc.nodes[id]?.group?.members ?? []) out.add(m);
   return [...out];
+}
+
+/** Grupos + páginas de binders (para copiar/duplicar levando tudo junto). */
+export function expandChildren(doc: CanvasDoc, ids: Id[]): Id[] {
+  const out = new Set(expandGroups(doc, ids));
+  for (const id of [...out]) for (const p of doc.nodes[id]?.binder?.pages ?? []) out.add(p);
+  return [...out];
+}
+
+// ---------- binders ----------
+
+/**
+ * Regras do binder:
+ * - página = nota que existe; uma nota só pode estar em um binder (o primeiro na ordem ganha);
+ * - páginas ficam em `nodes` mas FORA de `order` (o canvas inteiro as ignora);
+ * - nota escondida que nenhum binder referencia volta para o canvas (ex.: binder apagado);
+ * - binder vazio continua existindo (vira coluna de kanban).
+ * Devolve o MESMO doc se nada mudou.
+ */
+export function normalizeBinders(doc: CanvasDoc): CanvasDoc {
+  let nodes: Record<Id, CanvasNode> | null = null;
+  const owned = new Set<Id>();
+  for (const id of doc.order) {
+    const b = doc.nodes[id];
+    if (!b || b.kind !== "binder") continue;
+    const pages = (b.binder?.pages ?? []).filter((p) => {
+      const n = doc.nodes[p];
+      if (!n || n.kind !== "note" || owned.has(p)) return false;
+      owned.add(p);
+      return true;
+    });
+    const cur = b.binder ?? { pages: [] };
+    const active = cur.active && pages.includes(cur.active) ? cur.active : pages[0];
+    if (pages.length === cur.pages.length && active === cur.active && b.binder) continue;
+    nodes ??= { ...doc.nodes };
+    nodes[id] = { ...b, binder: { ...cur, pages, active } };
+  }
+  const inOrder = new Set(doc.order);
+  const hidden = doc.order.some((id) => owned.has(id));
+  const orphans = Object.keys(doc.nodes).filter((id) => !inOrder.has(id) && !owned.has(id));
+  if (!nodes && !hidden && !orphans.length) return doc;
+  const order = hidden || orphans.length ? [...doc.order.filter((id) => !owned.has(id)), ...orphans] : doc.order;
+  return { nodes: nodes ?? doc.nodes, order };
+}
+
+/** Tudo que mantém o doc coerente (roda em todo setDoc/commit). */
+export function normalizeDoc(doc: CanvasDoc): CanvasDoc {
+  return normalizeGroups(normalizeBinders(doc));
+}
+
+/** Binder em que a nota está (ou undefined). */
+export function binderOf(doc: CanvasDoc, id: Id): CanvasNode | undefined {
+  return Object.values(doc.nodes).find((n) => n.binder?.pages.includes(id));
+}
+
+/** Põe notas num binder (no fim, ou em `index`). A primeira vira a página ativa. */
+export function addToBinder(doc: CanvasDoc, binderId: Id, noteIds: Id[], index?: number): CanvasDoc {
+  const b = doc.nodes[binderId];
+  if (!b || b.kind !== "binder") return doc;
+  const notes = noteIds.filter((id) => doc.nodes[id]?.kind === "note" && id !== binderId);
+  if (!notes.length) return doc;
+  const nodes = { ...doc.nodes };
+  // Tira de outros binders (regra: um binder por nota).
+  for (const n of Object.values(doc.nodes)) {
+    if (n.id !== binderId && n.binder?.pages.some((p) => notes.includes(p))) {
+      nodes[n.id] = { ...n, binder: { ...n.binder, pages: n.binder.pages.filter((p) => !notes.includes(p)) } };
+    }
+  }
+  const pages = (b.binder?.pages ?? []).filter((p) => !notes.includes(p));
+  pages.splice(index ?? pages.length, 0, ...notes);
+  nodes[binderId] = { ...b, binder: { ...b.binder, pages, active: notes[0] } };
+  // A posição guardada da nota vira a do binder: se o binder sumir, ela reaparece ali.
+  notes.forEach((id, i) => (nodes[id] = { ...nodes[id]!, x: b.x + i * GRID, y: b.y + i * GRID }));
+  return normalizeDoc({ nodes, order: doc.order });
+}
+
+/** Tira uma página do binder e a devolve ao canvas em `at` (canto superior esquerdo). */
+export function removeFromBinder(doc: CanvasDoc, binderId: Id, noteId: Id, at: Point): CanvasDoc {
+  const b = doc.nodes[binderId];
+  const n = doc.nodes[noteId];
+  if (!b?.binder || !n || !b.binder.pages.includes(noteId)) return doc;
+  const pages = b.binder.pages.filter((p) => p !== noteId);
+  const nodes = {
+    ...doc.nodes,
+    [binderId]: { ...b, binder: { ...b.binder, pages, active: b.binder.active === noteId ? pages[0] : b.binder.active } },
+    [noteId]: { ...n, x: snapToGrid(at.x), y: snapToGrid(at.y) },
+  };
+  return normalizeDoc({ nodes, order: [...doc.order.filter((id) => id !== noteId), noteId] });
+}
+
+/** Reordena as abas: move `noteId` para a posição `index`. */
+export function reorderPage(doc: CanvasDoc, binderId: Id, noteId: Id, index: number): CanvasDoc {
+  const b = doc.nodes[binderId];
+  if (!b?.binder || !b.binder.pages.includes(noteId)) return doc;
+  const pages = b.binder.pages.filter((p) => p !== noteId);
+  pages.splice(Math.max(0, Math.min(index, pages.length)), 0, noteId);
+  if (pages.every((p, i) => p === b.binder!.pages[i])) return doc;
+  return { ...doc, nodes: { ...doc.nodes, [binderId]: { ...b, binder: { ...b.binder, pages } } } };
+}
+
+/** Cria um binder com as notas (precisa de 1+ nota), no lugar da primeira. */
+export function makeBinder(doc: CanvasDoc, noteIds: Id[], title: string): { doc: CanvasDoc; id: Id | null } {
+  const notes = noteIds.map((id) => doc.nodes[id]).filter((n): n is CanvasNode => n?.kind === "note");
+  if (!notes.length) return { doc, id: null };
+  const first = [...notes].sort((a, b) => a.y - b.y || a.x - b.x)[0]!;
+  const id = newId();
+  const binder: CanvasNode = {
+    id,
+    kind: "binder",
+    x: first.x,
+    y: first.y,
+    w: Math.max(first.w, 380),
+    h: Math.max(first.h, 380) + 36,
+    title,
+    binder: { pages: [] },
+  };
+  const next = { nodes: { ...doc.nodes, [id]: binder }, order: [...doc.order, id] };
+  return { doc: addToBinder(next, id, notes.map((n) => n.id)), id };
+}
+
+/** Binder debaixo de um ponto (o de cima vence), ignorando `skip`. */
+export function binderAt(doc: CanvasDoc, p: Point, skip: Id[] = []): CanvasNode | undefined {
+  for (let i = doc.order.length - 1; i >= 0; i--) {
+    const n = doc.nodes[doc.order[i]!];
+    if (n?.kind === "binder" && !skip.includes(n.id) && p.x >= n.x && p.x <= n.x + n.w && p.y >= n.y && p.y <= n.y + n.h) return n;
+  }
+  return undefined;
 }
 
 /** Grupo de quem é este nó (ou undefined). */
@@ -194,8 +322,10 @@ export interface ClipPayload {
 }
 
 export function copyPayload(doc: CanvasDoc, ids: Id[]): ClipPayload {
-  const all = expandGroups(doc, ids);
-  const nodes = doc.order.filter((id) => all.includes(id)).map((id) => doc.nodes[id]!);
+  const all = expandChildren(doc, ids);
+  const visible = doc.order.filter((id) => all.includes(id));
+  const hidden = all.filter((id) => !doc.order.includes(id) && doc.nodes[id]);
+  const nodes = [...visible, ...hidden].map((id) => doc.nodes[id]!);
   return { orch: "canvas-nodes", version: 1, nodes };
 }
 
@@ -216,7 +346,8 @@ export function parsePayload(text: string): ClipPayload | null {
  */
 export function pasteNodes(doc: CanvasDoc, nodes: CanvasNode[], at: Point): { doc: CanvasDoc; ids: Id[] } {
   if (!nodes.length) return { doc, ids: [] };
-  const plain = nodes.filter((n) => !isGroup(n));
+  const pageIds = new Set(nodes.flatMap((n) => n.binder?.pages ?? []));
+  const plain = nodes.filter((n) => !isGroup(n) && !pageIds.has(n.id));
   const b = boundsOf((plain.length ? plain : nodes).map(rectOf))!;
   const dx = snapToGrid(at.x) - b.x;
   const dy = snapToGrid(at.y) - b.y;
@@ -224,6 +355,10 @@ export function pasteNodes(doc: CanvasDoc, nodes: CanvasNode[], at: Point): { do
   const added: CanvasNode[] = nodes.map((n) => {
     const copy: CanvasNode = { ...n, id: map.get(n.id)!, x: n.x + dx, y: n.y + dy };
     if (n.group) copy.group = { members: n.group.members.map((m) => map.get(m)).filter((m): m is Id => !!m) };
+    if (n.binder) {
+      const pages = n.binder.pages.map((m) => map.get(m)).filter((m): m is Id => !!m);
+      copy.binder = { ...n.binder, pages, active: n.binder.active ? map.get(n.binder.active) : pages[0] };
+    }
     if (n.kind === "note") copy.note = copyNote(n);
     return copy;
   });
@@ -231,7 +366,8 @@ export function pasteNodes(doc: CanvasDoc, nodes: CanvasNode[], at: Point): { do
     nodes: { ...doc.nodes, ...Object.fromEntries(added.map((n) => [n.id, n])) },
     order: [...doc.order, ...added.map((n) => n.id)],
   };
-  return { doc: normalizeGroups(next), ids: added.filter((n) => !isGroup(n) || next.nodes[n.id]).map((n) => n.id) };
+  const done = normalizeDoc(next);
+  return { doc: done, ids: added.filter((n) => done.order.includes(n.id)).map((n) => n.id) };
 }
 
 /** Config de uma cópia de nota: arquivo próprio no ~/.orch, texto inicial da original. */
@@ -247,7 +383,8 @@ export function copyNote(n: CanvasNode): CanvasNode["note"] {
 export function duplicateNodes(doc: CanvasDoc, ids: Id[], offset: number): { doc: CanvasDoc; ids: Id[] } {
   const p = copyPayload(doc, ids);
   if (!p.nodes.length) return { doc, ids: [] };
-  const plain = p.nodes.filter((n) => !isGroup(n));
+  const pageIds = new Set(p.nodes.flatMap((n) => n.binder?.pages ?? []));
+  const plain = p.nodes.filter((n) => !isGroup(n) && !pageIds.has(n.id));
   const b = boundsOf((plain.length ? plain : p.nodes).map(rectOf))!;
   // pasteNodes encaixa na grade; para deslocamento 0 (Alt+arrastar) usamos a posição exata.
   const r = pasteNodes(doc, p.nodes, { x: b.x + offset, y: b.y + offset });

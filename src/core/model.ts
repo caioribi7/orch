@@ -16,7 +16,8 @@ export type NodeKind =
   | "fileTree"
   | "portal"
   | "file"
-  | "group";
+  | "group"
+  | "binder";
 
 /** Um elemento no canvas. Coordenadas em "unidades de mundo" (px com zoom = 1). */
 export interface CanvasNode {
@@ -40,6 +41,61 @@ export interface CanvasNode {
   file?: { path: string };
   /** kind = "group": ids dos membros. A moldura se ajusta sozinha em volta deles. */
   group?: { members: Id[] };
+  /** kind = "drawing": forma, seta ou traço (SVG). */
+  draw?: DrawConfig;
+  /** kind = "binder": notas em abas. As páginas ficam em `nodes`, mas fora de `order`. */
+  binder?: BinderConfig;
+}
+
+export type ShapeKind =
+  | "rect"
+  | "ellipse"
+  | "diamond"
+  | "triangle"
+  | "hexagon"
+  | "star"
+  | "cloud"
+  | "blockArrow"
+  | "line"
+  | "arrow"
+  | "pen";
+
+export interface DrawConfig {
+  shape: ShapeKind;
+  /** Cor do traço (hex ou var CSS). */
+  stroke: string;
+  /** Espessura do traço em px de mundo. */
+  width: number;
+  /** Preenchimento: nenhum, suave (cor do traço translúcida) ou sólido. */
+  fill?: "none" | "soft" | "solid";
+  /** Raio de canto do retângulo (px). */
+  radius?: number;
+  /**
+   * pen: [x, y, pressão, x, y, pressão…] e line/arrow: [x1, y1, x2, y2], tudo normalizado (0..1)
+   * pela caixa do nó — redimensionar estica o desenho.
+   */
+  points?: number[];
+  /** Seta: ponta também no começo. */
+  twoWay?: boolean;
+}
+
+export interface BinderConfig {
+  /** Notas (ids de nós kind = "note"), na ordem das abas. */
+  pages: Id[];
+  active?: Id;
+  /** Cor das abas: aleatória por página (padrão) ou a mesma do binder. */
+  colors?: "random" | "uniform";
+}
+
+/** "Usar como padrão para novos …": o que um novo nó do tipo herda. */
+export interface NodeDefaults {
+  w?: number;
+  h?: number;
+  color?: string;
+  note?: Pick<NoteConfig, "fontFamily" | "fontSize">;
+  text?: Partial<Omit<TextConfig, "content">>;
+  draw?: Partial<Omit<DrawConfig, "points">>;
+  term?: Partial<Pick<TerminalConfig, "theme" | "fontSize" | "fontFamily">>;
 }
 
 export interface NoteConfig {
@@ -152,6 +208,8 @@ export interface UiPrefs {
   termLight: string;
   keepAwake: boolean;
   notifications: boolean;
+  /** Padrões de novo elemento por tipo de nó. */
+  nodeDefaults?: Partial<Record<NodeKind, NodeDefaults>>;
 }
 
 /** Arquivo ~/.orch/state.json */
@@ -184,6 +242,7 @@ export const DEFAULT_NODE_SIZE: Record<NodeKind, { w: number; h: number }> = {
   portal: { w: 800, h: 560 },
   file: { w: 320, h: 240 },
   group: { w: 600, h: 400 },
+  binder: { w: 380, h: 380 },
 };
 
 export const MIN_NODE_SIZE = { w: 120, h: 60 };

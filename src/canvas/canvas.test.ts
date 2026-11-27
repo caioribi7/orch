@@ -170,3 +170,63 @@ describe("organize", () => {
     expect(copyA.x).toBe(1000);
   });
 });
+
+describe("binders", () => {
+  const note = (id: string, x = 0, y = 0): CanvasNode => ({ id, kind: "note", x, y, w: 300, h: 200, title: id });
+  const base = (): CanvasDoc => ({ nodes: { a: note("a"), b: note("b", 400), c: note("c", 800) }, order: ["a", "b", "c"] });
+
+  it("makeBinder esconde as notas (fora do order) e ativa a primeira", () => {
+    const { doc, id } = org.makeBinder(base(), ["a", "b"], "B");
+    const b = doc.nodes[id!]!;
+    expect(b.binder?.pages).toEqual(["a", "b"]);
+    expect(b.binder?.active).toBe("a");
+    expect(doc.order).toEqual(["c", id]);
+    expect(doc.nodes.a).toBeDefined();
+    expect(org.normalizeDoc(doc)).toBe(doc);
+  });
+
+  it("uma nota só fica em um binder", () => {
+    const one = org.makeBinder(base(), ["a", "b"], "B1");
+    const two = org.makeBinder(one.doc, ["c"], "B2");
+    const moved = org.addToBinder(two.doc, two.id!, ["a"]);
+    expect(moved.nodes[one.id!]!.binder?.pages).toEqual(["b"]);
+    expect(moved.nodes[two.id!]!.binder?.pages).toEqual(["c", "a"]);
+  });
+
+  it("tirar a página devolve a nota ao canvas; reordenar abas", () => {
+    const { doc, id } = org.makeBinder(base(), ["a", "b", "c"], "B");
+    const r = org.reorderPage(doc, id!, "c", 0);
+    expect(r.nodes[id!]!.binder?.pages).toEqual(["c", "a", "b"]);
+    const out = org.removeFromBinder(r, id!, "a", { x: 1000, y: 500 });
+    expect(out.order).toContain("a");
+    expect(out.nodes.a).toMatchObject({ x: 1000, y: 500 });
+    expect(out.nodes[id!]!.binder?.pages).toEqual(["c", "b"]);
+  });
+
+  it("apagar o binder devolve as notas; binder vazio continua existindo", () => {
+    const { doc, id } = org.makeBinder(base(), ["a", "b"], "B");
+    const gone = org.normalizeDoc(ops.removeNodes(doc, [id!]));
+    expect(gone.order.sort()).toEqual(["a", "b", "c"]);
+    const empty = org.removeFromBinder(org.removeFromBinder(doc, id!, "a", { x: 0, y: 0 }), id!, "b", { x: 0, y: 0 });
+    expect(empty.nodes[id!]!.binder?.pages).toEqual([]);
+    expect(empty.order).toContain(id);
+  });
+
+  it("copiar/colar leva as páginas com ids novos", () => {
+    const { doc, id } = org.makeBinder(base(), ["a", "b"], "B");
+    const p = org.copyPayload(doc, [id!]);
+    expect(p.nodes).toHaveLength(3);
+    const r = org.pasteNodes(doc, p.nodes, { x: 2000, y: 0 });
+    const copy = Object.values(r.doc.nodes).find((n) => n.kind === "binder" && n.id !== id)!;
+    expect(copy.binder?.pages).toHaveLength(2);
+    expect(copy.binder?.pages.some((x) => x === "a" || x === "b")).toBe(false);
+    expect(r.doc.order).not.toContain(copy.binder!.pages[0]);
+    expect(r.ids).toEqual([copy.id]);
+  });
+
+  it("grupo ignora nota que entrou num binder", () => {
+    const g = org.makeGroup(base(), ["a", "b", "c"], "G");
+    const { doc } = org.makeBinder(g.doc, ["a"], "B");
+    expect(doc.nodes[g.id!]!.group?.members).toEqual(["b", "c"]);
+  });
+});
