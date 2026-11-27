@@ -22,16 +22,16 @@ Ao concluir um item, troque `(n)` por `✅`.
 - ✅ Focar nó na viewport
 - ✅ Zoom para seleção e zoom para caber tudo
 - (1) Zoom por scrub; modo de câmera instantânea opcional — *scrub e câmera instantânea: pendente*
-- (2) Blur: esconde conteúdo atrás de ícone de olho (header continua visível)
+- ✅ Blur: esconde conteúdo atrás de ícone de olho (header continua visível)
 - ✅ Lift: duplo clique no header eleva o nó para painel centralizado; duplo clique devolve
 - (6) Árvore de arquivos com editor abre como split largo quando elevada
-- (2) Dock: arrastar painel elevado até a borda vira coluna fixa
-- (2) Trocar de nó elevado (Ctrl+Tab, Ctrl+1–9)
+- ✅ Dock: arrastar painel elevado até a borda vira coluna fixa
+- ✅ Trocar de nó elevado (Ctrl+Tab; Alt+1–9)
 - (1) Navegação: trackpad, botão do meio, Alt+scroll, espaço+arrastar, H = mão, botão direito, auto-scroll na borda — *trackpad, botão do meio, Alt/Ctrl+scroll, espaço, H e botão direito prontos; auto-scroll na borda pendente*
 - (8) Modificador de zoom configurável, com detecção de conflito de gestos
 - (4) Pular para próximo/anterior nó conectado pelo cabo (Ctrl+Alt+→/←)
 - ✅ Ciclar entre nós (Ctrl+Tab / Ctrl+Shift+Tab)
-- (2) Pular para terminal por número (segurar modificador mostra badges)
+- ✅ Pular para terminal por número (segurar modificador mostra badges)
 - ✅ Minimapa (Ctrl+Shift+M) e controles de zoom no canto inferior direito
 - (3) Grupos: Ctrl+G cria moldura nomeada com cor; Ctrl+Shift+G desagrupa; renomear; mover junto; membros travados; clique atravessa; grupo de 1 se dissolve; copiar/colar/duplicar/undo preservam grupo
 - (3) Alinhar e distribuir (8 ações)
@@ -69,15 +69,15 @@ Ao concluir um item, troque `(n)` por `✅`.
 - ✅ Rodam em segundo plano; vários ativos ao mesmo tempo
 - ✅ Cada workspace lembra onde você parou
 - ✅ Criar pelo + da sidebar; editar nome, ícone, diretório e instruções de agente
-- (2) Gerenciar CLAUDE.md e AGENTS.md na tela de edição, com sincronização opcional
+- ✅ Gerenciar CLAUDE.md e AGENTS.md na tela de edição, com sincronização opcional
 - (5) Importar/exportar workspace como arquivo `.orch` (com prévia)
 - ✅ Duplicar e deletar workspace (menu)
 - (6) Preferência de IDE por workspace e "Abrir no editor"
 - ✅ Ícones: picker de ícones, emoji e cor customizada
 - (1) Sidebar: pastas, divisórias, seleção múltipla, reordenação — *reordenação pronta; pastas, divisórias e seleção múltipla pendentes*
 - ✅ Mini sidebar (só ícones; hover mostra nome)
-- (1) Ícones de terminal na sidebar: apagados = hibernados, opacos = carregados — *depende dos terminais reais (passo 2)*
-- (2) Unload / hibernação de workspace; ao abrir o app só o ativo carrega
+- ✅ Contagem de terminais carregados na sidebar (hibernados não contam)
+- ✅ Unload / hibernação de workspace (abrir de novo acorda); ao abrir o app só o ativo carrega
 - ✅ Trocar de workspace: Ctrl+↑/↓, Ctrl+[ / ], Ctrl+número
 - ✅ Novo workspace (Ctrl+Shift+N)
 - [X] Indexação no Spotlight (só macOS; talvez extra opcional)
@@ -86,7 +86,7 @@ Ao concluir um item, troque `(n)` por `✅`.
 ## 4. Hubs (agrupadores de workspaces)
 - ✅ Sidebar dividida em listas (trabalho, pessoal, cliente)
 - ✅ Ícones na base da sidebar; clicar troca; arrastar reordena
-- (1) Ponto de atenção quando algum agente do Hub precisa de você — *depende dos agentes (passo 2)*
+- ✅ Ponto de atenção quando algum agente do Hub precisa de você
 - ✅ Primeiro Hub não pode ser deletado
 - ✅ Criar com nome, ícone e cor; editar; deletar move workspaces para o primeiro
 - ✅ Mover workspace entre Hubs ("Mover para", "Novo Hub…")
@@ -97,30 +97,30 @@ Ao concluir um item, troque `(n)` por `✅`.
 ## 5. Terminais e agentes
 - ✅ Criar terminal pela toolbar; modal com presets de agente
 - ✅ Agentes: Claude Code, Codex, OpenCode, Gemini CLI, Copilot CLI, shell, CLIs customizados (só presets visuais)
-- (2) Nome, ícone, cor, tema e fonte por terminal (aba Aparência)
+- ✅ Nome, ícone, cor, tema e fonte por terminal (aba Aparência)
 - ✅ Diretório de trabalho por terminal
 - ✅ Presets de terminal e de agente (Quick Start)
-- (2) Renderização GPU (xterm WebGL), Powerline, CJK, padding configurável — *WebGL pronto (até 12 terminais; depois DOM); Powerline/CJK/padding: 2b*
-- (2) Temas: Sistema, Escuro, Claro, Custom; 30+ esquemas
-- (2) Importar esquemas iTerm2 / Ghostty de uma pasta, sem reiniciar
-- (2) Seguir aparência do sistema com par de temas claro/escuro
+- ✅ Renderização GPU (xterm WebGL, até 12 terminais; depois DOM), Powerline/CJK pela fonte escolhida, padding configurável
+- ✅ Temas: Sistema, Escuro, Claro, Custom; 30+ esquemas
+- ✅ Importar esquemas iTerm2 / Ghostty de uma pasta, sem reiniciar
+- ✅ Seguir aparência do sistema com par de temas claro/escuro
 - ✅ Buscar no terminal (Ctrl+F), limpar buffer (Ctrl+K)
 - ✅ Copiar ao selecionar; Smart Copy (Ctrl+Shift+C)
-- (2) Aumentar/diminuir fonte; seletor de fonte nativo — *Ctrl+=/−/0 prontos; seletor de fonte: 2b*
+- ✅ Aumentar/diminuir fonte (Ctrl+=/−/0); seletor de fonte (lista + qualquer fonte instalada)
 - (2) Trava de auto-scroll (Ctrl+Shift+B)
 - (2) Caminhos e links clicáveis (Ctrl+clique; Ctrl+Shift+clique abre em portal) — *Ctrl+clique abre no navegador; abrir em portal: passo 7*
-- (2) Arrastar arquivos e imagens para o terminal (com upload via SSH)
-- (2) Option como Meta, teclados internacionais, mouse para tmux/Vim, Ctrl+Backspace
+- ✅ Arrastar arquivos e imagens para o terminal (com upload via SSH)
+- ✅ Option como Meta, teclados internacionais, mouse para tmux/Vim (xterm), Ctrl+Backspace em shells POSIX
 - (2) Seleção persiste em streaming; scroll correto em tela alternativa
-- (2) Sessões persistentes via tmux; restauração inteligente
-- (2) Impedir sono do computador; unload de terminais individuais
-- (2) Limite de memória por terminal
+- ✅ Sessões persistentes via tmux (`new-session -A` reconecta) — *Linux/macOS/WSL/SSH/Docker; Windows nativo não tem tmux*
+- ✅ Impedir sono do computador; unload de terminais individuais
+- ✅ Limite de memória por terminal
 - ✅ Ponto de atenção quando o terminal para de produzir saída
 - ✅ Ciclar terminais que precisam de atenção (Ctrl+Shift+A), lista (Ctrl+Alt+A)
-- (2) Notificações do sistema que focam o terminal ao clicar
+- ✅ Notificações do sistema que focam o terminal ao clicar
 - ✅ Papéis (roles): nome, badge colorido, instruções; exemplos Lead, Construtor, Revisor, Testador, Documentador…
-- (2) Papéis salvos como CLAUDE.md/AGENTS.md + `role.json` portátil; papéis por workspace — *role.json/CLAUDE.md: 2b (hoje instruções vão para ~/.orch/roles/<id>.md)*
-- (2) "Descobrir papéis": escanear `role.json` no diretório e importar
+- ✅ Papéis: instrução injetada no Claude Code (`--append-system-prompt`), CLAUDE.md/AGENTS.md sincronizados, `role.json` portátil — *papéis por workspace: passo 4*
+- ✅ "Descobrir papéis": escanear `role.json` no diretório e importar
 - ✅ Seletor de papéis; trocar papel pelo botão direito
 - (7) Contas por CLI (layout): várias contas, chave no cofre do sistema, mostra só 4 últimos caracteres
 - (7) Anéis de uso (layout): janela de 5h e semanal por provedor/conta, horário de reset
@@ -294,12 +294,12 @@ Ao concluir um item, troque `(n)` por `✅`.
 
 ## 20. Ambientes de execução
 - ✅ Seletor de ambiente no modal de terminal (Local, WSL, SSH, Docker…)
-- (2) Local, tmux, WSL (distro/usuário), SSH (~/.ssh/config, teste, túnel), Docker exec, Docker Sandbox, runtime customizado — *Local, WSL, SSH e Docker exec prontos; tmux, Docker Sandbox e runtime custom: 2b*
+- ✅ Local, tmux, WSL (distro), SSH (alias do ~/.ssh/config), Docker exec — *Docker Sandbox, teste/túnel SSH e runtime customizado: passo 7*
 - (2) Ambiente padrão por workspace e override por terminal
 - (2) Porta de ponte, token por terminal, variáveis injetadas — *variáveis ORCH_* injetadas; porta de ponte e token: passo 4*
 - (2) Sessões persistentes com popover de processos
 - (2) Provisionamento automático do CLI, skills e papéis no remoto
-- (2) Uploads em /tmp/…-drops/
+- ✅ Uploads em /tmp/…-drops/
 
 ## 21. Command Bar
 - (5) Ctrl+P; busca fuzzy que ignora caixa e acentos

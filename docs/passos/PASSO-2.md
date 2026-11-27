@@ -32,11 +32,23 @@ com ponto de atenção e papéis. São 43 itens na SPEC, então o passo foi divi
        copiar ao selecionar, Lift.
 6. [x] Testes (Rust: PTY de verdade; Vitest: atenção/comandos), rodar no app nativo, docs, commits.
 
-## 2b — próxima rodada
-Temas (30+, import iTerm2/Ghostty, par claro/escuro), Blur, Dock, sessões persistentes via tmux,
-notificações do sistema, hibernação de workspace/terminal, limite de memória, impedir sono,
-arrastar arquivos para o terminal, CLAUDE.md/AGENTS.md sincronizados, "Descobrir papéis",
-injeção de instruções por agente, provisionamento remoto, badges de número ao segurar o modificador.
+## 2b — esta rodada
+1. [x] **Temas**: 30+ esquemas (paletas públicas, licenças MIT/similares, créditos em
+       `docs/CREDITOS-TEMAS.md`), "Sistema" segue o tema do app com um par claro/escuro, import de
+       `.itermcolors` (iTerm2) e de arquivos do Ghostty de uma pasta, sem reiniciar.
+       **Aparência por terminal** (diálogo "Configurar terminal"): nome, cor, tema, fonte, tamanho,
+       padding, scrollback (limite de memória), Ctrl+Backspace apaga palavra.
+2. [x] **Sessões persistentes (tmux)**: opção por terminal; reabrir o app reconecta na mesma sessão
+       (`tmux new-session -A`), inclusive em WSL/SSH/Docker. **Hibernar** workspace/terminal.
+3. [x] **Blur** (olho no header), **Dock** (painel elevado vira coluna fixa à direita/esquerda),
+       **badges de número** (segurar Alt mostra 1–9; Alt+N pula), Ctrl+Tab troca o terminal elevado.
+4. [x] **Notificações do sistema** quando um terminal pede atenção com a janela sem foco;
+       **impedir sono** (Windows: SetThreadExecutionState; macOS: caffeinate; Linux: systemd-inhibit);
+       **arrastar arquivos** para o terminal (cola o caminho; via SSH envia por `scp` para `/tmp/orch-drops/`).
+5. [x] **Instruções do projeto**: CLAUDE.md e AGENTS.md sincronizados com as instruções do workspace
+       (bloco gerenciado `<!-- ORCH -->`, o resto do arquivo é seu). **Papéis**: instrução injetada no
+       Claude Code (`--append-system-prompt`), `role.json` portátil (exportar) e "Descobrir papéis".
+6. [x] Testes, app nativo, docs e commits.
 
 ## Resultado do 2a (2026-11-27)
 
@@ -54,3 +66,31 @@ Coisas que aprendemos no caminho (ficam como comentário no código):
   o mesmo id substitui o processo (com "geração"), e a interface chama `pty_reset` ao carregar.
 
 Testes: Rust 11 (3 com PTY de verdade), Vitest 30.
+
+## Resultado do 2b (2026-11-27)
+
+Testado no app nativo (Windows, WebView2 com depuração remota e screenshots):
+- Temas por terminal (Dracula, Gruvbox Light…) e o fundo do nó acompanhando o tema; "Sistema"
+  troca junto com o tema do app usando o par claro/escuro.
+- Diálogo **Configurar terminal**: mudar só aparência aplica na hora; mudar comando vira
+  "Aplicar e reiniciar" (o comando novo rodou no PowerShell).
+- **Blur** no header, **Dock** (esquerda/direita, redimensionável, arrastar o Lift até a borda),
+  **Alt** mostra 1–9 nos terminais e **Alt+N** pula; **Ctrl+Tab** troca o terminal elevado.
+- **Hibernar** workspace: todos os terminais viram "descarregado" com botão Acordar; abrir o
+  workspace de novo acorda. Contagem de terminais carregados na sidebar.
+- **Manter acordado** (Windows: SetThreadExecutionState) liga e desliga; **soltar arquivos** cola o
+  caminho com as aspas certas do shell (PowerShell, POSIX, WSL `/mnt/c/...`; SSH/Docker enviam antes
+  para `/tmp/orch-drops/`).
+- **CLAUDE.md / AGENTS.md**: bloco `<!-- ORCH:BEGIN … -->` criado sem tocar no resto do arquivo;
+  `role.json` exportado em `.orch/roles/` e achado pelo "Descobrir no projeto".
+
+Decisões do 2b:
+- **tmux não existe no Windows nativo**: a opção fica desligada para terminais Local no Windows e o
+  terminal mostra um aviso. Em WSL/SSH/Docker (e Linux/macOS) usa `tmux new-session -A`, que cria ou
+  reconecta. Apagar o nó encerra a sessão tmux; hibernar não.
+- **Papel no Claude Code**: `--append-system-prompt` com o conteúdo do arquivo do papel (PowerShell:
+  `Get-Content -Raw`; POSIX: `$(cat …)`). Outros CLIs recebem `ORCH_ROLE` / `ORCH_ROLE_FILE`.
+- **Reordenar a sidebar com pointer events**: no Windows, ligar o "soltar arquivos" nativo desliga o
+  drag-and-drop HTML5 da página, então trocamos a implementação.
+
+Testes: Rust 17, Vitest 41.
