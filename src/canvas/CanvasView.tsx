@@ -1,0 +1,435 @@
+/**
+ * O canvas infinito de um workspace.
+ *
+ * Estrutura:
+ *   <viewport>   recebe todos os eventos de ponteiro/roda; desenha a grade via CSS
+ *     <world>    UM elemento com transform translate+scale (a câmera)
+ *       nós      posicionados em coordenadas de mundo
+ *     overlays   caixa de seleção, prévia de inserção, guias de snap (em coordenadas de tela)
+ *
+ * Gestos (máquina de estados em `gesture.current`):
+ *   pan     botão do meio, espaço+arrastar, ferramenta Mão, botão direito arrastando
+ *   box     arrastar no vazio com a ferramenta Seleção
+ *   insert  arrastar no vazio com uma ferramenta de nó (define tamanho e posição)
+ *   move    arrastar pelo header (Alt duplica; Ctrl/⌘ liga o snap magnético)
+ *   resize  arrastar uma alça
+ */
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { ArrowDownToLine, ArrowUpToLine, Copy, Lock, PencilLine, Trash2 } from "lucide-react";
+import type { CanvasDoc, Id, Workspace } from "@/core/model";
+import { useCanvas } from "@/state/canvasStore";
+import { loadCanvas } from "@/state/persist";
+import { openMenu, type MenuItem } from "@/design/ui";
+import { shortcutLabel } from "@/core/shortcuts";
+import { type Point, type Rect, intersects, rectFromPoints, screenToWorld, zoomAt, panBy } from "./camera";
+import * as ops from "./ops";
+import { type Guide, magneticSnap } from "./snap";
+import * as ctl from "./controller";
+import { GesturesContext, type NodeGestures, NodeLayer } from "./NodeView";
+import { KIND_META, TOOLS } from "./kinds";
+import { Minimap } from "./Minimap";
+import { ZoomControls } from "./ZoomControls";
+
+type Gesture =
+  | { kind: "pan"; start: Point; cam0: { x: number; y: number }; moved: boolean; button: number }
+  | { kind: "box"; start: Point; base: Id[] }
+  | { kind: "insert"; start: Point }
+  | { kind: "move"; start: Point; ids: Id[]; origin: CanvasDoc; before: CanvasDoc }
+  | { kind: "resize"; start: Point; id: Id; handle: ops.Handle; origin: Rect; before: CanvasDoc };
+
+const DRAG_THRESHOLD = 4;
+
+export function CanvasView({ ws }: { ws: Workspace }) {
+  const wsId = ws.id;
+  const { t } = useTranslation();
+  const canvas = useCanvas((s) => s.canvases[wsId]);
+  const tool = useCanvas((s) => s.tool);
+  const viewportRef = useRef<HTMLDivElement>(null);
+  const gesture = useRef<Gesture | null>(null);
+  const spaceDown = useRef(false);
+  const [spaceHeld, setSpaceHeld] = useState(false);
+  const [panning, setPanning] = useState(false);
+  const [overlay, setOverlay] = useState<{ box?: Rect; insert?: Rect; guides?: Guide[] }>({});
+
+  useEffect(() => {
+    void loadCanvas(wsId);
+  }, [wsId]);
+
+  // Tamanho do viewport (para zoom centralizado, enquadrar e minimapa)
+  const [size, setSize] = useState({ w: 0, h: 0 });
+  useLayoutEffect(() => {
+    const el = viewportRef.current;
+    if (!el) return;
+    const ro = new ResizeObserver(() => {
+      const r = el.getBoundingClientRect();
+      ctl.viewport.w = r.width;
+      ctl.viewport.h = r.height;
+      setSize({ w: r.width, h: r.height });
+    });
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [canvas !== undefined]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Espaço segurado = modo pan temporário
+  useEffect(() => {
+    const typing = (e: KeyboardEvent) => {
+      const el = e.target as HTMLElement | null;
+      return !!el && (el.isContentEditable || el.tagName === "INPUT" || el.tagName === "TEXTAREA");
+    };
+    const down = (e: KeyboardEvent) => {
+      if (e.code === "Space" && !typing(e) && !e.repeat) {
+        spaceDown.current = true;
+        setSpaceHeld(true);
+        e.preventDefault();
+      }
+    };
+    const up = (e: KeyboardEvent) => {
+      if (e.code === "Space") {
+        spaceDown.current = false;
+        setSpaceHeld(false);
+      }
+    };
+    window.addEventListener("keydown", down);
+    window.addEventListener("keyup", up);
+    return () => {
+      window.removeEventListener("keydown", down);
+      window.removeEventListener("keyup", up);
+    };
+  }, []);
+
+  const local = useCallback((e: { clientX: number; clientY: number }): Point => {
+    const r = viewportRef.current!.getBoundingClientRect();
+    return { x: e.clientX - r.left, y: e.clientY - r.top };
+  }, []);
+
+  const get = useCallback(() => useCanvas.getState().canvases[wsId], [wsId]);
+
+  // Roda do mouse / trackpad. Precisa ser listener nativo para poder chamar preventDefault.
+  useEffect(() => {
+    const el = viewportRef.current;
+    if (!el) return;
+    const onWheel = (e: WheelEvent) => {
+      // Rolar dentro de conteúdo rolável de um nó (passos futuros) não move o canvas.
+      if ((e.target as HTMLElement).closest("[data-scrollable]")) return;
+      e.preventDefault();
+      const c = get();
+      if (!c) return;
+      const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 400 : 1;
+      const dx = e.deltaX * unit;
+      const dy = e.deltaY * unit;
+      if (e.ctrlKey || e.metaKey || e.altKey) {
+        // Pinça no trackpad chega como ctrl+wheel com deltas pequenos: sensibilidade maior.
+        const k = e.ctrlKey && Math.abs(dy) < 40 ? 0.012 : 0.0018;
+        useCanvas.getState().setCamera(wsId, zoomAt(c.camera, local(e), c.camera.zoom * Math.exp(-dy * k)));
+      } else if (e.shiftKey && dx === 0) {
+        useCanvas.getState().setCamera(wsId, panBy(c.camera, -dy, 0));
+      } else {
+        useCanvas.getState().setCamera(wsId, panBy(c.camera, -dx, -dy));
+      }
+    };
+    el.addEventListener("wheel", onWheel, { passive: false });
+    return () => el.removeEventListener("wheel", onWheel);
+  }, [wsId, get, local, canvas !== undefined]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // ---------- gestos que começam num nó ----------
+  const gestures = useMemo<NodeGestures>(() => {
+    const begin = (e: React.PointerEvent) => {
+      e.stopPropagation();
+      viewportRef.current?.setPointerCapture(e.pointerId);
+    };
+    return {
+      selectOnly(e, id) {
+        if (spaceDown.current || useCanvas.getState().tool === "hand") return; // deixa o pan acontecer
+        e.stopPropagation();
+        const c = get();
+        if (!c) return;
+        if (e.shiftKey) {
+          const sel = c.selection.includes(id) ? c.selection.filter((x) => x !== id) : [...c.selection, id];
+          useCanvas.getState().setSelection(wsId, sel);
+        } else if (!c.selection.includes(id)) {
+          useCanvas.getState().setSelection(wsId, [id]);
+        }
+      },
+      startMove(e, id) {
+        if (spaceDown.current || useCanvas.getState().tool === "hand") return;
+        const c = get();
+        if (!c) return;
+        begin(e);
+        let sel = c.selection;
+        if (e.shiftKey) {
+          // Shift+clique no header só alterna a seleção, sem arrastar
+          sel = sel.includes(id) ? sel.filter((x) => x !== id) : [...sel, id];
+          useCanvas.getState().setSelection(wsId, sel);
+          return;
+        }
+        if (!sel.includes(id)) sel = [id];
+        const before = c.doc;
+        let origin = c.doc;
+        // Alt+arrastar = duplicar e arrastar as cópias
+        if (e.altKey) {
+          const r = ops.duplicate(c.doc, sel, 0);
+          origin = r.doc;
+          sel = r.ids;
+          useCanvas.getState().setDoc(wsId, origin);
+        }
+        useCanvas.getState().setSelection(wsId, sel);
+        const movable = sel.filter((x) => !origin.nodes[x]?.locked);
+        gesture.current = { kind: "move", start: screenToWorld(c.camera, local(e)), ids: movable, origin, before };
+      },
+      startResize(e, id, handle) {
+        const c = get();
+        const n = c?.doc.nodes[id];
+        if (!c || !n) return;
+        begin(e);
+        gesture.current = {
+          kind: "resize",
+          start: screenToWorld(c.camera, local(e)),
+          id,
+          handle,
+          origin: ops.nodeRect(n),
+          before: c.doc,
+        };
+      },
+      openNodeMenu(e, id) {
+        e.preventDefault();
+        e.stopPropagation();
+        const c = get();
+        if (!c) return;
+        if (!c.selection.includes(id)) useCanvas.getState().setSelection(wsId, [id]);
+        const locked = !!c.doc.nodes[id]?.locked;
+        const items: MenuItem[] = [
+          { label: t("common.rename"), icon: <PencilLine size={14} />, shortcut: shortcutLabel("canvas.rename"), onSelect: () => void ctl.renameNode(id) },
+          { label: t("common.duplicate"), icon: <Copy size={14} />, shortcut: shortcutLabel("canvas.duplicate"), onSelect: ctl.duplicateSelection },
+          { type: "separator" },
+          { label: t("canvas.menu.bringToFront"), icon: <ArrowUpToLine size={14} />, shortcut: shortcutLabel("canvas.bringToFront"), onSelect: ctl.bringToFront },
+          { label: t("canvas.menu.sendToBack"), icon: <ArrowDownToLine size={14} />, shortcut: shortcutLabel("canvas.sendToBack"), onSelect: ctl.sendToBack },
+          { label: locked ? t("canvas.menu.unlock") : t("canvas.menu.lock"), icon: <Lock size={14} />, onSelect: () => ctl.toggleLock() },
+          { type: "separator" },
+          { label: t("common.delete"), icon: <Trash2 size={14} />, danger: true, shortcut: shortcutLabel("canvas.delete"), onSelect: ctl.deleteSelection },
+        ];
+        openMenu({ x: e.clientX, y: e.clientY, items });
+      },
+    };
+  }, [wsId, get, local, t]);
+
+  // ---------- gestos que começam no fundo ----------
+  const onPointerDown = (e: React.PointerEvent) => {
+    const c = get();
+    if (!c) return;
+    const p = local(e);
+    // Botão direito em cima de um nó abre o menu do nó (onContextMenu), não faz pan.
+    if (e.button === 2 && (e.target as HTMLElement).closest("[data-node]")) return;
+    const panTrigger = e.button === 1 || e.button === 2 || (e.button === 0 && (spaceDown.current || tool === "hand"));
+    if (panTrigger) {
+      e.preventDefault();
+      viewportRef.current!.setPointerCapture(e.pointerId);
+      gesture.current = { kind: "pan", start: p, cam0: { x: c.camera.x, y: c.camera.y }, moved: false, button: e.button };
+      setPanning(true);
+      return;
+    }
+    if (e.button !== 0) return;
+    viewportRef.current!.focus({ preventScroll: true });
+    viewportRef.current!.setPointerCapture(e.pointerId);
+    const w = screenToWorld(c.camera, p);
+    if (tool === "select") {
+      gesture.current = { kind: "box", start: w, base: e.shiftKey ? c.selection : [] };
+      if (!e.shiftKey) useCanvas.getState().setSelection(wsId, []);
+    } else {
+      gesture.current = { kind: "insert", start: w };
+    }
+  };
+
+  const onPointerMove = (e: React.PointerEvent) => {
+    const g = gesture.current;
+    const c = get();
+    if (!g || !c) return;
+    const p = local(e);
+    const w = screenToWorld(c.camera, p);
+    switch (g.kind) {
+      case "pan": {
+        const dx = p.x - g.start.x;
+        const dy = p.y - g.start.y;
+        if (!g.moved && Math.hypot(dx, dy) < DRAG_THRESHOLD) return;
+        g.moved = true;
+        useCanvas.getState().setCamera(wsId, { ...c.camera, x: g.cam0.x + dx, y: g.cam0.y + dy });
+        return;
+      }
+      case "box": {
+        const r = rectFromPoints(g.start, w);
+        const hit = c.doc.order.filter((id) => {
+          const n = c.doc.nodes[id];
+          return n && intersects(r, ops.nodeRect(n));
+        });
+        useCanvas.getState().setSelection(wsId, [...new Set([...g.base, ...hit])]);
+        setOverlay({ box: r });
+        return;
+      }
+      case "insert":
+        setOverlay({ insert: rectFromPoints(g.start, w) });
+        return;
+      case "move": {
+        let dx = w.x - g.start.x;
+        let dy = w.y - g.start.y;
+        const magnetic = e.ctrlKey || e.metaKey;
+        let guides: Guide[] = [];
+        if (magnetic && g.ids.length) {
+          const moving = ops.nodeRect(g.origin.nodes[g.ids[0]!]!);
+          const group = g.ids.map((id) => ops.nodeRect(g.origin.nodes[id]!));
+          const b = group.reduce((a, r) => ({
+            x: Math.min(a.x, r.x),
+            y: Math.min(a.y, r.y),
+            w: Math.max(a.x + a.w, r.x + r.w) - Math.min(a.x, r.x),
+            h: Math.max(a.y + a.h, r.y + r.h) - Math.min(a.y, r.y),
+          }), moving);
+          const others = g.origin.order
+            .filter((id) => !g.ids.includes(id))
+            .map((id) => ops.nodeRect(g.origin.nodes[id]!));
+          const m = magneticSnap({ ...b, x: b.x + dx, y: b.y + dy }, others, 10 / c.camera.zoom);
+          dx += m.dx;
+          dy += m.dy;
+          guides = m.guides;
+        }
+        useCanvas.getState().setDoc(wsId, ops.moveFrom(c.doc, g.origin, g.ids, dx, dy, !magnetic));
+        setOverlay(guides.length ? { guides } : {});
+        return;
+      }
+      case "resize": {
+        const r = ops.resizeRect(g.origin, g.handle, w.x - g.start.x, w.y - g.start.y, !e.altKey);
+        useCanvas.getState().setDoc(wsId, ops.updateNodes(c.doc, [g.id], (n) => ({ ...n, ...r })));
+        return;
+      }
+    }
+  };
+
+  const onPointerUp = (e: React.PointerEvent) => {
+    const g = gesture.current;
+    gesture.current = null;
+    setOverlay({});
+    setPanning(false);
+    const c = get();
+    if (!g || !c) return;
+    if (viewportRef.current?.hasPointerCapture(e.pointerId)) viewportRef.current.releasePointerCapture(e.pointerId);
+    switch (g.kind) {
+      case "pan":
+        if (g.button === 2 && !g.moved) openCanvasMenu(e);
+        return;
+      case "insert": {
+        const w = screenToWorld(c.camera, local(e));
+        const r = rectFromPoints(g.start, w);
+        const kind = tool as Exclude<typeof tool, "select" | "hand">;
+        const small = r.w * c.camera.zoom < 12 && r.h * c.camera.zoom < 12;
+        const node = ops.makeNode(kind, small ? { x: g.start.x, y: g.start.y } : r, ctl.defaultTitle(kind, c.doc));
+        useCanvas.getState().commit(wsId, ops.addNode(c.doc, node));
+        useCanvas.getState().setSelection(wsId, [node.id]);
+        useCanvas.getState().setTool("select");
+        return;
+      }
+      case "move":
+      case "resize":
+        if (c.doc !== g.before) useCanvas.getState().commit(wsId, c.doc, g.before);
+        return;
+    }
+  };
+
+  const openCanvasMenu = (e: { clientX: number; clientY: number }) => {
+    const at = local(e);
+    const items: MenuItem[] = [
+      { type: "label", label: t("canvas.menu.add") },
+      ...TOOLS.filter((x) => x.id !== "select" && x.id !== "hand").map((x) => {
+        const Icon = KIND_META[x.id as keyof typeof KIND_META].icon;
+        return {
+          label: t(`toolbar.tools.${x.id}`),
+          icon: <Icon size={14} />,
+          shortcut: shortcutLabel(x.shortcut),
+          onSelect: () => ctl.addNodeAt(x.id as Exclude<typeof x.id, "select" | "hand">, at),
+        };
+      }),
+      { type: "separator" },
+      { label: t("canvas.menu.selectAll"), shortcut: shortcutLabel("canvas.selectAll"), onSelect: ctl.selectAll },
+      { label: t("canvas.menu.zoomFit"), shortcut: shortcutLabel("canvas.zoomFit"), onSelect: ctl.zoomToFit },
+    ];
+    openMenu({ x: e.clientX, y: e.clientY, items });
+  };
+
+  if (!canvas) return <div className="flex-1 bg-canvas" />;
+
+  const { camera } = canvas;
+  const bgStyle = gridStyle(ws.background, camera);
+  const cursor =
+    panning ? "grabbing" : spaceHeld || tool === "hand" ? "grab" : tool === "select" ? "default" : "crosshair";
+  const toScreen = (r: Rect) => ({
+    left: r.x * camera.zoom + camera.x,
+    top: r.y * camera.zoom + camera.y,
+    width: r.w * camera.zoom,
+    height: r.h * camera.zoom,
+  });
+
+  return (
+    <GesturesContext.Provider value={gestures}>
+      <div
+        ref={viewportRef}
+        role="application"
+        aria-label={t("canvas.label", { name: ws.name })}
+        tabIndex={-1}
+        data-canvas-viewport
+        className="relative flex-1 overflow-hidden outline-none"
+        style={{ ...bgStyle, cursor, touchAction: "none" }}
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={onPointerUp}
+        onPointerCancel={onPointerUp}
+        onContextMenu={(e) => e.preventDefault()}
+        onAuxClick={(e) => e.preventDefault()}
+      >
+        <div
+          className="absolute left-0 top-0 origin-top-left will-change-transform"
+          style={{ transform: `translate(${camera.x}px, ${camera.y}px) scale(${camera.zoom})` }}
+        >
+          <NodeLayer wsId={wsId} />
+        </div>
+
+        {overlay.box && (
+          <div className="pointer-events-none absolute border border-signal bg-signal-soft rounded-xs" style={toScreen(overlay.box)} />
+        )}
+        {overlay.insert && (
+          <div className="pointer-events-none absolute border-[1.5px] border-dashed border-accent bg-accent-soft rounded-lg" style={toScreen(overlay.insert)} />
+        )}
+        {overlay.guides?.map((g, i) =>
+          g.axis === "x" ? (
+            <div key={i} className="pointer-events-none absolute w-px bg-accent" style={{ left: g.at * camera.zoom + camera.x, top: g.from * camera.zoom + camera.y, height: (g.to - g.from) * camera.zoom }} />
+          ) : (
+            <div key={i} className="pointer-events-none absolute h-px bg-accent" style={{ top: g.at * camera.zoom + camera.y, left: g.from * camera.zoom + camera.x, width: (g.to - g.from) * camera.zoom }} />
+          ),
+        )}
+
+        {tool !== "select" && tool !== "hand" && (
+          <div className="pointer-events-none absolute top-3 left-1/2 -translate-x-1/2 px-3 h-8 flex items-center rounded-md bg-glass border border-line text-xs text-fg-2 backdrop-blur">
+            {t("toolbar.insertHint")}
+          </div>
+        )}
+
+        <div className="absolute right-4 bottom-4 flex flex-col items-end gap-2" onPointerDown={(e) => e.stopPropagation()}>
+          <Minimap wsId={wsId} viewport={size} />
+          <ZoomControls zoom={camera.zoom} />
+        </div>
+      </div>
+    </GesturesContext.Provider>
+  );
+}
+
+/** Grade de pontos desenhada pelo CSS do próprio viewport: custo ~zero, segue a câmera. */
+function gridStyle(bg: Workspace["background"], cam: { x: number; y: number; zoom: number }): React.CSSProperties {
+  if (bg === "transparent") return { background: "transparent" };
+  if (bg === "plain") return { background: "var(--orch-canvas)" };
+  // Com zoom muito baixo a grade de 20 vira ruído: troca para a de 100.
+  const step = 20 * cam.zoom < 9 ? 100 : 20;
+  const s = step * cam.zoom;
+  const dot = Math.max(0.8, Math.min(1.6, 1.2 * cam.zoom));
+  return {
+    backgroundColor: "var(--orch-canvas)",
+    backgroundImage: `radial-gradient(circle, var(--orch-grid) ${dot}px, transparent ${dot + 0.4}px)`,
+    backgroundSize: `${s}px ${s}px`,
+    backgroundPosition: `${cam.x - s / 2}px ${cam.y - s / 2}px`,
+  };
+}
