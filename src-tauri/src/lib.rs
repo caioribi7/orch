@@ -4,6 +4,9 @@
 //! `orch-core`: armazenamento em ~/.orch/ (passo 1) e terminais/PTY + detecção de agentes (passo 2).
 
 use orch_core::agents;
+use orch_core::power::KeepAwake;
+use orch_core::proc::{self, ProcOutput};
+use orch_core::project;
 use orch_core::pty::{PtyError, PtyManager, SpawnOptions};
 use orch_core::storage::{Storage, StorageError};
 use tauri::ipc::{Channel, InvokeResponseBody};
@@ -84,15 +87,61 @@ fn default_shell() -> String {
     agents::default_shell()
 }
 
+// ---------- sistema ----------
+
+#[tauri::command]
+fn keep_awake(state: State<'_, KeepAwake>, on: bool) -> Result<bool, String> {
+    state.set(on)?;
+    Ok(state.is_on())
+}
+
+/// Roda um comando curto e devolve a saída (tmux kill-session, scp…). Roda fora da thread
+/// principal para não travar a janela.
+#[tauri::command]
+async fn proc_run(program: String, args: Vec<String>, cwd: Option<String>) -> Result<ProcOutput, String> {
+    tauri::async_runtime::spawn_blocking(move || proc::run(&program, &args, cwd.as_deref()))
+        .await
+        .map_err(|e| e.to_string())?
+}
+
+// ---------- arquivos do projeto ----------
+
+#[tauri::command]
+fn project_sync_instructions(dir: String, content: String) -> Result<Vec<String>, String> {
+    project::sync_instructions(&dir, &content)
+}
+
+#[tauri::command]
+fn project_read_block(dir: String) -> Option<String> {
+    project::read_block(&dir)
+}
+
+#[tauri::command]
+fn project_export_role(dir: String, name: String, json: String) -> Result<String, String> {
+    project::export_role(&dir, &name, &json)
+}
+
+#[tauri::command]
+fn project_scan_roles(dir: String) -> Result<Vec<(String, String)>, String> {
+    project::scan_roles(&dir)
+}
+
+#[tauri::command]
+fn read_theme_dir(dir: String) -> Result<Vec<(String, String)>, String> {
+    project::read_theme_dir(&dir)
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
+        .plugin(tauri_plugin_notification::init())
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_dialog::init())
         .setup(|app| {
             let root = Storage::default_root()?;
             app.manage(Storage::new(root));
             app.manage(PtyManager::new());
+            app.manage(KeepAwake::default());
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
@@ -106,7 +155,14 @@ pub fn run() {
             pty_kill,
             pty_reset,
             agents_detect,
-            default_shell
+            default_shell,
+            keep_awake,
+            proc_run,
+            project_sync_instructions,
+            project_read_block,
+            project_export_role,
+            project_scan_roles,
+            read_theme_dir
         ])
         .build(tauri::generate_context!())
         .expect("erro ao iniciar o ORCH")
@@ -114,6 +170,7 @@ pub fn run() {
             // Ao fechar o ORCH, nenhum processo de terminal fica órfão.
             if let RunEvent::Exit = event {
                 app.state::<PtyManager>().kill_all();
+                let _ = app.state::<KeepAwake>().set(false);
             }
         });
 }

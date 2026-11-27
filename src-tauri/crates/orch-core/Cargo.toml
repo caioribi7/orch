@@ -13,3 +13,6 @@ portable-pty = "0.9"
 
 [dev-dependencies]
 tempfile = "3"
+
+[target."cfg(windows)".dependencies]
+windows-sys = { version = "0.61", features = ["Win32_System_Power"] }
