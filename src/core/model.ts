@@ -161,6 +161,24 @@ export interface CanvasDoc {
   nodes: Record<Id, CanvasNode>;
   /** Ordem de empilhamento: o último fica por cima. */
   order: Id[];
+  /** Cabos entre nós (passo 4). */
+  edges?: Record<Id, Edge>;
+  /** Cable ties: pontos por onde várias cordas passam juntas. */
+  ties?: Record<Id, CableTie>;
+}
+
+/** Cabo ligando dois nós. Agentes só alcançam o que está ligado a eles. */
+export interface Edge {
+  id: Id;
+  a: Id;
+  b: Id;
+}
+
+export interface CableTie {
+  id: Id;
+  x: number;
+  y: number;
+  edges: Id[];
 }
 
 /** Câmera: tela = mundo * zoom + (x, y). Não entra no desfazer. */
@@ -210,6 +228,10 @@ export interface UiPrefs {
   notifications: boolean;
   /** Padrões de novo elemento por tipo de nó. */
   nodeDefaults?: Partial<Record<NodeKind, NodeDefaults>>;
+  /** Estilo dos cabos: corda com física (padrão) ou circuito. */
+  cableStyle?: "rope" | "circuit";
+  /** Instalar a skill `orch` nos agentes ao ligar um terminal (padrão: sim). */
+  installSkills?: boolean;
 }
 
 /** Arquivo ~/.orch/state.json */

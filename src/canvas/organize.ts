@@ -47,7 +47,7 @@ export function normalizeGroups(doc: CanvasDoc): CanvasDoc {
     nodes ??= { ...doc.nodes };
     nodes[id] = { ...g, ...r, group: { members } };
   }
-  return nodes ? { nodes, order } : doc;
+  return nodes ? { ...doc, nodes, order } : doc;
 }
 
 /** Inclui os membros de cada grupo da lista (para mover/duplicar/copiar o grupo inteiro). */
@@ -97,7 +97,7 @@ export function normalizeBinders(doc: CanvasDoc): CanvasDoc {
   const orphans = Object.keys(doc.nodes).filter((id) => !inOrder.has(id) && !owned.has(id));
   if (!nodes && !hidden && !orphans.length) return doc;
   const order = hidden || orphans.length ? [...doc.order.filter((id) => !owned.has(id)), ...orphans] : doc.order;
-  return { nodes: nodes ?? doc.nodes, order };
+  return { ...doc, nodes: nodes ?? doc.nodes, order };
 }
 
 /** Tudo que mantém o doc coerente (roda em todo setDoc/commit). */
@@ -128,7 +128,7 @@ export function addToBinder(doc: CanvasDoc, binderId: Id, noteIds: Id[], index?:
   nodes[binderId] = { ...b, binder: { ...b.binder, pages, active: notes[0] } };
   // A posição guardada da nota vira a do binder: se o binder sumir, ela reaparece ali.
   notes.forEach((id, i) => (nodes[id] = { ...nodes[id]!, x: b.x + i * GRID, y: b.y + i * GRID }));
-  return normalizeDoc({ nodes, order: doc.order });
+  return normalizeDoc({ ...doc, nodes });
 }
 
 /** Tira uma página do binder e a devolve ao canvas em `at` (canto superior esquerdo). */
@@ -171,7 +171,7 @@ export function makeBinder(doc: CanvasDoc, noteIds: Id[], title: string): { doc:
     title,
     binder: { pages: [] },
   };
-  const next = { nodes: { ...doc.nodes, [id]: binder }, order: [...doc.order, id] };
+  const next = { ...doc, nodes: { ...doc.nodes, [id]: binder }, order: [...doc.order, id] };
   return { doc: addToBinder(next, id, notes.map((n) => n.id)), id };
 }
 
@@ -219,7 +219,7 @@ export function ungroup(doc: CanvasDoc, ids: Id[]): { doc: CanvasDoc; members: I
     members.push(...(nodes[g]?.group?.members ?? []));
     delete nodes[g];
   }
-  return { doc: { nodes, order: doc.order.filter((id) => !kill.has(id)) }, members };
+  return { doc: { ...doc, nodes, order: doc.order.filter((id) => !kill.has(id)) }, members };
 }
 
 // ---------- alinhar e distribuir ----------
@@ -363,6 +363,7 @@ export function pasteNodes(doc: CanvasDoc, nodes: CanvasNode[], at: Point): { do
     return copy;
   });
   const next: CanvasDoc = {
+    ...doc,
     nodes: { ...doc.nodes, ...Object.fromEntries(added.map((n) => [n.id, n])) },
     order: [...doc.order, ...added.map((n) => n.id)],
   };

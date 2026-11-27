@@ -118,5 +118,9 @@ export function migrateCanvas(raw: unknown): CanvasFile {
     cam && Number.isFinite(cam.x) && Number.isFinite(cam.y) && cam.zoom > 0
       ? cam
       : emptyCanvas().camera;
-  return { version: 1, doc: { nodes, order }, camera };
+  const extra = {
+    ...(doc.edges && typeof doc.edges === "object" ? { edges: doc.edges } : {}),
+    ...(doc.ties && typeof doc.ties === "object" ? { ties: doc.ties } : {}),
+  };
+  return { version: 1, doc: { nodes, order, ...extra }, camera };
 }

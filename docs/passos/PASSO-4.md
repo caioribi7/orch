@@ -44,11 +44,20 @@ SPEC, o passo foi dividido em duas rodadas.
 1. [ ] **Cabos**: modelo + física da corda + circuito, criar (ferramenta Conectar `C`, Ctrl+L
        com 2 nós), vários por nó, cortar com clique, cable ties (Alt + traço curto), popover de
        conexões, animação pontilhada nas mensagens, pular pelo cabo (Ctrl+Alt+→/←), encadear notas.
-2. [ ] **ORCH Bridge** (Rust): servidor, tokens, bridge.json, repasse para a interface, testes.
+2. [x] **ORCH Bridge** (Rust): servidor, tokens, bridge.json, repasse para a interface, testes.
 3. [ ] **CLI `orch`**: `list`, `ask`, `reply`, `send`, `notes` (ler/escrever/criar), `notify`,
        `arrange`, `rename`/`color`, `help`; recuperação de conexão.
 4. [ ] **Skills** instaladas ao ligar; preferência para desligar.
 5. [ ] Testes, app nativo, docs e commits.
+
+### Andamento (2026-11-27)
+- Feito: ponte Rust (`orch-core/bridge.rs`, testada), CLI `crates/orch-cli` (só mensageiro: a
+  lógica dos comandos vai ficar no front), instalação do CLI em `~/.orch/bin` e da skill
+  (`skills.rs`), comandos `bridge_env`/`bridge_respond`/`bridge_status`/`skills_install`, e o
+  modelo `CanvasDoc.edges`/`ties` (as funções que remontam o doc já preservam os cabos).
+- Falta: `normalizeEdges` (soltar cabos órfãos, redirecionar página de binder), camada de cabos
+  (física/circuito, criar, cortar, ties, popover, pulso, pular), tratador de comandos do CLI no
+  front (`src/bridge/`), env da ponte no spawn do terminal, texto da skill, testes e app nativo.
 
 ## 4b — próxima rodada
 - **Lead**: checkbox, recrutar, reatribuir papel, dispensar, papéis, times mistos, auto-layout,

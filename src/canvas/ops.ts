@@ -18,7 +18,7 @@ import { snapToGrid } from "./snap";
 import { duplicateNodes } from "./organize";
 
 export function addNode(doc: CanvasDoc, node: CanvasNode): CanvasDoc {
-  return { nodes: { ...doc.nodes, [node.id]: node }, order: [...doc.order, node.id] };
+  return { ...doc, nodes: { ...doc.nodes, [node.id]: node }, order: [...doc.order, node.id] };
 }
 
 export function makeNode(kind: NodeKind, rect: Partial<Rect> & { x: number; y: number }, title: string): CanvasNode {
@@ -97,7 +97,7 @@ export function removeNodes(doc: CanvasDoc, ids: Iterable<Id>): CanvasDoc {
     });
     delete nodes[id];
   }
-  return { nodes, order: doc.order.filter((id) => !kill.has(id)) };
+  return { ...doc, nodes, order: doc.order.filter((id) => !kill.has(id)) };
 }
 
 /** Duplica (com grupos e notas) e devolve o novo doc + ids das cópias. */
