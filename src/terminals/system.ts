@@ -13,6 +13,7 @@ import type { Id } from "@/core/model";
 import { useApp } from "@/state/appStore";
 import { takePendingFocus } from "./notify";
 import { dropPaths, refreshTerminalThemes, useTerminals } from "./sessions";
+import { addPaths } from "@/canvas/controller";
 import { loadImportedThemes } from "./themeStore";
 
 export function setKeepAwake(on: boolean) {
@@ -71,7 +72,16 @@ export function useTerminalSystem(goTo: (wsId: Id, id: Id) => unknown) {
         const el = document.elementFromPoint(x / dpr, y / dpr);
         const host = el?.closest<HTMLElement>("[data-term-id]");
         const id = host?.dataset.termId;
-        if (id) void dropPaths(id, ev.payload.paths);
+        if (id) {
+          void dropPaths(id, ev.payload.paths);
+          return;
+        }
+        // Fora de um terminal mas dentro do canvas: vira nós (arquivo, mídia, nota .md, pasta).
+        const viewport = el?.closest<HTMLElement>("[data-canvas-viewport]");
+        if (viewport) {
+          const r = viewport.getBoundingClientRect();
+          void addPaths(ev.payload.paths, { x: x / dpr - r.left, y: y / dpr - r.top });
+        }
       });
       if (cancelled) un();
       else off = un;

@@ -4,7 +4,7 @@
  * Performance: cada NodeView assina SÓ o seu próprio nó no store e é memoizado.
  * Mover um nó re-renderiza só ele; mover a câmera não re-renderiza nenhum.
  */
-import { createContext, memo, useContext } from "react";
+import { createContext, memo, useContext, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Eye, EyeOff, Lock } from "lucide-react";
 import type { Id } from "@/core/model";
@@ -12,6 +12,9 @@ import { useCanvas } from "@/state/canvasStore";
 import { Badge, cx } from "@/design/ui";
 import { KIND_META } from "./kinds";
 import { TerminalBody } from "@/terminals/TerminalBody";
+import { NoteBody, NoteHeaderActions } from "@/notes/NoteBody";
+import { FileBody, FolderBody, TextBody } from "./bodies";
+import type { CanvasNode } from "@/core/model";
 import { setBlur, terminalOrder, useTerminals } from "@/terminals/sessions";
 import { toggleLift } from "@/terminals/LiftOverlay";
 import { findRole } from "@/terminals/roles";
@@ -51,6 +54,9 @@ export const NodeView = memo(function NodeView({ wsId, id }: { wsId: Id; id: Id 
   const meta = KIND_META[node.kind];
   const Icon = meta.icon;
   const color = node.color ?? meta.color;
+
+  if (node.kind === "group") return <GroupFrame node={node} selected={selected} color={color} g={g} />;
+  if (node.kind === "text") return <TextNodeView node={node} wsId={wsId} selected={selected} g={g} />;
 
   return (
     <div
@@ -104,6 +110,7 @@ export const NodeView = memo(function NodeView({ wsId, id }: { wsId: Id; id: Id 
         {term && !term.attention && (term.state === "running" || term.state === "starting") && (
           <span aria-hidden className="size-2 rounded-full bg-signal/70 shrink-0" />
         )}
+        {node.kind === "note" && <NoteHeaderActions node={node} wsId={wsId} />}
         {node.term && (
           <button
             type="button"
@@ -123,6 +130,12 @@ export const NodeView = memo(function NodeView({ wsId, id }: { wsId: Id; id: Id 
 
       {node.kind === "terminal" ? (
         <TerminalBody node={node} wsId={wsId} />
+      ) : node.kind === "note" ? (
+        <NoteBody node={node} wsId={wsId} />
+      ) : node.kind === "file" && node.file ? (
+        <FileBody node={node} />
+      ) : node.kind === "fileTree" && node.file ? (
+        <FolderBody node={node} />
       ) : (
         <div className="flex-1 min-h-0 overflow-hidden flex flex-col items-center justify-center gap-3 p-4 text-center">
           <Icon size={28} style={{ color }} aria-hidden />
@@ -145,8 +158,110 @@ export const NodeView = memo(function NodeView({ wsId, id }: { wsId: Id; id: Id 
   );
 });
 
-/** Camada de nós: re-renderiza só quando a LISTA (ordem) muda, não quando um nó se move. */
+/**
+ * Moldura de grupo. Só o rótulo (acima da moldura) pega clique: o resto "atravessa" para o
+ * canvas e para os membros. A moldura se ajusta sozinha em volta dos membros (ops.normalizeGroups).
+ */
+function GroupFrame({ node, selected, color, g }: { node: CanvasNode; selected: boolean; color: string; g: NodeGestures }) {
+  const { t } = useTranslation();
+  const count = node.group?.members.length ?? 0;
+  return (
+    <div
+      data-node={node.id}
+      data-group
+      role="group"
+      aria-label={`${t("canvas.kinds.group")}: ${node.title}`}
+      aria-selected={selected}
+      style={{
+        transform: `translate(${node.x}px, ${node.y}px)`,
+        width: node.w,
+        height: node.h,
+        borderColor: selected ? "var(--orch-signal)" : `color-mix(in srgb, ${color} 70%, transparent)`,
+        background: `color-mix(in srgb, ${color} 6%, transparent)`,
+      }}
+      className={cx("absolute left-0 top-0 rounded-2xl border-2 pointer-events-none", selected ? "border-solid" : "border-dashed")}
+    >
+      <header
+        tabIndex={0}
+        onPointerDown={(e) => e.button === 0 && g.startMove(e, node.id)}
+        onContextMenu={(e) => g.openNodeMenu(e, node.id)}
+        className={cx(
+          "pointer-events-auto absolute -top-9 left-0 h-7 max-w-full px-2.5 rounded-md inline-flex items-center gap-1.5 text-xs font-bold select-none",
+          node.locked ? "cursor-default" : "cursor-grab active:cursor-grabbing",
+        )}
+        style={{ background: `color-mix(in srgb, ${color} 20%, var(--orch-bg))`, color: `color-mix(in srgb, ${color} 75%, var(--orch-fg))` }}
+      >
+        <span className="truncate">{node.title}</span>
+        <span className="font-medium opacity-70 tabular-nums">{count}</span>
+        {node.locked && <Lock size={11} aria-hidden />}
+      </header>
+    </div>
+  );
+}
+
+/** Texto livre: sem cartão; arrasta pelo próprio texto; dois cliques rápidos editam. */
+function TextNodeView({ node, wsId, selected, g }: { node: CanvasNode; wsId: Id; selected: boolean; g: NodeGestures }) {
+  const { t } = useTranslation();
+  const [editing, setEditing] = useState(false);
+  const lastDown = useRef(0);
+  return (
+    <div
+      data-node={node.id}
+      role="group"
+      aria-label={`${t("canvas.kinds.text")}: ${node.text?.content || node.title}`}
+      aria-selected={selected}
+      tabIndex={0}
+      onContextMenu={(e) => g.openNodeMenu(e, node.id)}
+      onKeyDown={(e) => {
+        if (e.key === "Enter" && !editing && e.target === e.currentTarget) {
+          e.preventDefault();
+          setEditing(true);
+        }
+      }}
+      onPointerDown={(e) => {
+        if (e.button !== 0 || editing) return;
+        const now = Date.now();
+        if (now - lastDown.current < 350) {
+          e.stopPropagation();
+          setEditing(true);
+          return;
+        }
+        lastDown.current = now;
+        g.startMove(e, node.id);
+      }}
+      style={{ transform: `translate(${node.x}px, ${node.y}px)`, width: node.w, height: node.h }}
+      className={cx(
+        "absolute left-0 top-0 rounded-md focus-visible:outline-offset-4",
+        editing ? "cursor-text" : node.locked ? "cursor-default" : "cursor-grab",
+        !selected && "hover:outline hover:outline-1 hover:outline-dashed hover:outline-line",
+      )}
+    >
+      {selected && <div className="pointer-events-none absolute -inset-[5px] rounded-[10px] border-[1.5px] border-dashed border-signal" />}
+      <TextBody node={node} wsId={wsId} selected={selected} editing={editing} setEditing={setEditing} />
+      {selected && !node.locked && !editing && (
+        <div
+          onPointerDown={(e) => {
+            if (e.button === 0) g.startResize(e, node.id, "se");
+          }}
+          style={{ cursor: "nwse-resize" }}
+          className="absolute z-10 bottom-[-5px] right-[-5px] size-3 rounded-[3px] bg-surface border-[1.5px] border-signal"
+        />
+      )}
+    </div>
+  );
+}
+
+/**
+ * Camada de nós: re-renderiza só quando a LISTA (ordem) muda, não quando um nó se move.
+ * Grupos vão sempre para trás dos outros nós.
+ */
 export const NodeLayer = memo(function NodeLayer({ wsId }: { wsId: Id }) {
   const order = useCanvas((s) => s.canvases[wsId]?.doc.order);
-  return <>{order?.map((id) => <NodeView key={id} wsId={wsId} id={id} />)}</>;
+  const groupKey = useCanvas((s) => {
+    const d = s.canvases[wsId]?.doc;
+    return d ? d.order.filter((id) => d.nodes[id]?.kind === "group").join("|") : "";
+  });
+  const groups = groupKey ? groupKey.split("|") : [];
+  const sorted = order ? [...groups, ...order.filter((id) => !groups.includes(id))] : [];
+  return <>{sorted.map((id) => <NodeView key={id} wsId={wsId} id={id} />)}</>;
 });

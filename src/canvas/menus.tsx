@@ -1,0 +1,125 @@
+/** Itens de menu do canvas (botão direito / duplo clique no vazio) e extras por tipo de nó. */
+import { ClipboardPaste, FilePlus, FolderPlus, FolderOpen, Group, Save, Type, Ungroup } from "lucide-react";
+import i18n from "@/core/i18n";
+import type { CanvasNode, Id } from "@/core/model";
+import { isTauri } from "@/core/storage";
+import type { MenuItem } from "@/design/ui";
+import { shortcutLabel } from "@/core/shortcuts";
+import { useCanvas } from "@/state/canvasStore";
+import { PRESETS } from "@/terminals/presets";
+import { moveNoteTo } from "@/notes/noteStore";
+import { patchNote } from "@/notes/NoteBody";
+import { KIND_META, TOOLS } from "./kinds";
+import type { Point } from "./camera";
+import * as ctl from "./controller";
+import { updateNodes } from "./ops";
+
+const t = i18n.t.bind(i18n);
+
+/** "Adicionar aqui": presets de terminal, os outros tipos, arquivos e pasta. */
+export function addMenuItems(at: Point): MenuItem[] {
+  const kinds = TOOLS.filter((x) => x.id !== "select" && x.id !== "hand" && x.id !== "terminal");
+  return [
+    { type: "label", label: t("canvas.menu.terminal") },
+    ...PRESETS.filter((p) => p.id !== "custom").map<MenuItem>((p) => {
+      const Icon = p.icon;
+      return { label: p.label, icon: <Icon size={14} style={{ color: p.color }} />, onSelect: () => ctl.addTerminalPreset(p.id, at) };
+    }),
+    {
+      label: t("canvas.menu.terminalChoose"),
+      icon: (() => {
+        const Icon = KIND_META.terminal.icon;
+        return <Icon size={14} />;
+      })(),
+      shortcut: shortcutLabel("tool.terminal"),
+      onSelect: () => ctl.addNodeAt("terminal", at),
+    },
+    { type: "label", label: t("canvas.menu.add") },
+    ...kinds.map<MenuItem>((x) => {
+      const Icon = KIND_META[x.id as keyof typeof KIND_META].icon;
+      return { label: t(`toolbar.tools.${x.id}`), icon: <Icon size={14} />, shortcut: shortcutLabel(x.shortcut), onSelect: () => ctl.addNodeAt(x.id as Exclude<typeof x.id, "select" | "hand">, at) };
+    }),
+    ...(isTauri
+      ? ([
+          { label: t("canvas.menu.addFile"), icon: <FilePlus size={14} />, onSelect: () => void ctl.pickFilesToAdd(at) },
+          { label: t("canvas.menu.addFolder"), icon: <FolderPlus size={14} />, onSelect: () => void ctl.pickFolderToAdd(at) },
+        ] as MenuItem[])
+      : []),
+  ];
+}
+
+export function canvasMenuItems(at: Point): MenuItem[] {
+  return [
+    ...addMenuItems(at),
+    { type: "separator" },
+    {
+      label: t("canvas.menu.paste"),
+      icon: <ClipboardPaste size={14} />,
+      shortcut: isTauri ? "Ctrl+V" : undefined,
+      onSelect: () => void navigator.clipboard.readText().then((text) => ctl.pasteClipboard({ text })).catch(() => {}),
+    },
+    { label: t("canvas.menu.selectAll"), shortcut: shortcutLabel("canvas.selectAll"), onSelect: ctl.selectAll },
+    { label: t("canvas.tidy.label"), shortcut: shortcutLabel("canvas.tidy"), onSelect: ctl.tidySelection },
+    { label: t("canvas.menu.zoomFit"), shortcut: shortcutLabel("canvas.zoomFit"), onSelect: ctl.zoomToFit },
+  ];
+}
+
+function commit(wsId: Id, id: Id, fn: (n: CanvasNode) => CanvasNode) {
+  const c = useCanvas.getState().canvases[wsId];
+  if (c) useCanvas.getState().commit(wsId, updateNodes(c.doc, [id], fn));
+}
+
+/** Extras do menu do nó: agrupar, nota (arquivo, fonte), texto (tamanho). */
+export function nodeExtraItems(wsId: Id, node: CanvasNode, selection: Id[]): MenuItem[] {
+  const items: MenuItem[] = [];
+  const doc = useCanvas.getState().canvases[wsId]?.doc;
+  const inGroup = !!doc && Object.values(doc.nodes).some((g) => g.group?.members.includes(node.id));
+  if (selection.filter((id) => doc?.nodes[id]?.kind !== "group").length >= 2)
+    items.push({ label: t("canvas.group"), icon: <Group size={14} />, shortcut: shortcutLabel("canvas.group"), onSelect: ctl.groupSelection });
+  if (node.kind === "group" || inGroup)
+    items.push({ label: t("canvas.ungroup"), icon: <Ungroup size={14} />, shortcut: shortcutLabel("canvas.ungroup"), onSelect: ctl.ungroupSelection });
+
+  if (node.kind === "note" && isTauri) {
+    items.push({
+      label: node.note?.path ? t("notes.saveAsOther") : t("notes.saveAs"),
+      icon: <Save size={14} />,
+      onSelect: async () => {
+        const { save } = await import("@tauri-apps/plugin-dialog");
+        const path = await save({ defaultPath: `${node.title || "nota"}.md`, filters: [{ name: "Markdown", extensions: ["md", "markdown", "txt"] }] });
+        if (path) await moveNoteTo(wsId, node.id, path);
+      },
+    });
+    items.push({
+      label: t("notes.openExternal"),
+      icon: <FolderOpen size={14} />,
+      onSelect: async () => {
+        const { open } = await import("@tauri-apps/plugin-dialog");
+        const path = await open({ multiple: false, filters: [{ name: "Markdown / texto", extensions: ["md", "markdown", "txt"] }] });
+        if (typeof path !== "string") return;
+        commit(wsId, node.id, (n) => ({ ...n, title: path.replace(/\\/g, "/").split("/").pop() ?? n.title, note: { ...n.note, path, mode: "view" } }));
+      },
+    });
+    items.push({ type: "label", label: t("notes.fontSize") });
+    for (const size of [12, 14, 16, 20]) {
+      items.push({ label: `${size}px`, checked: (node.note?.fontSize ?? 14) === size, onSelect: () => patchNote(wsId, node.id, { fontSize: size }) });
+    }
+  }
+  if (node.kind === "text") {
+    items.push({ type: "label", label: t("canvas.textSize") });
+    for (const size of [14, 20, 28, 40, 64]) {
+      items.push({
+        label: `${size}px`,
+        icon: <Type size={Math.min(16, 8 + size / 8)} />,
+        checked: (node.text?.size ?? 20) === size,
+        onSelect: () => commit(wsId, node.id, (n) => ({ ...n, text: { content: "", ...n.text, size } })),
+      });
+    }
+    items.push({
+      label: t("canvas.textBold"),
+      checked: !!node.text?.bold,
+      onSelect: () => commit(wsId, node.id, (n) => ({ ...n, text: { content: "", size: 20, ...n.text, bold: !n.text?.bold || undefined } })),
+    });
+  }
+  if (items.length) items.push({ type: "separator" });
+  return items;
+}

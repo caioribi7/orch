@@ -27,8 +27,10 @@ import * as ops from "./ops";
 import { type Guide, magneticSnap } from "./snap";
 import * as ctl from "./controller";
 import { GesturesContext, type NodeGestures, NodeLayer } from "./NodeView";
-import { KIND_META, TOOLS } from "./kinds";
 import { terminalMenuItems } from "@/terminals/menu";
+import { canvasMenuItems, addMenuItems, nodeExtraItems } from "./menus";
+import { expandGroups } from "./organize";
+import { SelectionBar } from "./SelectionBar";
 import { Minimap } from "./Minimap";
 import { ZoomControls } from "./ZoomControls";
 
@@ -96,6 +98,38 @@ export function CanvasView({ ws }: { ws: Workspace }) {
     return () => {
       window.removeEventListener("keydown", down);
       window.removeEventListener("keyup", up);
+    };
+  }, []);
+
+  // Copiar / recortar / colar nós. Só quando o foco não está num campo de texto ou terminal.
+  useEffect(() => {
+    const editable = (el: EventTarget | null) => {
+      const x = el as HTMLElement | null;
+      return !!x && (x.isContentEditable || x.tagName === "INPUT" || x.tagName === "TEXTAREA" || !!x.closest?.("[contenteditable=true], .cm-editor"));
+    };
+    const blocked = (e: Event) => editable(e.target) || !!document.querySelector("[role=dialog]") || !!window.getSelection()?.toString();
+    const onCopy = (e: ClipboardEvent) => {
+      if (blocked(e)) return;
+      const json = ctl.copySelection(e.type === "cut");
+      if (!json) return;
+      e.preventDefault();
+      e.clipboardData?.setData("text/plain", json);
+    };
+    const onPaste = (e: ClipboardEvent) => {
+      if (blocked(e)) return;
+      const text = e.clipboardData?.getData("text/plain") ?? "";
+      const image = Array.from(e.clipboardData?.files ?? []).find((f) => f.type.startsWith("image/"));
+      if (!text && !image) return;
+      e.preventDefault();
+      void ctl.pasteClipboard({ text, image });
+    };
+    document.addEventListener("copy", onCopy);
+    document.addEventListener("cut", onCopy);
+    document.addEventListener("paste", onPaste);
+    return () => {
+      document.removeEventListener("copy", onCopy);
+      document.removeEventListener("cut", onCopy);
+      document.removeEventListener("paste", onPaste);
     };
   }, []);
 
@@ -176,7 +210,7 @@ export function CanvasView({ ws }: { ws: Workspace }) {
           useCanvas.getState().setDoc(wsId, origin);
         }
         useCanvas.getState().setSelection(wsId, sel);
-        const movable = sel.filter((x) => !origin.nodes[x]?.locked);
+        const movable = expandGroups(origin, sel).filter((x) => !origin.nodes[x]?.locked && origin.nodes[x]?.kind !== "group");
         gesture.current = { kind: "move", start: screenToWorld(c.camera, local(e)), ids: movable, origin, before };
       },
       startResize(e, id, handle) {
@@ -203,6 +237,7 @@ export function CanvasView({ ws }: { ws: Workspace }) {
         const node = c.doc.nodes[id];
         const items: MenuItem[] = [
           ...(node ? terminalMenuItems(wsId, node) : []),
+          ...(node ? nodeExtraItems(wsId, node, useCanvas.getState().canvases[wsId]?.selection ?? []) : []),
           { label: t("common.rename"), icon: <PencilLine size={14} />, shortcut: shortcutLabel("canvas.rename"), onSelect: () => void ctl.renameNode(id) },
           { label: t("common.duplicate"), icon: <Copy size={14} />, shortcut: shortcutLabel("canvas.duplicate"), onSelect: ctl.duplicateSelection },
           { type: "separator" },
@@ -245,10 +280,14 @@ export function CanvasView({ ws }: { ws: Workspace }) {
   };
 
   const onPointerMove = (e: React.PointerEvent) => {
+    const p = local(e);
+    ctl.pointer.x = p.x;
+    ctl.pointer.y = p.y;
+    ctl.pointer.inside = true;
+    ctl.pointer.moved = true;
     const g = gesture.current;
     const c = get();
     if (!g || !c) return;
-    const p = local(e);
     const w = screenToWorld(c.camera, p);
     switch (g.kind) {
       case "pan": {
@@ -324,6 +363,7 @@ export function CanvasView({ ws }: { ws: Workspace }) {
         const kind = tool as Exclude<typeof tool, "select" | "hand">;
         const small = r.w * c.camera.zoom < 12 && r.h * c.camera.zoom < 12;
         const node = ops.makeNode(kind, small ? { x: g.start.x, y: g.start.y } : r, ctl.defaultTitle(kind, c.doc));
+        if (kind === "text") node.text = { content: "", size: 20 };
         useCanvas.getState().commit(wsId, ops.addNode(c.doc, node));
         useCanvas.getState().setSelection(wsId, [node.id]);
         useCanvas.getState().setTool("select");
@@ -337,23 +377,7 @@ export function CanvasView({ ws }: { ws: Workspace }) {
   };
 
   const openCanvasMenu = (e: { clientX: number; clientY: number }) => {
-    const at = local(e);
-    const items: MenuItem[] = [
-      { type: "label", label: t("canvas.menu.add") },
-      ...TOOLS.filter((x) => x.id !== "select" && x.id !== "hand").map((x) => {
-        const Icon = KIND_META[x.id as keyof typeof KIND_META].icon;
-        return {
-          label: t(`toolbar.tools.${x.id}`),
-          icon: <Icon size={14} />,
-          shortcut: shortcutLabel(x.shortcut),
-          onSelect: () => ctl.addNodeAt(x.id as Exclude<typeof x.id, "select" | "hand">, at),
-        };
-      }),
-      { type: "separator" },
-      { label: t("canvas.menu.selectAll"), shortcut: shortcutLabel("canvas.selectAll"), onSelect: ctl.selectAll },
-      { label: t("canvas.menu.zoomFit"), shortcut: shortcutLabel("canvas.zoomFit"), onSelect: ctl.zoomToFit },
-    ];
-    openMenu({ x: e.clientX, y: e.clientY, items });
+    openMenu({ x: e.clientX, y: e.clientY, items: canvasMenuItems(local(e)) });
   };
 
   if (!canvas) return <div className="flex-1 bg-canvas" />;
@@ -383,6 +407,12 @@ export function CanvasView({ ws }: { ws: Workspace }) {
         onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}
         onPointerCancel={onPointerUp}
+        onPointerLeave={() => (ctl.pointer.inside = false)}
+        onDoubleClick={(e) => {
+          // Duplo clique no vazio: "criar aqui" (nota, texto, terminal…)
+          if ((e.target as HTMLElement).closest("[data-node], [role=toolbar]")) return;
+          openMenu({ x: e.clientX, y: e.clientY, items: addMenuItems(local(e)) });
+        }}
         onContextMenu={(e) => e.preventDefault()}
         onAuxClick={(e) => e.preventDefault()}
       >
@@ -406,6 +436,8 @@ export function CanvasView({ ws }: { ws: Workspace }) {
             <div key={i} className="pointer-events-none absolute h-px bg-accent" style={{ top: g.at * camera.zoom + camera.y, left: g.from * camera.zoom + camera.x, width: (g.to - g.from) * camera.zoom }} />
           ),
         )}
+
+        <SelectionBar wsId={wsId} camera={camera} hidden={!!overlay.box || !!overlay.guides || panning} />
 
         {tool !== "select" && tool !== "hand" && (
           <div className="pointer-events-none absolute top-3 left-1/2 -translate-x-1/2 px-3 h-8 flex items-center rounded-md bg-glass border border-line text-xs text-fg-2 backdrop-blur">

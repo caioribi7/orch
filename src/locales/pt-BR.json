@@ -123,7 +123,12 @@
       "lock": "Travar posição",
       "unlock": "Destravar",
       "selectAll": "Selecionar tudo",
-      "zoomFit": "Enquadrar tudo"
+      "zoomFit": "Enquadrar tudo",
+      "terminal": "Terminal",
+      "terminalChoose": "Terminal (escolher agente)…",
+      "addFile": "Arquivo ou mídia…",
+      "addFolder": "Pasta…",
+      "paste": "Colar"
     },
     "zoom": {
       "in": "Aproximar",
@@ -133,7 +138,36 @@
       "minimap": "Minimapa"
     },
     "selected": "{{count}} selecionado(s)",
-    "renamePrompt": "Novo nome"
+    "renamePrompt": "Novo nome",
+    "textPlaceholder": "Digite… (Enter confirma, Shift+Enter quebra linha)",
+    "file": {
+      "missing": "Arquivo não encontrado",
+      "open": "Abrir",
+      "openFolder": "Abrir pasta"
+    },
+    "pastedImage": "Imagem colada",
+    "tidy": {
+      "label": "Organizar (Tidy)",
+      "grid": "Organizado em grade",
+      "row": "Organizado em linha",
+      "column": "Organizado em coluna"
+    },
+    "align": {
+      "left": "Alinhar à esquerda",
+      "centerX": "Centralizar na horizontal",
+      "right": "Alinhar à direita",
+      "top": "Alinhar no topo",
+      "middle": "Centralizar na vertical",
+      "bottom": "Alinhar embaixo",
+      "distributeX": "Distribuir na horizontal",
+      "distributeY": "Distribuir na vertical"
+    },
+    "group": "Agrupar",
+    "ungroup": "Desagrupar",
+    "selectionBar_one": "Ações para {{count}} item selecionado",
+    "selectionBar_other": "Ações para {{count}} itens selecionados",
+    "textSize": "Tamanho do texto",
+    "textBold": "Negrito"
   },
   "designSystem": {
     "title": "Design system",
@@ -187,7 +221,10 @@
         "nudgeLeft": "Mover para a esquerda (Shift: 1px)",
         "nudgeRight": "Mover para a direita (Shift: 1px)",
         "nudgeUp": "Mover para cima (Shift: 1px)",
-        "nudgeDown": "Mover para baixo (Shift: 1px)"
+        "nudgeDown": "Mover para baixo (Shift: 1px)",
+        "group": "Agrupar seleção",
+        "ungroup": "Desagrupar",
+        "tidy": "Organizar seleção (grade, linha, coluna)"
       },
       "tool": {
         "select": "Selecionar",
@@ -345,5 +382,25 @@
     "discovered_other": "{{count}} papéis importados do projeto",
     "discoveredNone": "Nenhum papel novo ({{count}} arquivo(s) role.json encontrados)",
     "needsDir": "O workspace ativo não tem diretório de projeto"
+  },
+  "notes": {
+    "external": "Arquivo .md externo",
+    "lock": "Travar edição",
+    "unlock": "Destravar edição",
+    "view": "Ver formatado",
+    "edit": "Editar Markdown",
+    "placeholder": "Escreva em Markdown… (cole imagens com Ctrl+V)",
+    "pasteImageDesktop": "Colar imagem só funciona no app desktop",
+    "emptyView": "Nota vazia. Clique duas vezes para escrever.",
+    "copied": "Copiado",
+    "table": "Tabela",
+    "copyMarkdown": "Copiar como Markdown",
+    "copyTsv": "Copiar para planilha (TSV)",
+    "copyHtml": "Copiar como tabela formatada",
+    "copyCell": "Copiar célula",
+    "saveAs": "Salvar como .md…",
+    "saveAsOther": "Mover para outro .md…",
+    "openExternal": "Abrir .md existente…",
+    "fontSize": "Tamanho da fonte"
   }
 }

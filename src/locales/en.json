@@ -123,7 +123,12 @@
       "lock": "Lock position",
       "unlock": "Unlock",
       "selectAll": "Select all",
-      "zoomFit": "Fit everything"
+      "zoomFit": "Fit everything",
+      "terminal": "Terminal",
+      "terminalChoose": "Terminal (choose agent)…",
+      "addFile": "File or media…",
+      "addFolder": "Folder…",
+      "paste": "Paste"
     },
     "zoom": {
       "in": "Zoom in",
@@ -133,7 +138,36 @@
       "minimap": "Minimap"
     },
     "selected": "{{count}} selected",
-    "renamePrompt": "New name"
+    "renamePrompt": "New name",
+    "textPlaceholder": "Type… (Enter confirms, Shift+Enter adds a line)",
+    "file": {
+      "missing": "File not found",
+      "open": "Open",
+      "openFolder": "Open folder"
+    },
+    "pastedImage": "Pasted image",
+    "tidy": {
+      "label": "Tidy up",
+      "grid": "Arranged as a grid",
+      "row": "Arranged in a row",
+      "column": "Arranged in a column"
+    },
+    "align": {
+      "left": "Align left",
+      "centerX": "Center horizontally",
+      "right": "Align right",
+      "top": "Align top",
+      "middle": "Center vertically",
+      "bottom": "Align bottom",
+      "distributeX": "Distribute horizontally",
+      "distributeY": "Distribute vertically"
+    },
+    "group": "Group",
+    "ungroup": "Ungroup",
+    "selectionBar_one": "Actions for {{count}} selected item",
+    "selectionBar_other": "Actions for {{count}} selected items",
+    "textSize": "Text size",
+    "textBold": "Bold"
   },
   "designSystem": {
     "title": "Design system",
@@ -187,7 +221,10 @@
         "nudgeLeft": "Move left (Shift: 1px)",
         "nudgeRight": "Move right (Shift: 1px)",
         "nudgeUp": "Move up (Shift: 1px)",
-        "nudgeDown": "Move down (Shift: 1px)"
+        "nudgeDown": "Move down (Shift: 1px)",
+        "group": "Group selection",
+        "ungroup": "Ungroup",
+        "tidy": "Tidy selection (grid, row, column)"
       },
       "tool": {
         "select": "Select",
@@ -345,5 +382,25 @@
     "discovered_other": "{{count}} roles imported from the project",
     "discoveredNone": "No new roles ({{count}} role.json file(s) found)",
     "needsDir": "The active workspace has no project directory"
+  },
+  "notes": {
+    "external": "External .md file",
+    "lock": "Lock editing",
+    "unlock": "Unlock editing",
+    "view": "Show formatted",
+    "edit": "Edit Markdown",
+    "placeholder": "Write Markdown… (paste images with Ctrl+V)",
+    "pasteImageDesktop": "Pasting images only works in the desktop app",
+    "emptyView": "Empty note. Double-click to write.",
+    "copied": "Copied",
+    "table": "Table",
+    "copyMarkdown": "Copy as Markdown",
+    "copyTsv": "Copy for spreadsheet (TSV)",
+    "copyHtml": "Copy as formatted table",
+    "copyCell": "Copy cell",
+    "saveAs": "Save as .md…",
+    "saveAsOther": "Move to another .md…",
+    "openExternal": "Open existing .md…",
+    "fontSize": "Font size"
   }
 }

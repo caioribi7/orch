@@ -2,13 +2,19 @@
  * Ações do canvas, chamadas por atalhos, menus e botões.
  * Ficam fora dos componentes para que todos usem exatamente a mesma lógica.
  */
+import { invoke } from "@tauri-apps/api/core";
 import i18n from "@/core/i18n";
-import type { Camera, Id, NodeKind } from "@/core/model";
+import type { Camera, CanvasDoc, CanvasNode, Id, NodeKind } from "@/core/model";
+import { isTauri } from "@/core/storage";
+import { toast } from "@/design/ui/Toast";
+import { savePastedImage, titleFromText, useNotes } from "@/notes/noteStore";
+import { presetById } from "@/terminals/presets";
+import * as org from "./organize";
 import { GRID } from "@/core/model";
 import { useApp } from "@/state/appStore";
 import { useCanvas } from "@/state/canvasStore";
 import { promptDialog } from "@/design/ui/Dialog";
-import { boundsOf, clampZoom, fitBounds, screenToWorld, zoomAt } from "./camera";
+import { type Point, boundsOf, clampZoom, fitBounds, screenToWorld, zoomAt } from "./camera";
 import * as ops from "./ops";
 
 /** Tamanho atual do viewport (atualizado pelo CanvasView). */
@@ -77,10 +83,13 @@ export function sendToBack() {
 export function toggleLock(ids?: Id[]) {
   const a = active();
   if (!a) return;
-  const target = ids ?? a.c.selection;
+  const target = org.expandGroups(a.c.doc, ids ?? a.c.selection);
   if (!target.length) return;
   const lock = !target.every((id) => a.c.doc.nodes[id]?.locked);
-  store().commit(a.wsId, ops.updateNodes(a.c.doc, target, (n) => ({ ...n, locked: lock || undefined })));
+  store().commit(
+    a.wsId,
+    ops.updateNodes(a.c.doc, target, (n) => ({ ...n, locked: lock || undefined })),
+  );
 }
 
 export async function renameNode(id?: Id) {
@@ -92,7 +101,16 @@ export async function renameNode(id?: Id) {
   const name = await promptDialog(i18n.t("canvas.renamePrompt"), node.title);
   if (name == null || name.trim() === "" || name === node.title) return;
   const cur = store().canvases[a.wsId];
-  if (cur) store().commit(a.wsId, ops.updateNodes(cur.doc, [nodeId], (n) => ({ ...n, title: name.trim() })));
+  if (cur)
+    store().commit(
+      a.wsId,
+      ops.updateNodes(cur.doc, [nodeId], (n) => ({
+        ...n,
+        title: name.trim(),
+        // Nome dado à mão: a nota para de se renomear pelo primeiro título.
+        ...(n.kind === "note" ? { note: { ...n.note, fixedTitle: true } } : {}),
+      })),
+    );
 }
 
 // ---------- câmera ----------
@@ -123,7 +141,10 @@ export function zoomToFit() {
 export function zoomToSelection() {
   const a = active();
   if (!a) return;
-  const rects = a.c.selection.map((id) => a.c.doc.nodes[id]).filter(Boolean).map((n) => ops.nodeRect(n!));
+  const rects = a.c.selection
+    .map((id) => a.c.doc.nodes[id])
+    .filter(Boolean)
+    .map((n) => ops.nodeRect(n!));
   const b = boundsOf(rects);
   if (b) setCamera(fitBounds(b, viewport.w, viewport.h, 80, 1.5));
   else zoomToFit();
@@ -135,7 +156,11 @@ export function focusNode(id: Id) {
   const n = a?.c.doc.nodes[id];
   if (!a || !n) return;
   const zoom = clampZoom(Math.max(a.c.camera.zoom, 0.6));
-  setCamera({ zoom, x: viewport.w / 2 - (n.x + n.w / 2) * zoom, y: viewport.h / 2 - (n.y + n.h / 2) * zoom });
+  setCamera({
+    zoom,
+    x: viewport.w / 2 - (n.x + n.w / 2) * zoom,
+    y: viewport.h / 2 - (n.y + n.h / 2) * zoom,
+  });
 }
 
 export function cycleNode(dir: 1 | -1) {
@@ -150,7 +175,10 @@ export function cycleNode(dir: 1 | -1) {
 }
 
 /** Cria um nó no centro da tela (usado pelo menu "Adicionar" e pela paleta no futuro). */
-export function addNodeAt(kind: Exclude<NodeKind, "group" | "file">, screen?: { x: number; y: number }) {
+export function addNodeAt(
+  kind: Exclude<NodeKind, "group" | "file">,
+  screen?: { x: number; y: number },
+) {
   const a = active();
   if (!a) return;
   const p = screenToWorld(a.c.camera, screen ?? { x: viewport.w / 2, y: viewport.h / 2 });
@@ -158,12 +186,240 @@ export function addNodeAt(kind: Exclude<NodeKind, "group" | "file">, screen?: { 
   const x = screen ? p.x : p.x - size.w / 2;
   const y = screen ? p.y : p.y - size.h / 2;
   const node = ops.makeNode(kind, { x, y }, defaultTitle(kind, a.c.doc));
+  if (kind === "text") node.text = { content: "", size: 20 };
   store().commit(a.wsId, ops.addNode(a.c.doc, node));
   store().setSelection(a.wsId, [node.id]);
 }
 
-export function defaultTitle(kind: NodeKind, doc: { nodes: Record<string, { kind: NodeKind }> }): string {
+export function defaultTitle(
+  kind: NodeKind,
+  doc: { nodes: Record<string, { kind: NodeKind }> },
+): string {
   const base = i18n.t(`canvas.kinds.${kind}`);
   const count = Object.values(doc.nodes).filter((n) => n.kind === kind).length;
   return count === 0 ? base : `${base} ${count + 1}`;
+}
+
+// ---------- organizar (passo 3) ----------
+
+export function groupSelection() {
+  const a = active();
+  if (!a) return;
+  const ids = a.c.selection.filter((id) => a.c.doc.nodes[id]?.kind !== "group");
+  const count = Object.values(a.c.doc.nodes).filter((n) => n.kind === "group").length;
+  const r = org.makeGroup(a.c.doc, ids, `${i18n.t("canvas.kinds.group")} ${count + 1}`);
+  if (!r.id) return;
+  store().commit(a.wsId, r.doc);
+  store().setSelection(a.wsId, [r.id]);
+}
+
+export function ungroupSelection() {
+  const a = active();
+  if (!a) return;
+  const r = org.ungroup(a.c.doc, a.c.selection);
+  if (!r.members.length) return;
+  store().commit(a.wsId, r.doc);
+  store().setSelection(a.wsId, r.members);
+}
+
+export function alignSelection(how: org.Align) {
+  const a = active();
+  if (a) store().commit(a.wsId, org.align(a.c.doc, a.c.selection, how));
+}
+
+export function distributeSelection(axis: "x" | "y") {
+  const a = active();
+  if (a) store().commit(a.wsId, org.distribute(a.c.doc, a.c.selection, axis));
+}
+
+let tidyState = { key: "", i: -1 };
+/** Tidy: cada chamada seguida na mesma seleção passa para o próximo layout (grade → linha → coluna). */
+export function tidySelection() {
+  const a = active();
+  if (!a) return;
+  const ids = a.c.selection.length >= 2 ? a.c.selection : a.c.doc.order;
+  const key = [...ids].sort().join("|");
+  tidyState =
+    key === tidyState.key ? { key, i: (tidyState.i + 1) % org.TIDY_ORDER.length } : { key, i: 0 };
+  const layout = org.TIDY_ORDER[tidyState.i]!;
+  store().commit(a.wsId, org.tidy(a.c.doc, ids, layout));
+  toast(i18n.t(`canvas.tidy.${layout}`), undefined, 1500);
+}
+
+// ---------- copiar / colar ----------
+
+/** Última posição do ponteiro no canvas (tela), atualizada pelo CanvasView. */
+export const pointer = { x: 0, y: 0, inside: false, moved: true };
+let lastPaste: Point | null = null;
+
+/**
+ * JSON dos nós selecionados para a área de transferência. Síncrono (o evento `copy` exige):
+ * o texto das notas já abertas vai junto; as outras levam a referência ao arquivo de origem.
+ */
+function payloadFor(wsId: Id, doc: CanvasDoc, ids: Id[]) {
+  const p = org.copyPayload(doc, ids);
+  const notes = useNotes.getState().notes;
+  p.nodes = p.nodes.map((n) => {
+    if (n.kind !== "note") return n;
+    const live = notes[n.id];
+    return live?.loaded
+      ? { ...n, note: { ...n.note, seedText: live.text, copyFrom: undefined } }
+      : {
+          ...n,
+          note: { ...n.note, copyFrom: n.note?.copyFrom ?? { wsId, id: n.id, path: n.note?.path } },
+        };
+  });
+  return p;
+}
+
+export function copySelection(cut = false): string | null {
+  const a = active();
+  if (!a || !a.c.selection.length) return null;
+  const json = JSON.stringify(payloadFor(a.wsId, a.c.doc, a.c.selection));
+  if (cut) deleteSelection();
+  return json;
+}
+
+function pastePoint(c: { camera: Camera }): Point {
+  if (pointer.inside && pointer.moved) {
+    pointer.moved = false;
+    lastPaste = screenToWorld(c.camera, pointer);
+  } else if (lastPaste) {
+    lastPaste = { x: lastPaste.x + GRID * 2, y: lastPaste.y + GRID * 2 };
+  } else {
+    lastPaste = screenToWorld(c.camera, { x: viewport.w / 2 - 160, y: viewport.h / 2 - 120 });
+  }
+  return lastPaste;
+}
+
+/** Cola o que estiver na área de transferência: nós do ORCH, imagem ou texto (vira nota). */
+export async function pasteClipboard(data: { text: string; image?: Blob }) {
+  const a = active();
+  if (!a) return;
+  const at = pastePoint(a.c);
+  const payload = org.parsePayload(data.text);
+  if (payload) {
+    const r = org.pasteNodes(a.c.doc, payload.nodes, at);
+    store().commit(a.wsId, r.doc);
+    store().setSelection(a.wsId, r.ids);
+    return;
+  }
+  if (data.image) {
+    const path = await savePastedImage(a.wsId, { path: "abs" }, data.image);
+    if (path)
+      addNodes(a.wsId, [{ kind: "file", title: i18n.t("canvas.pastedImage"), file: { path } }], at);
+    return;
+  }
+  const text = data.text.trim();
+  if (text)
+    addNodes(
+      a.wsId,
+      [
+        {
+          kind: "note",
+          title: titleFromText(text) || i18n.t("canvas.kinds.note"),
+          note: { seedText: data.text },
+        },
+      ],
+      at,
+    );
+}
+
+type NewNode = Pick<CanvasNode, "kind" | "title"> & Partial<CanvasNode>;
+
+/** Cria vários nós lado a lado a partir de `at` (mundo). */
+export function addNodes(wsId: Id, list: NewNode[], at: Point) {
+  const c = store().canvases[wsId];
+  if (!c || !list.length) return;
+  let doc = c.doc;
+  let x = at.x;
+  const ids: Id[] = [];
+  for (const spec of list) {
+    const base = ops.makeNode(spec.kind, { x, y: at.y }, spec.title);
+    const node: CanvasNode = {
+      ...base,
+      ...spec,
+      id: base.id,
+      x: base.x,
+      y: base.y,
+      w: spec.w ?? base.w,
+      h: spec.h ?? base.h,
+    };
+    doc = ops.addNode(doc, node);
+    ids.push(node.id);
+    x += node.w + GRID * 2;
+  }
+  store().commit(wsId, doc);
+  store().setSelection(wsId, ids);
+}
+
+/** Arquivos/pastas soltos no canvas ou escolhidos no menu: pasta → árvore, .md/.txt → nota, resto → arquivo. */
+export async function addPaths(paths: string[], screen?: Point) {
+  const a = active();
+  if (!a || !paths.length) return;
+  const infos = isTauri
+    ? await invoke<{ kind: string; ext: string; name: string }[]>("fs_stat", { paths })
+    : paths.map((p) => ({
+        kind: "file",
+        ext: (/\.([^.]+)$/.exec(p)?.[1] ?? "").toLowerCase(),
+        name: p,
+      }));
+  const list: NewNode[] = [];
+  paths.forEach((path, i) => {
+    const f = infos[i]!;
+    if (f.kind === "missing") return;
+    if (f.kind === "dir") list.push({ kind: "fileTree", title: f.name || path, file: { path } });
+    else if (["md", "markdown", "txt"].includes(f.ext))
+      list.push({ kind: "note", title: f.name, note: { path, mode: "view" } });
+    else list.push({ kind: "file", title: f.name, file: { path } });
+  });
+  const at = screenToWorld(
+    a.c.camera,
+    screen ?? { x: viewport.w / 2 - 160, y: viewport.h / 2 - 120 },
+  );
+  addNodes(a.wsId, list, at);
+}
+
+export async function pickFilesToAdd(screen?: Point) {
+  if (!isTauri) return;
+  const { open } = await import("@tauri-apps/plugin-dialog");
+  const r = await open({ multiple: true, directory: false });
+  const paths = Array.isArray(r) ? r : r ? [r] : [];
+  if (paths.length) await addPaths(paths, screen);
+}
+
+export async function pickFolderToAdd(screen?: Point) {
+  if (!isTauri) return;
+  const { open } = await import("@tauri-apps/plugin-dialog");
+  const r = await open({ directory: true });
+  if (typeof r === "string") await addPaths([r], screen);
+}
+
+/** Terminal já com um preset escolhido (pula o Quick Start). */
+export function addTerminalPreset(presetId: string, screen?: Point) {
+  const a = active();
+  if (!a) return;
+  const p = presetById(presetId);
+  const at = screenToWorld(
+    a.c.camera,
+    screen ?? { x: viewport.w / 2 - 320, y: viewport.h / 2 - 200 },
+  );
+  addNodes(
+    a.wsId,
+    [
+      {
+        kind: "terminal",
+        title: p.label,
+        color: p.color,
+        term: {
+          preset: p.id,
+          command: p.command,
+          cwd: "",
+          env: { kind: "local", target: "" },
+          fontSize: 13,
+        },
+      },
+    ],
+    at,
+  );
 }

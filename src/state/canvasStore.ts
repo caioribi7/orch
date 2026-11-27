@@ -13,6 +13,7 @@ import { create } from "zustand";
 import type { Camera, CanvasDoc, Id, NodeKind } from "@/core/model";
 import { type History, emptyHistory, record, redo, undo } from "@/core/history";
 import { emptyCanvas } from "@/core/migrations";
+import { normalizeGroups } from "@/canvas/organize";
 
 export type Tool = "select" | "hand" | Exclude<NodeKind, "group" | "file">;
 
@@ -69,10 +70,15 @@ export const useCanvas = create<CanvasState>()((set) => {
       });
     },
 
-    setDoc: (wsId, doc) => patch(wsId, (c) => (c.doc === doc ? null : { doc })),
-
-    commit: (wsId, next, before) =>
+    setDoc: (wsId, raw) =>
       patch(wsId, (c) => {
+        const doc = normalizeGroups(raw);
+        return c.doc === doc ? null : { doc };
+      }),
+
+    commit: (wsId, raw, before) =>
+      patch(wsId, (c) => {
+        const next = normalizeGroups(raw);
         const prev = before ?? c.doc;
         if (prev === next) return c.doc === next ? null : { doc: next };
         const selection = c.selection.filter((id) => id in next.nodes);

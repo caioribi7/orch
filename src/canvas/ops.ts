@@ -15,6 +15,7 @@ import {
 } from "@/core/model";
 import type { Rect } from "./camera";
 import { snapToGrid } from "./snap";
+import { duplicateNodes } from "./organize";
 
 export function addNode(doc: CanvasDoc, node: CanvasNode): CanvasDoc {
   return { nodes: { ...doc.nodes, [node.id]: node }, order: [...doc.order, node.id] };
@@ -92,19 +93,9 @@ export function removeNodes(doc: CanvasDoc, ids: Iterable<Id>): CanvasDoc {
   return { nodes, order: doc.order.filter((id) => !kill.has(id)) };
 }
 
-/** Duplica e devolve o novo doc + ids das cópias (na mesma ordem). */
+/** Duplica (com grupos e notas) e devolve o novo doc + ids das cópias. */
 export function duplicate(doc: CanvasDoc, ids: Id[], offset = GRID * 2): { doc: CanvasDoc; ids: Id[] } {
-  let next = doc;
-  const created: Id[] = [];
-  const ordered = doc.order.filter((id) => ids.includes(id)); // preserva empilhamento
-  for (const id of ordered) {
-    const n = doc.nodes[id];
-    if (!n) continue;
-    const copy: CanvasNode = { ...n, id: newId(), x: n.x + offset, y: n.y + offset };
-    next = addNode(next, copy);
-    created.push(copy.id);
-  }
-  return { doc: next, ids: created };
+  return duplicateNodes(doc, ids, offset);
 }
 
 export function bringToFront(doc: CanvasDoc, ids: Id[]): CanvasDoc {

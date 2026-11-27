@@ -83,6 +83,9 @@ function useGlobalShortcuts(toggleDesign: () => void, theme: "dark" | "light") {
       "canvas.delete": ctl.deleteSelection,
       "canvas.duplicate": ctl.duplicateSelection,
       "canvas.selectAll": ctl.selectAll,
+      "canvas.group": ctl.groupSelection,
+      "canvas.ungroup": ctl.ungroupSelection,
+      "canvas.tidy": ctl.tidySelection,
       "canvas.deselect": () => {
         if (useCanvas.getState().tool !== "select") useCanvas.getState().setTool("select");
         else ctl.deselect();
