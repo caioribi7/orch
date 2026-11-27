@@ -8,6 +8,8 @@
     "build": "tsc && vite build",
     "preview": "vite preview",
     "tauri": "tauri",
+    "cli:build": "cargo build -p orch-cli --manifest-path src-tauri/Cargo.toml",
+    "cli:release": "cargo build --release -p orch-cli --manifest-path src-tauri/Cargo.toml",
     "test": "vitest run",
     "lint": "eslint .",
     "format": "prettier --write src",

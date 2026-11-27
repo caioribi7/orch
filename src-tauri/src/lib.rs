@@ -4,6 +4,8 @@
 //! `orch-core`: armazenamento em ~/.orch/ (passo 1) e terminais/PTY + detecção de agentes (passo 2).
 
 use orch_core::agents;
+use orch_core::bridge::{self, Handler, Response};
+use orch_core::skills;
 use orch_core::files::{self, FileInfo};
 use orch_core::power::KeepAwake;
 use orch_core::proc::{self, ProcOutput};
@@ -11,7 +13,11 @@ use orch_core::project;
 use orch_core::pty::{PtyError, PtyManager, SpawnOptions};
 use orch_core::storage::{Storage, StorageError};
 use tauri::ipc::{Channel, InvokeResponseBody};
-use tauri::{Manager, RunEvent, State};
+use std::collections::HashMap;
+use std::sync::atomic::{AtomicU16, AtomicU64, Ordering};
+use std::sync::{Arc, Mutex, mpsc};
+use std::time::Duration;
+use tauri::{Emitter, Manager, RunEvent, State};
 
 #[tauri::command]
 fn storage_read(store: State<'_, Storage>, path: String) -> Result<Option<String>, StorageError> {
@@ -171,6 +177,92 @@ fn read_theme_dir(dir: String) -> Result<Vec<(String, String)>, String> {
     project::read_theme_dir(&dir)
 }
 
+// ---------- ORCH Bridge (CLI `orch` → app) ----------
+
+/// Pedidos do CLI esperando a interface responder.
+#[derive(Default)]
+struct Pending {
+    next: AtomicU64,
+    waiting: Mutex<HashMap<u64, mpsc::Sender<(u16, String)>>>,
+}
+
+struct BridgeState {
+    secret: Vec<u8>,
+    port: Arc<AtomicU16>,
+    root: std::path::PathBuf,
+    cli: Option<std::path::PathBuf>,
+    pending: Arc<Pending>,
+}
+
+#[derive(Clone, serde::Serialize)]
+struct BridgeEvent {
+    id: u64,
+    node: String,
+    argv: Vec<String>,
+    stdin: Option<String>,
+}
+
+fn start_bridge(app: &tauri::AppHandle, root: std::path::PathBuf) -> Result<BridgeState, String> {
+    let secret = bridge::load_or_create_secret(&root).map_err(|e| e.to_string())?;
+    let pending = Arc::new(Pending::default());
+    let (app2, pend2) = (app.clone(), pending.clone());
+    let handler: Handler = Arc::new(move |req| {
+        let id = pend2.next.fetch_add(1, Ordering::Relaxed);
+        let (tx, rx) = mpsc::channel();
+        pend2.waiting.lock().unwrap().insert(id, tx);
+        let ev = BridgeEvent { id, node: req.node, argv: req.body.argv, stdin: req.body.stdin };
+        if app2.emit("orch://bridge", ev).is_err() {
+            pend2.waiting.lock().unwrap().remove(&id);
+            return Response::error(503, "interface indisponível");
+        }
+        let secs = req.body.timeout.unwrap_or(30).clamp(5, 900);
+        match rx.recv_timeout(Duration::from_secs(secs)) {
+            Ok((status, body)) => Response { status, body },
+            Err(_) => {
+                pend2.waiting.lock().unwrap().remove(&id);
+                Response::error(504, "o ORCH não respondeu a tempo")
+            }
+        }
+    });
+    let port = bridge::serve(root.clone(), secret.clone(), handler).map_err(|e| e.to_string())?;
+    let cli = std::env::current_exe().ok().and_then(|exe| skills::install_cli(&root, &exe).ok().flatten());
+    Ok(BridgeState { secret, port, root, cli, pending })
+}
+
+#[tauri::command]
+fn bridge_respond(state: State<'_, BridgeState>, id: u64, status: u16, body: String) {
+    if let Some(tx) = state.pending.waiting.lock().unwrap().remove(&id) {
+        let _ = tx.send((status, body));
+    }
+}
+
+/// Variáveis de ambiente que ligam um terminal à ponte (token, porta e o CLI no PATH).
+#[tauri::command]
+fn bridge_env(state: State<'_, BridgeState>, node: String) -> Vec<(String, String)> {
+    let mut env = vec![
+        ("ORCH_TOKEN".to_string(), bridge::token(&state.secret, &node)),
+        ("ORCH_BRIDGE".to_string(), format!("http://127.0.0.1:{}", state.port.load(Ordering::Relaxed))),
+        ("ORCH_HOME".to_string(), state.root.display().to_string()),
+    ];
+    if let Some(dir) = state.cli.as_ref().and_then(|p| p.parent()) {
+        env.push(("PATH".to_string(), skills::path_with(dir)));
+    }
+    env
+}
+
+#[tauri::command]
+fn bridge_status(state: State<'_, BridgeState>) -> (u16, Option<String>) {
+    (state.port.load(Ordering::Relaxed), state.cli.as_ref().map(|p| p.display().to_string()))
+}
+
+/// Grava a skill do ORCH nos agentes instalados (~/.claude, ~/.codex). Devolve o que foi gravado.
+#[tauri::command]
+fn skills_install(name: String, content: String) -> Result<Vec<String>, String> {
+    let home = skills::agent_home().ok_or("sem pasta home")?;
+    let out = skills::install_skill(&home, &name, &content).map_err(|e| e.to_string())?;
+    Ok(out.iter().map(|p| p.display().to_string()).collect())
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
@@ -179,7 +271,13 @@ pub fn run() {
         .plugin(tauri_plugin_dialog::init())
         .setup(|app| {
             let root = Storage::default_root()?;
-            app.manage(Storage::new(root));
+            app.manage(Storage::new(root.clone()));
+            match start_bridge(app.handle(), root) {
+                Ok(b) => {
+                    app.manage(b);
+                }
+                Err(e) => eprintln!("ORCH Bridge não subiu: {e}"),
+            }
             app.manage(PtyManager::new());
             app.manage(KeepAwake::default());
             Ok(())
@@ -208,7 +306,11 @@ pub fn run() {
             project_read_block,
             project_export_role,
             project_scan_roles,
-            read_theme_dir
+            read_theme_dir,
+            bridge_respond,
+            bridge_env,
+            bridge_status,
+            skills_install
         ])
         .build(tauri::generate_context!())
         .expect("erro ao iniciar o ORCH")

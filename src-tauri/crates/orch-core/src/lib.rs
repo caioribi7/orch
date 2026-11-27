@@ -3,9 +3,11 @@
 //! pelo ORCH Server (headless) no passo 8.
 
 pub mod agents;
+pub mod bridge;
 pub mod files;
 pub mod power;
 pub mod proc;
 pub mod project;
 pub mod pty;
+pub mod skills;
 pub mod storage;

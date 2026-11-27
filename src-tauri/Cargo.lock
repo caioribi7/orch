@@ -2607,12 +2607,23 @@ dependencies = [
 ]
 
 [[package]]
+name = "orch-cli"
+version = "0.1.0"
+dependencies = [
+ "orch-core",
+ "serde_json",
+]
+
+[[package]]
 name = "orch-core"
 version = "0.1.0"
 dependencies = [
  "dirs 6.0.0",
+ "getrandom 0.3.4",
  "portable-pty",
  "serde",
+ "serde_json",
+ "sha2 0.10.9",
  "tempfile",
  "thiserror 2.0.21",
  "windows-sys 0.61.2",

@@ -1,0 +1,14 @@
+[package]
+name = "orch-cli"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+description = "CLI `orch`: o que os agentes usam para falar com o ORCH (copiado para ~/.orch/bin/orch)"
+
+[[bin]]
+name = "orch-cli"
+path = "src/main.rs"
+
+[dependencies]
+orch-core = { path = "../orch-core" }
+serde_json = "1"
