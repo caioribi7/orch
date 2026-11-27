@@ -3,6 +3,7 @@
 //! pelo ORCH Server (headless) no passo 8.
 
 pub mod agents;
+pub mod files;
 pub mod power;
 pub mod proc;
 pub mod project;

@@ -4,6 +4,7 @@
 //! `orch-core`: armazenamento em ~/.orch/ (passo 1) e terminais/PTY + detecção de agentes (passo 2).
 
 use orch_core::agents;
+use orch_core::files::{self, FileInfo};
 use orch_core::power::KeepAwake;
 use orch_core::proc::{self, ProcOutput};
 use orch_core::project;
@@ -30,6 +31,40 @@ fn storage_remove(store: State<'_, Storage>, path: String) -> Result<(), Storage
 #[tauri::command]
 fn storage_root(store: State<'_, Storage>) -> String {
     store.root().display().to_string()
+}
+
+/// Grava uma imagem em ~/.orch (base64 vindo da área de transferência). Devolve o caminho absoluto.
+#[tauri::command]
+fn storage_write_bytes(store: State<'_, Storage>, path: String, base64: String) -> Result<String, String> {
+    let bytes = files::decode_base64(&base64)?;
+    let p = store.write_bytes(&path, &bytes).map_err(|e| e.to_string())?;
+    Ok(p.display().to_string())
+}
+
+// ---------- arquivos escolhidos pelo usuário ----------
+
+#[tauri::command]
+fn fs_stat(paths: Vec<String>) -> Vec<FileInfo> {
+    paths.iter().map(|p| files::stat(p)).collect()
+}
+
+#[tauri::command]
+fn fs_read_text(path: String) -> Result<Option<String>, String> {
+    files::read_text(&path)
+}
+
+#[tauri::command]
+fn fs_write_text(path: String, contents: String) -> Result<(), String> {
+    files::write_text(&path, &contents)
+}
+
+/// Libera um arquivo (ou pasta) escolhido pelo usuário para o WebView exibir (imagem, vídeo, PDF).
+/// Por padrão o protocolo de assets só enxerga ~/.orch.
+#[tauri::command]
+fn asset_allow(app: tauri::AppHandle, path: String) -> Result<(), String> {
+    let scope = app.asset_protocol_scope();
+    let p = std::path::Path::new(&path);
+    if p.is_dir() { scope.allow_directory(p, true) } else { scope.allow_file(p) }.map_err(|e| e.to_string())
 }
 
 // ---------- terminais ----------
@@ -149,6 +184,11 @@ pub fn run() {
             storage_write,
             storage_remove,
             storage_root,
+            storage_write_bytes,
+            fs_stat,
+            fs_read_text,
+            fs_write_text,
+            asset_allow,
             pty_spawn,
             pty_write,
             pty_resize,

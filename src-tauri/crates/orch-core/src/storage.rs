@@ -37,6 +37,8 @@ fn io(path: &Path, source: std::io::Error) -> StorageError {
 
 /// Extensões permitidas: o ORCH só guarda JSON e Markdown legíveis.
 const ALLOWED_EXT: &[&str] = &["json", "md"];
+/// Binários aceitos (imagens coladas nas notas).
+const BINARY_EXT: &[&str] = &["png", "jpg", "jpeg", "gif", "webp"];
 
 #[derive(Clone, Debug)]
 pub struct Storage {
@@ -111,6 +113,26 @@ impl Storage {
         Ok(())
     }
 
+    /// Grava uma imagem (colada numa nota). Só extensões de imagem, mesmo esquema atômico.
+    pub fn write_bytes(&self, rel: &str, bytes: &[u8]) -> Result<PathBuf, StorageError> {
+        let path = self.resolve(rel, false)?;
+        let ok = path
+            .extension()
+            .and_then(|e| e.to_str())
+            .is_some_and(|e| BINARY_EXT.contains(&e.to_lowercase().as_str()));
+        if !ok {
+            return Err(StorageError::InvalidPath(rel.into()));
+        }
+        let dir = path.parent().unwrap_or(&self.root);
+        fs::create_dir_all(dir).map_err(|e| io(dir, e))?;
+        let mut tmp = path.clone().into_os_string();
+        tmp.push(".tmp");
+        let tmp = PathBuf::from(tmp);
+        fs::write(&tmp, bytes).map_err(|e| io(&tmp, e))?;
+        fs::rename(&tmp, &path).map_err(|e| io(&path, e))?;
+        Ok(path)
+    }
+
     /// Remove um arquivo ou uma pasta inteira (ex.: `workspaces/<id>`).
     pub fn remove(&self, rel: &str) -> Result<(), StorageError> {
         let path = self.resolve(rel, false)?;
@@ -168,6 +190,15 @@ mod tests {
         let (_d, s) = store();
         assert!(s.write("script.sh", "x").is_err());
         assert!(s.write("state", "x").is_err());
+    }
+
+    #[test]
+    fn bytes_only_images() {
+        let (d, s) = store();
+        s.write_bytes("workspaces/a/notes/assets/x.png", &[1, 2, 3]).unwrap();
+        assert_eq!(fs::read(d.path().join("workspaces/a/notes/assets/x.png")).unwrap(), vec![1, 2, 3]);
+        assert!(s.write_bytes("x.exe", &[1]).is_err());
+        assert!(s.write_bytes("../x.png", &[1]).is_err());
     }
 
     #[test]
