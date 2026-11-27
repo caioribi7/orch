@@ -4,7 +4,8 @@ Cada passo = uma rodada (um chat) do Claude Code. No começo de cada rodada: ler
 este arquivo e `docs/SPEC.md`, dizer o plano em tópicos e parar no fim para revisão.
 Ao terminar um passo, marcar aqui `[x]` e anotar o que ficou pendente.
 
-## [~] Passo 1 — Contexto + identidade visual
+## [x] Passo 1 — Contexto + identidade visual
+> Concluído: escolhida a **01B — Neon Ciano** (ver `docs/BRAND.md`).
 - `CLAUDE.md`, `docs/ROADMAP.md`, `docs/SPEC.md`.
 - 8 direções de identidade no Paper (arquivo "orch"): logo, paleta, tipografia, ícone de app e
   uma amostra de UI (nó de terminal + cabo) em cada.
