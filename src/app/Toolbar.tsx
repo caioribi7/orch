@@ -1,0 +1,70 @@
+/** Barra superior: ferramentas do canvas, desfazer/refazer, tema e atalhos para telas futuras. */
+import { useTranslation } from "react-i18next";
+import { Command, Moon, Palette, Redo2, Settings, Sun, Undo2 } from "lucide-react";
+import { useApp, useActiveWorkspace } from "@/state/appStore";
+import { useCanvas } from "@/state/canvasStore";
+import { shortcutLabel } from "@/core/shortcuts";
+import { IconButton } from "@/design/ui";
+import { TOOLS } from "@/canvas/kinds";
+import * as ctl from "@/canvas/controller";
+import { WorkspaceIcon } from "@/features/workspaces/WorkspaceIcon";
+import { useResolvedTheme } from "./theme";
+
+export function Toolbar({ onDesignSystem }: { onDesignSystem: () => void }) {
+  const { t } = useTranslation();
+  const ws = useActiveWorkspace();
+  const tool = useCanvas((s) => s.tool);
+  const canUndo = useCanvas((s) => (ws ? (s.canvases[ws.id]?.history.past.length ?? 0) > 0 : false));
+  const canRedo = useCanvas((s) => (ws ? (s.canvases[ws.id]?.history.future.length ?? 0) > 0 : false));
+  const theme = useResolvedTheme();
+  const toggleTheme = () => useApp.getState().setUi({ theme: theme === "dark" ? "light" : "dark" });
+
+  return (
+    <header className="h-12 shrink-0 flex items-center gap-3 px-3 border-b border-line-soft bg-bg">
+      <div className="flex items-center gap-2 min-w-0 w-56">
+        {ws && <WorkspaceIcon icon={ws.icon} color={ws.color} size={22} />}
+        <h1 className="text-sm font-semibold truncate">{ws?.name ?? t("app.name")}</h1>
+      </div>
+
+      <div role="toolbar" aria-label={t("toolbar.label")} className="mx-auto flex items-center gap-0.5 p-1 rounded-lg bg-surface border border-line-soft">
+        {TOOLS.map(({ id, icon: Icon, shortcut }, i) => (
+          <span key={id} className="contents">
+            {i === 2 && <span aria-hidden className="w-px h-5 bg-line mx-1" />}
+            <IconButton
+              size="sm"
+              label={t(`toolbar.tools.${id}`)}
+              shortcut={shortcutLabel(shortcut)}
+              active={tool === id}
+              disabled={!ws}
+              onClick={() => useCanvas.getState().setTool(id)}
+            >
+              <Icon size={16} />
+            </IconButton>
+          </span>
+        ))}
+      </div>
+
+      <div className="flex items-center gap-0.5 w-56 justify-end">
+        <IconButton label={t("common.undo")} shortcut={shortcutLabel("canvas.undo")} disabled={!canUndo} onClick={ctl.undo}>
+          <Undo2 size={16} />
+        </IconButton>
+        <IconButton label={t("common.redo")} shortcut={shortcutLabel("canvas.redo")} disabled={!canRedo} onClick={ctl.redo}>
+          <Redo2 size={16} />
+        </IconButton>
+        <span aria-hidden className="w-px h-5 bg-line mx-1" />
+        <IconButton label={`${t("toolbar.commandBar")} · ${t("app.comingInStep", { step: 5 })}`} disabled>
+          <Command size={16} />
+        </IconButton>
+        <IconButton label={t("toolbar.designSystem")} shortcut={shortcutLabel("app.designSystem")} onClick={onDesignSystem}>
+          <Palette size={16} />
+        </IconButton>
+        <IconButton label={t("toolbar.theme")} shortcut={shortcutLabel("app.toggleTheme")} onClick={toggleTheme}>
+          {theme === "dark" ? <Sun size={16} /> : <Moon size={16} />}
+        </IconButton>
+        <IconButton label={`${t("toolbar.settings")} · ${t("app.comingInStep", { step: 8 })}`} tooltipSide="left" disabled>
+          <Settings size={16} />
+        </IconButton>
+      </div>
+    </header>
+  );
+}
