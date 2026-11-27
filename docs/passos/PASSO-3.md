@@ -34,12 +34,33 @@ colar, soltar arquivos, exportar imagem). São ~40 itens na SPEC, então o passo
        terminal, duplo clique no vazio abre o "criar aqui", soltar pasta/arquivos no canvas.
 6. [x] Testes, app nativo, docs e commits.
 
-## 3b — próxima rodada
-- **Binders** (abas, arrastar dentro/fora, travar página, kanban, cores).
-- **Desenho**: formas (retângulo, hexágono, estrela, nuvem, setas), setas/fluxos, pincel com pressão,
-  Smart Draw, espessura ([ e ]), raio de canto e preenchimento.
-- Exportar canvas como imagem; padrões de novo elemento; soltar imagem no terminal envia ao agente;
-  encadear notas (depende dos cabos do passo 4).
+## 3b — segunda rodada
+1. [x] **Desenho**: formas (retângulo com raio, elipse, losango, triângulo, hexágono, estrela, nuvem,
+       seta em bloco), linha e seta, pincel com pressão, Smart Draw, espessura ([ e ]), preenchimento.
+2. [x] **Binders**: colocar 2+ notas, soltar nota dentro, arrastar aba para fora, clicar/hover/
+       reordenar abas, travar página, cores aleatórias ou uniformes, binder vazio persiste.
+3. [x] Exportar canvas (ou seleção) como imagem; padrões de novo elemento; imagem no terminal
+       (colar print ou arrastar nó de arquivo); fontes da nota.
+4. [x] Testes, app nativo, docs e commits.
+- Encadear notas ficou para o passo 4 (precisa dos cabos).
+
+### Decisões do 3b
+- **Desenho = um nó por forma/traço**, renderizado em SVG. Os pontos ficam normalizados (0..1) pela
+  caixa do nó: redimensionar estica o desenho e mover é só mudar x/y. Clique pega no traço (área de
+  clique invisível mais grossa); o vazio dentro da caixa atravessa para o canvas.
+- **Pincel com pressão**: o traço é um polígono cheio cuja largura segue a pressão da caneta
+  (mouse = largura fixa).
+- **Smart Draw** é heurístico e puro (`draw/geometry.ts`, testado): reto e aberto → linha; fechado →
+  retângulo (pontos colados nas bordas da caixa), elipse (erro pequeno contra a elipse inscrita),
+  triângulo/losango (cantos depois de simplificar com Ramer–Douglas–Peucker); senão fica pincel.
+- **Binder**: as páginas são notas comuns que continuam em `nodes`, mas saem de `order`. Como tudo no
+  canvas (render, seleção, minimapa, Tidy, enquadrar) usa `order`, elas somem sem código extra. Uma
+  função `normalizeBinders` roda em todo commit e garante as regras (uma nota por binder; nota
+  escondida sem dono volta ao canvas — é assim que apagar o binder devolve as notas).
+- **Exportar imagem** usa `html-to-image` (MIT): clona a camada do mundo num SVG e rasteriza. O
+  terminal desenha com WebGL, que não entra na captura; na hora de exportar cada terminal ganha por
+  cima uma cópia em texto das linhas visíveis, na mesma fonte e área.
+- **Padrões de novo elemento** ficam em `ui.nodeDefaults` (state.json): tamanho, cor e estilo do tipo.
 
 ## Resultado do 3a (2026-11-27)
 - **Nota**: arquivo `.md` de verdade em `~/.orch/workspaces/<ws>/notes/<id>.md` (ou um `.md`/`.txt`
@@ -64,3 +85,30 @@ colar, soltar arquivos, exportar imagem). São ~40 itens na SPEC, então o passo
   menu de duplo clique. **Não verificado no app nativo**: o Windows (Controle de Aplicativo /
   Smart App Control) bloqueou o `orch.exe` recém-compilado (os error 4551). Ficam para checar no
   nativo: nós de arquivo/mídia, colar imagem na nota, soltar arquivos e "Salvar como".
+
+## Resultado do 3b (2026-11-27)
+- **Desenho**: paleta própria quando a ferramenta está ativa (B), 11 formas, cor (7, a primeira segue
+  o tema), preenchimento nenhum/suave/sólido, espessura (slider, [ e ]), raio do retângulo, Shift =
+  quadrado / 45°. Smart Draw ligado por padrão no pincel. Menu do nó troca cor, preenchimento,
+  espessura, raio e ponta dupla da seta.
+- **Binders**: "Colocar em Binder" (barra de seleção, menu da nota, Ctrl+Shift+B), "Binder" no menu
+  Adicionar, abas coloridas, prévia ao parar o mouse, arrastar para reordenar ou para fora (a nota
+  volta ao canvas onde foi solta), arrastar nota para dentro (o binder acende), botão direito na aba
+  (travar, renomear, tirar, apagar), nova página, abas da mesma cor. Apagar o binder devolve as notas.
+- **Exportar imagem** (menu do canvas, Ctrl+Shift+E): canvas inteiro ou seleção, PNG até 2× de
+  densidade, salvar (diálogo) ou copiar. Rust valida extensão (.png/.svg) e caminho absoluto.
+- **Padrões de novo elemento**: "Usar como padrão para novo(a) …" e "Restaurar padrão" no menu do nó
+  (nota, texto, desenho, terminal, binder…); o Quick Start do terminal usa tema/fonte padrão.
+- **Imagem no terminal**: colar um print (Ctrl+V) grava em `~/.orch/workspaces/<ws>/pastes/` e manda o
+  caminho ao agente; arrastar um nó de arquivo para cima do terminal faz o mesmo (o nó volta ao lugar).
+  Em SSH/Docker o arquivo é copiado antes, como no soltar do passo 2.
+- **Fonte da nota**: padrão, serifada, monoespaçada ou qualquer fonte instalada.
+- Correções: título automático ignorava imagens/links (`![](…)` virava título); aba do binder não
+  trocava num clique rápido (estado lido de um closure antigo — agora num ref).
+- Testes: 68 no front (+ Smart Draw, geometria, criação de desenho, binders) e 21 no Rust.
+- **Verificado no app nativo** (desta vez o Windows deixou o `orch.exe` rodar): nó de imagem pelo
+  protocolo de assets, colar imagem na nota (aparece no modo formatado), colar imagem no terminal
+  (caminho chega ao PowerShell), exportar com terminal (texto no lugar do WebGL) e gravar o PNG
+  (`.exe` recusado). Desenho, binders e padrões verificados no modo web. Dados de teste apagados.
+- Não verificado: o diálogo "Salvar" nativo (precisa de clique humano) e caneta com pressão real
+  (testado com eventos sintéticos de pressão).

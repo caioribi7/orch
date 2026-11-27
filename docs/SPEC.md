@@ -14,7 +14,7 @@ Ao concluir um item, troque `(n)` por `✅`.
 - ✅ Canvas infinito 2D onde tudo fica
 - ✅ Fundos: grade, liso ou transparente
 - ✅ Inserir nó escolhendo a ferramenta e arrastando um retângulo (tamanho + posição)
-- (3) Tipos de nó: Terminal, Nota, Texto, Desenho, Árvore de arquivos, Portal, Arquivo/mídia, Grupo
+- ✅ Tipos de nó: Terminal, Nota, Texto, Desenho, Arquivo/mídia, Grupo, Binder (Árvore de arquivos chega no passo 6 e Portal no 7)
 - (1) Tamanhos padrão configuráveis; tamanhos encaixam em grade de 20px — *tamanhos padrão fixos por tipo; configurar fica para Settings (passo 8)*
 - ✅ Mover pelo header; redimensionar por cantos e bordas
 - ✅ Duplicar com Alt+arrastar ou menu → Duplicar
@@ -46,23 +46,24 @@ Ao concluir um item, troque `(n)` por `✅`.
 - ✅ Menu de botão direito → Add (presets de terminal, Nota, Arquivo, Árvore, Portal, Texto)
 - ✅ Colar no local clicado / ao lado da última colagem, preservando conexões e grupos
 - ✅ Clicar em qualquer lugar para criar nota ou abrir seletor de terminal
-- (3) Soltar pasta → árvore; soltar vídeo → player; soltar imagem no terminal → envia ao agente
+- ✅ Soltar pasta → árvore; soltar vídeo → player; soltar imagem no terminal → envia ao agente
 - (4) Posicionamento inteligente, em espaço livre, de nós criados por agentes
-- (3) Padrões de novo elemento (adotar tamanho/fonte/tema/cor de um existente)
+- ✅ Padrões de novo elemento (adotar tamanho/fonte/tema/cor de um existente)
 - ✅ Undo/redo por workspace (Ctrl+Z / Ctrl+Shift+Z) — arquitetura de comandos preparada no passo 2
-- (3) Exportar canvas como imagem
+- ✅ Exportar canvas como imagem
 - (1) Copiar e colar pelo menu Editar — *pendente (vai junto com o menu Editar)*
 
 ## 2. Desenho e formas
-- (3) Ferramentas de esboço: setas, fluxos, formas à mão livre
-- (3) Smart Draw: traço à mão livre vira forma geométrica
-- (3) Biblioteca de formas: retângulo, hexágono, estrela, nuvem, setas em bloco
-- (3) Raio de canto ajustável e preenchimento sólido
-- (3) Pincel com pressão (caneta)
-- (3) Espessura de traço ([ e ])
+- ✅ Ferramentas de esboço: setas, fluxos, formas à mão livre
+- ✅ Smart Draw: traço à mão livre vira forma geométrica
+- ✅ Biblioteca de formas: retângulo, hexágono, estrela, nuvem, setas em bloco
+- ✅ Raio de canto ajustável e preenchimento sólido
+- ✅ Pincel com pressão (caneta)
+- ✅ Espessura de traço ([ e ])
 - ✅ Colocar com botão direito / colar na posição do cursor
 - ✅ Blocos de texto multilinha (Shift+Enter)
-- (3) Atalhos de tecla única: H mão, B retângulo, V seleção, N nota, L texto, T terminal, F árvore, P portal, Espaço pan/Quick Look
+- ✅ Atalhos de tecla única: H mão, B desenho (retângulo), V seleção, N nota, L texto, T terminal, F árvore, P portal, Espaço pan
+- (6) Quick Look no Espaço (prévia rápida de arquivo, junto com a árvore de arquivos)
 
 ## 3. Workspaces
 - ✅ Workspace = projeto com diretório, ícone, nome e layout salvo
@@ -162,20 +163,20 @@ Ao concluir um item, troque `(n)` por `✅`.
 - ✅ Tabelas: copiar como HTML/RTF/TSV, Markdown, célula
 - ✅ Travar conteúdo (agente lê mas não escreve)
 - ✅ Nome automático pela primeira linha ou fixo
-- (3) Encadear notas (mapa mental)
+- (4) Encadear notas (mapa mental) — usa os cabos do passo 4
 - ✅ Mover arquivo para caminho próprio; usar .md/.txt externos
-- (3) Fontes customizadas
+- ✅ Fontes customizadas
 - (4) Agentes registram progresso e decisões automaticamente
 
 ## 9. Binders
-- (3) Selecionar 2+ notas → "Colocar em Binder"
-- (3) Soltar nota dentro adiciona; arrastar aba para fora remove
-- (3) Clicar na aba vira a página; hover pré-visualiza; arrastar reordena
-- (3) Uma nota só pode estar em um binder (regra)
+- ✅ Selecionar 2+ notas → "Colocar em Binder"
+- ✅ Soltar nota dentro adiciona; arrastar aba para fora remove
+- ✅ Clicar na aba vira a página; hover pré-visualiza; arrastar reordena
+- ✅ Uma nota só pode estar em um binder (regra)
 - (4) Agente conectado acessa todas as páginas
-- (3) Travar página individual
-- (3) Cor aleatória ou uniforme para páginas
-- (3) Binder nomeado persiste vazio (colunas de kanban)
+- ✅ Travar página individual
+- ✅ Cor aleatória ou uniforme para páginas
+- ✅ Binder nomeado persiste vazio (colunas de kanban)
 
 ## 10. Conexões (cabos)
 - (4) Ligar dois terminais instala skill de conversa entre agentes

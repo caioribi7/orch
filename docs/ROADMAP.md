@@ -42,7 +42,7 @@ O esqueleto em que todo o resto encaixa.
 - **Ambientes**: Local, WSL, SSH, Docker exec, tmux para sessões persistentes; ambiente padrão por
   workspace. Impedir sono do computador.
 
-## [~] Passo 3 — Nós do canvas e organização (3a ✅, 3b pendente)
+## [x] Passo 3 — Nós do canvas e organização ✅
 - **Nota** (arquivo .md real): modo cru (CodeMirror 6) e formatado (tabelas, código, LaTeX, Mermaid,
   imagens coladas), travar, nome automático, arquivos externos, encadeamento.
 - **Binders** (abas, arrastar dentro/fora, travar página, kanban).
