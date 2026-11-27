@@ -23,7 +23,7 @@ Ao concluir um item, troque `(n)` por `✅`.
 - ✅ Zoom para seleção e zoom para caber tudo
 - (1) Zoom por scrub; modo de câmera instantânea opcional — *scrub e câmera instantânea: pendente*
 - (2) Blur: esconde conteúdo atrás de ícone de olho (header continua visível)
-- (2) Lift: duplo clique no header eleva o nó para painel centralizado; duplo clique devolve
+- ✅ Lift: duplo clique no header eleva o nó para painel centralizado; duplo clique devolve
 - (6) Árvore de arquivos com editor abre como split largo quando elevada
 - (2) Dock: arrastar painel elevado até a borda vira coluna fixa
 - (2) Trocar de nó elevado (Ctrl+Tab, Ctrl+1–9)
@@ -66,7 +66,7 @@ Ao concluir um item, troque `(n)` por `✅`.
 
 ## 3. Workspaces
 - ✅ Workspace = projeto com diretório, ícone, nome e layout salvo
-- (2) Rodam em segundo plano; vários ativos ao mesmo tempo
+- ✅ Rodam em segundo plano; vários ativos ao mesmo tempo
 - ✅ Cada workspace lembra onde você parou
 - ✅ Criar pelo + da sidebar; editar nome, ícone, diretório e instruções de agente
 - (2) Gerenciar CLAUDE.md e AGENTS.md na tela de edição, com sincronização opcional
@@ -95,33 +95,33 @@ Ao concluir um item, troque `(n)` por `✅`.
 - (4) CLI: hub list/create, workspace move --hub
 
 ## 5. Terminais e agentes
-- (2) Criar terminal pela toolbar; modal com presets de agente
-- (2) Agentes: Claude Code, Codex, OpenCode, Gemini CLI, Copilot CLI, shell, CLIs customizados (só presets visuais)
+- ✅ Criar terminal pela toolbar; modal com presets de agente
+- ✅ Agentes: Claude Code, Codex, OpenCode, Gemini CLI, Copilot CLI, shell, CLIs customizados (só presets visuais)
 - (2) Nome, ícone, cor, tema e fonte por terminal (aba Aparência)
-- (2) Diretório de trabalho por terminal
-- (2) Presets de terminal e de agente (Quick Start)
-- (2) Renderização GPU (xterm WebGL), Powerline, CJK, padding configurável
+- ✅ Diretório de trabalho por terminal
+- ✅ Presets de terminal e de agente (Quick Start)
+- (2) Renderização GPU (xterm WebGL), Powerline, CJK, padding configurável — *WebGL pronto (até 12 terminais; depois DOM); Powerline/CJK/padding: 2b*
 - (2) Temas: Sistema, Escuro, Claro, Custom; 30+ esquemas
 - (2) Importar esquemas iTerm2 / Ghostty de uma pasta, sem reiniciar
 - (2) Seguir aparência do sistema com par de temas claro/escuro
-- (2) Buscar no terminal (Ctrl+F), limpar buffer (Ctrl+K)
-- (2) Copiar ao selecionar; Smart Copy (Ctrl+Shift+C)
-- (2) Aumentar/diminuir fonte; seletor de fonte nativo
+- ✅ Buscar no terminal (Ctrl+F), limpar buffer (Ctrl+K)
+- ✅ Copiar ao selecionar; Smart Copy (Ctrl+Shift+C)
+- (2) Aumentar/diminuir fonte; seletor de fonte nativo — *Ctrl+=/−/0 prontos; seletor de fonte: 2b*
 - (2) Trava de auto-scroll (Ctrl+Shift+B)
-- (2) Caminhos e links clicáveis (Ctrl+clique; Ctrl+Shift+clique abre em portal)
+- (2) Caminhos e links clicáveis (Ctrl+clique; Ctrl+Shift+clique abre em portal) — *Ctrl+clique abre no navegador; abrir em portal: passo 7*
 - (2) Arrastar arquivos e imagens para o terminal (com upload via SSH)
 - (2) Option como Meta, teclados internacionais, mouse para tmux/Vim, Ctrl+Backspace
 - (2) Seleção persiste em streaming; scroll correto em tela alternativa
 - (2) Sessões persistentes via tmux; restauração inteligente
 - (2) Impedir sono do computador; unload de terminais individuais
 - (2) Limite de memória por terminal
-- (2) Ponto de atenção quando o terminal para de produzir saída
-- (2) Ciclar terminais que precisam de atenção (Ctrl+Shift+A), lista (Ctrl+Alt+A)
+- ✅ Ponto de atenção quando o terminal para de produzir saída
+- ✅ Ciclar terminais que precisam de atenção (Ctrl+Shift+A), lista (Ctrl+Alt+A)
 - (2) Notificações do sistema que focam o terminal ao clicar
-- (2) Papéis (roles): nome, badge colorido, instruções; exemplos Lead, Construtor, Revisor, Testador, Documentador…
-- (2) Papéis salvos como CLAUDE.md/AGENTS.md + `role.json` portátil; papéis por workspace
+- ✅ Papéis (roles): nome, badge colorido, instruções; exemplos Lead, Construtor, Revisor, Testador, Documentador…
+- (2) Papéis salvos como CLAUDE.md/AGENTS.md + `role.json` portátil; papéis por workspace — *role.json/CLAUDE.md: 2b (hoje instruções vão para ~/.orch/roles/<id>.md)*
 - (2) "Descobrir papéis": escanear `role.json` no diretório e importar
-- (2) Seletor de papéis; trocar papel pelo botão direito
+- ✅ Seletor de papéis; trocar papel pelo botão direito
 - (7) Contas por CLI (layout): várias contas, chave no cofre do sistema, mostra só 4 últimos caracteres
 - (7) Anéis de uso (layout): janela de 5h e semanal por provedor/conta, horário de reset
 - (5) Prompts salvos (digitar $), globais ou por workspace (PROMPT.md / SKILL.md)
@@ -293,10 +293,10 @@ Ao concluir um item, troque `(n)` por `✅`.
 - (5) Casos de uso: testes contínuos, monitoramento, loop de review…
 
 ## 20. Ambientes de execução
-- (2) Seletor de ambiente no modal de terminal (Local, WSL, SSH, Docker…)
-- (2) Local, tmux, WSL (distro/usuário), SSH (~/.ssh/config, teste, túnel), Docker exec, Docker Sandbox, runtime customizado
+- ✅ Seletor de ambiente no modal de terminal (Local, WSL, SSH, Docker…)
+- (2) Local, tmux, WSL (distro/usuário), SSH (~/.ssh/config, teste, túnel), Docker exec, Docker Sandbox, runtime customizado — *Local, WSL, SSH e Docker exec prontos; tmux, Docker Sandbox e runtime custom: 2b*
 - (2) Ambiente padrão por workspace e override por terminal
-- (2) Porta de ponte, token por terminal, variáveis injetadas
+- (2) Porta de ponte, token por terminal, variáveis injetadas — *variáveis ORCH_* injetadas; porta de ponte e token: passo 4*
 - (2) Sessões persistentes com popover de processos
 - (2) Provisionamento automático do CLI, skills e papéis no remoto
 - (2) Uploads em /tmp/…-drops/

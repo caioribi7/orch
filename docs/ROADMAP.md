@@ -28,7 +28,7 @@ O esqueleto em que todo o resto encaixa.
   Teste de carga: 50 nós a 60 fps.
 - CI no GitHub Actions compilando Windows, Linux e macOS.
 
-## [ ] Passo 2 — Terminais reais e agentes
+## [~] Passo 2 — Terminais reais e agentes (2a ✅, 2b pendente)
 - Backend Rust: **portable-pty** (ConPTY / forkpty), ciclo de vida do processo, streaming por canal
   Tauri, resize, limite de memória, unload/hibernação.
 - Nó de terminal com **xterm.js + WebGL**: header (nome, ícone, cor, badge de papel), busca, limpar,
