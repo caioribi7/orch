@@ -1,0 +1,187 @@
+/*
+ * ORCH — Design tokens (identidade 01B "Neon Ciano")
+ *
+ * Como funciona:
+ * 1. Os valores reais ficam em variáveis --orch-* dentro de [data-theme="dark"|"light"].
+ * 2. O bloco @theme inline do Tailwind v4 expõe essas variáveis como utilitários
+ *    (bg-surface, text-fg-2, border-line, ...). Trocar o tema = trocar o atributo no <html>.
+ * 3. Nunca use hex direto nos componentes: use sempre um token.
+ *
+ * Contraste (WCAG AA, texto normal ≥ 4.5:1) verificado em docs/BRAND.md.
+ */
+
+@import "tailwindcss";
+@import "@fontsource-variable/jetbrains-mono";
+
+/* ---------- Tema escuro (padrão) ---------- */
+:root,
+[data-theme="dark"] {
+  color-scheme: dark;
+  --orch-bg: #0b0a10; /* fundo da janela */
+  --orch-canvas: #0f0d15; /* fundo do canvas */
+  --orch-surface: #16131e; /* painéis, sidebar, menus */
+  --orch-surface-2: #1e1a29; /* hover / elevado */
+  --orch-surface-3: #262134; /* pressionado / ativo */
+  --orch-node: #14111b; /* corpo dos nós */
+  --orch-line: #2e2840; /* bordas */
+  --orch-line-soft: #221d30; /* divisórias */
+  --orch-grid: #2a2439; /* pontos da grade */
+  --orch-fg: #f6f2ff; /* texto principal */
+  --orch-fg-2: #c2bcd6; /* texto secundário */
+  --orch-fg-3: #8a82a3; /* texto apagado (5.0:1 sobre bg) */
+  --orch-accent: #ff3ea5; /* magenta — marca, destaque */
+  --orch-accent-hover: #ff62b6;
+  --orch-accent-soft: rgb(255 62 165 / 0.14);
+  --orch-on-accent: #0b0a10;
+  --orch-signal: #2ee6ff; /* ciano — cabos, seleção, sucesso */
+  --orch-signal-soft: rgb(46 230 255 / 0.14);
+  --orch-on-signal: #0b0a10;
+  --orch-attention: #ffd23f; /* ponto "esperando você" */
+  --orch-danger: #ff5470;
+  --orch-danger-soft: rgb(255 84 112 / 0.14);
+  --orch-shadow: 0 12px 32px rgb(0 0 0 / 0.45), 0 2px 6px rgb(0 0 0 / 0.35);
+  --orch-shadow-sm: 0 2px 8px rgb(0 0 0 / 0.35);
+  --orch-glass: rgb(22 19 30 / 0.78);
+}
+
+/* ---------- Tema claro (derivado) ---------- */
+[data-theme="light"] {
+  color-scheme: light;
+  --orch-bg: #fbfafe;
+  --orch-canvas: #f4f2fa;
+  --orch-surface: #ffffff;
+  --orch-surface-2: #f1eef8;
+  --orch-surface-3: #e7e2f2;
+  --orch-node: #ffffff;
+  --orch-line: #dcd7ea;
+  --orch-line-soft: #ebe7f4;
+  --orch-grid: #cfc9df;
+  --orch-fg: #15121d;
+  --orch-fg-2: #4a4560;
+  --orch-fg-3: #6b6584; /* 5.2:1 sobre bg */
+  --orch-accent: #d1166f; /* magenta escurecido: 5.0:1 sobre branco */
+  --orch-accent-hover: #b70f5f;
+  --orch-accent-soft: rgb(209 22 111 / 0.1);
+  --orch-on-accent: #ffffff;
+  --orch-signal: #007f99; /* ciano escurecido: 4.7:1 sobre branco */
+  --orch-signal-soft: rgb(0 127 153 / 0.1);
+  --orch-on-signal: #ffffff;
+  --orch-attention: #e0a800;
+  --orch-danger: #d42a48;
+  --orch-danger-soft: rgb(212 42 72 / 0.1);
+  --orch-shadow: 0 12px 32px rgb(40 30 70 / 0.14), 0 2px 6px rgb(40 30 70 / 0.08);
+  --orch-shadow-sm: 0 2px 8px rgb(40 30 70 / 0.1);
+  --orch-glass: rgb(255 255 255 / 0.82);
+}
+
+/* ---------- Ponte para o Tailwind ---------- */
+@theme inline {
+  --color-bg: var(--orch-bg);
+  --color-canvas: var(--orch-canvas);
+  --color-surface: var(--orch-surface);
+  --color-surface-2: var(--orch-surface-2);
+  --color-surface-3: var(--orch-surface-3);
+  --color-node: var(--orch-node);
+  --color-line: var(--orch-line);
+  --color-line-soft: var(--orch-line-soft);
+  --color-grid: var(--orch-grid);
+  --color-fg: var(--orch-fg);
+  --color-fg-2: var(--orch-fg-2);
+  --color-fg-3: var(--orch-fg-3);
+  --color-accent: var(--orch-accent);
+  --color-accent-hover: var(--orch-accent-hover);
+  --color-accent-soft: var(--orch-accent-soft);
+  --color-on-accent: var(--orch-on-accent);
+  --color-signal: var(--orch-signal);
+  --color-signal-soft: var(--orch-signal-soft);
+  --color-on-signal: var(--orch-on-signal);
+  --color-attention: var(--orch-attention);
+  --color-danger: var(--orch-danger);
+  --color-danger-soft: var(--orch-danger-soft);
+  --color-glass: var(--orch-glass);
+
+  --font-sans: "JetBrains Mono Variable", ui-monospace, monospace;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
+
+  --text-2xs: 11px;
+  --text-2xs--line-height: 14px;
+  --text-xs: 12px;
+  --text-xs--line-height: 16px;
+  --text-sm: 13px;
+  --text-sm--line-height: 20px;
+  --text-base: 14px;
+  --text-base--line-height: 22px;
+  --text-lg: 18px;
+  --text-lg--line-height: 26px;
+  --text-xl: 24px;
+  --text-xl--line-height: 30px;
+  --text-display: 56px;
+  --text-display--line-height: 56px;
+
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 20px;
+
+  --shadow-pop: var(--orch-shadow);
+  --shadow-sm: var(--orch-shadow-sm);
+
+  --spacing: 4px;
+}
+
+/* ---------- Base ---------- */
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--orch-bg);
+  color: var(--orch-fg);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  line-height: 20px;
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+  user-select: none;
+}
+
+/* Foco visível em tudo que é interativo (acessibilidade) */
+:focus-visible {
+  outline: 2px solid var(--orch-signal);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+::selection {
+  background: var(--orch-accent-soft);
+}
+
+input,
+textarea,
+[contenteditable] {
+  user-select: text;
+}
+
+/* Barras de rolagem discretas */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--orch-line) transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* O viewport do canvas recebe foco só para os atalhos; o foco visível fica nos nós selecionados. */
+[data-canvas-viewport]:focus-visible {
+  outline: none;
+}
