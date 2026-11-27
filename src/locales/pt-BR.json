@@ -35,7 +35,11 @@
     "confirmDeleteWorkspace": "Apagar o workspace “{{name}}”? O canvas dele será removido de ~/.orch/. Os arquivos do projeto não são tocados.",
     "confirmDeleteHub": "Apagar o Hub “{{name}}”? Os workspaces dele vão para “{{first}}”.",
     "workspaceDeleted": "Workspace “{{name}}” apagado",
-    "storage": "Salvo em {{path}}"
+    "storage": "Salvo em {{path}}",
+    "loaded_one": "{{count}} terminal carregado",
+    "loaded_other": "{{count}} terminais carregados",
+    "hibernate": "Hibernar (descarregar terminais)",
+    "hibernated": "“{{name}}” hibernado. Os terminais acordam quando você abrir o canvas."
   },
   "workspaceDialog": {
     "newTitle": "Novo workspace",
@@ -55,7 +59,12 @@
       "grid": "Grade",
       "plain": "Liso",
       "transparent": "Transparente"
-    }
+    },
+    "sync": "Sincronizar com CLAUDE.md e AGENTS.md",
+    "syncHint": "O ORCH mantém um bloco próprio nesses arquivos do projeto; o resto do arquivo não é tocado.",
+    "syncNeedsDir": "Escolha o diretório do projeto para sincronizar.",
+    "synced": "Atualizado: {{files}}",
+    "syncFailed": "Falha ao sincronizar"
   },
   "hubDialog": {
     "newTitle": "Novo Hub",
@@ -78,7 +87,11 @@
     "designSystem": "Design system",
     "commandBar": "Command Bar",
     "settings": "Configurações",
-    "insertHint": "Arraste no canvas para definir o tamanho, ou clique para o tamanho padrão"
+    "insertHint": "Arraste no canvas para definir o tamanho, ou clique para o tamanho padrão",
+    "keepAwake": "Manter o computador acordado",
+    "keepAwakeOn": "Mantendo o computador acordado (clique para desligar)",
+    "notificationsOn": "Notificações ligadas",
+    "notificationsOff": "Notificações desligadas"
   },
   "canvas": {
     "label": "Canvas do workspace {{name}}",
@@ -188,7 +201,10 @@
       },
       "terminal": {
         "nextAttention": "Próximo terminal pedindo atenção",
-        "attentionList": "Lista de terminais pedindo atenção"
+        "attentionList": "Lista de terminais pedindo atenção",
+        "liftNext": "Próximo terminal (no Lift) / próximo nó",
+        "liftPrev": "Terminal anterior (no Lift) / nó anterior",
+        "jumpN": "Ir para o terminal {{n}} (segure Alt para ver os números)"
       }
     }
   },
@@ -240,6 +256,54 @@
       "role": "Papel",
       "noRole": "Sem papel",
       "start": "Iniciar"
+    },
+    "notice": {
+      "tmuxWindows": "Sessão persistente (tmux) não existe no Windows nativo. Use WSL, SSH ou Docker para persistir."
+    },
+    "notifyBody": "{{name}} terminou e está esperando você",
+    "dropFailed": "Não foi possível enviar os arquivos",
+    "unloaded": "Terminal descarregado (hibernado). O processo foi encerrado; sessões tmux continuam vivas.",
+    "wake": "Acordar",
+    "unload": "Descarregar (hibernar)",
+    "liftNext": "Próximo terminal",
+    "liftPrev": "Terminal anterior",
+    "dock": {
+      "placeholder": "Terminal preso no Dock ao lado do canvas.",
+      "left": "Prender à esquerda",
+      "right": "Prender à direita",
+      "undock": "Soltar do Dock",
+      "label": "Dock",
+      "resize": "Redimensionar Dock"
+    },
+    "blur": {
+      "show": "Mostrar conteúdo",
+      "hide": "Desfocar conteúdo"
+    },
+    "settings": {
+      "title": "Configurar terminal",
+      "name": "Nome",
+      "appearance": "Aparência",
+      "theme": "Tema de cores",
+      "system": "Sistema (segue o tema do app)",
+      "dark": "Escuros",
+      "light": "Claros",
+      "importedGroup": "Importados",
+      "pairDark": "Tema no modo escuro",
+      "pairLight": "Tema no modo claro",
+      "import": "Importar temas (iTerm2 / Ghostty)…",
+      "imported_one": "{{count}} tema importado",
+      "imported_other": "{{count}} temas importados",
+      "importNone": "Nenhum tema reconhecido nessa pasta",
+      "font": "Fonte",
+      "size": "Tamanho",
+      "padding": "Espaço interno",
+      "scrollback": "Histórico",
+      "process": "Processo",
+      "commandEmpty": "vazio = só o shell",
+      "persist": "Sessão persistente (tmux)",
+      "persistHint": "Fechar o ORCH não mata o agente; ao reabrir, o terminal reconecta. Precisa de tmux no ambiente.",
+      "restartHint": "Essas mudanças só valem num processo novo: o terminal será reiniciado.",
+      "applyRestart": "Aplicar e reiniciar"
     }
   },
   "roles": {
@@ -273,6 +337,13 @@
         "name": "Documentador",
         "instructions": "Você documenta. Mantenha README, guias e comentários claros e atualizados com o que o time entregou."
       }
-    }
+    },
+    "export": "Exportar role.json",
+    "exported": "Salvo em {{path}}",
+    "discover": "Descobrir no projeto",
+    "discovered_one": "{{count}} papel importado do projeto",
+    "discovered_other": "{{count}} papéis importados do projeto",
+    "discoveredNone": "Nenhum papel novo ({{count}} arquivo(s) role.json encontrados)",
+    "needsDir": "O workspace ativo não tem diretório de projeto"
   }
 }

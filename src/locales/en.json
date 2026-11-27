@@ -35,7 +35,11 @@
     "confirmDeleteWorkspace": "Delete workspace “{{name}}”? Its canvas will be removed from ~/.orch/. Project files are not touched.",
     "confirmDeleteHub": "Delete Hub “{{name}}”? Its workspaces move to “{{first}}”.",
     "workspaceDeleted": "Workspace “{{name}}” deleted",
-    "storage": "Saved in {{path}}"
+    "storage": "Saved in {{path}}",
+    "loaded_one": "{{count}} terminal loaded",
+    "loaded_other": "{{count}} terminals loaded",
+    "hibernate": "Hibernate (unload terminals)",
+    "hibernated": "“{{name}}” hibernated. Terminals wake up when you open the canvas."
   },
   "workspaceDialog": {
     "newTitle": "New workspace",
@@ -55,7 +59,12 @@
       "grid": "Grid",
       "plain": "Plain",
       "transparent": "Transparent"
-    }
+    },
+    "sync": "Sync with CLAUDE.md and AGENTS.md",
+    "syncHint": "ORCH keeps its own block in these project files; the rest of the file is left alone.",
+    "syncNeedsDir": "Pick the project directory to sync.",
+    "synced": "Updated: {{files}}",
+    "syncFailed": "Sync failed"
   },
   "hubDialog": {
     "newTitle": "New Hub",
@@ -78,7 +87,11 @@
     "designSystem": "Design system",
     "commandBar": "Command Bar",
     "settings": "Settings",
-    "insertHint": "Drag on the canvas to set the size, or click for the default size"
+    "insertHint": "Drag on the canvas to set the size, or click for the default size",
+    "keepAwake": "Keep the computer awake",
+    "keepAwakeOn": "Keeping the computer awake (click to turn off)",
+    "notificationsOn": "Notifications on",
+    "notificationsOff": "Notifications off"
   },
   "canvas": {
     "label": "Canvas of workspace {{name}}",
@@ -188,7 +201,10 @@
       },
       "terminal": {
         "nextAttention": "Next terminal needing attention",
-        "attentionList": "List terminals needing attention"
+        "attentionList": "List terminals needing attention",
+        "liftNext": "Next terminal (in Lift) / next node",
+        "liftPrev": "Previous terminal (in Lift) / previous node",
+        "jumpN": "Go to terminal {{n}} (hold Alt to see the numbers)"
       }
     }
   },
@@ -240,6 +256,54 @@
       "role": "Role",
       "noRole": "No role",
       "start": "Start"
+    },
+    "notice": {
+      "tmuxWindows": "Persistent sessions (tmux) aren't available on native Windows. Use WSL, SSH or Docker to persist."
+    },
+    "notifyBody": "{{name}} finished and is waiting for you",
+    "dropFailed": "Couldn't send the files",
+    "unloaded": "Terminal unloaded (hibernated). The process was stopped; tmux sessions stay alive.",
+    "wake": "Wake up",
+    "unload": "Unload (hibernate)",
+    "liftNext": "Next terminal",
+    "liftPrev": "Previous terminal",
+    "dock": {
+      "placeholder": "Terminal is pinned to the Dock beside the canvas.",
+      "left": "Dock left",
+      "right": "Dock right",
+      "undock": "Undock",
+      "label": "Dock",
+      "resize": "Resize Dock"
+    },
+    "blur": {
+      "show": "Show content",
+      "hide": "Blur content"
+    },
+    "settings": {
+      "title": "Terminal settings",
+      "name": "Name",
+      "appearance": "Appearance",
+      "theme": "Color theme",
+      "system": "System (follows the app theme)",
+      "dark": "Dark",
+      "light": "Light",
+      "importedGroup": "Imported",
+      "pairDark": "Theme in dark mode",
+      "pairLight": "Theme in light mode",
+      "import": "Import themes (iTerm2 / Ghostty)…",
+      "imported_one": "{{count}} theme imported",
+      "imported_other": "{{count}} themes imported",
+      "importNone": "No recognized themes in that folder",
+      "font": "Font",
+      "size": "Size",
+      "padding": "Padding",
+      "scrollback": "Scrollback lines",
+      "process": "Process",
+      "commandEmpty": "empty = just the shell",
+      "persist": "Persistent session (tmux)",
+      "persistHint": "Closing ORCH doesn't kill the agent; reopening reconnects. Needs tmux in the environment.",
+      "restartHint": "These changes only apply to a new process: the terminal will restart.",
+      "applyRestart": "Apply and restart"
     }
   },
   "roles": {
@@ -273,6 +337,13 @@
         "name": "Writer",
         "instructions": "You document. Keep the README, guides and comments clear and up to date with what the team shipped."
       }
-    }
+    },
+    "export": "Export role.json",
+    "exported": "Saved to {{path}}",
+    "discover": "Discover in project",
+    "discovered_one": "{{count}} role imported from the project",
+    "discovered_other": "{{count}} roles imported from the project",
+    "discoveredNone": "No new roles ({{count}} role.json file(s) found)",
+    "needsDir": "The active workspace has no project directory"
   }
 }

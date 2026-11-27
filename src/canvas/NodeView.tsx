@@ -6,13 +6,13 @@
  */
 import { createContext, memo, useContext } from "react";
 import { useTranslation } from "react-i18next";
-import { Lock } from "lucide-react";
+import { Eye, EyeOff, Lock } from "lucide-react";
 import type { Id } from "@/core/model";
 import { useCanvas } from "@/state/canvasStore";
 import { Badge, cx } from "@/design/ui";
 import { KIND_META } from "./kinds";
 import { TerminalBody } from "@/terminals/TerminalBody";
-import { useTerminals } from "@/terminals/sessions";
+import { setBlur, terminalOrder, useTerminals } from "@/terminals/sessions";
 import { toggleLift } from "@/terminals/LiftOverlay";
 import { findRole } from "@/terminals/roles";
 import type { Handle } from "./ops";
@@ -43,7 +43,9 @@ export const NodeView = memo(function NodeView({ wsId, id }: { wsId: Id; id: Id 
   const g = useContext(GesturesContext)!;
   const { t } = useTranslation();
   const term = useTerminals((s) => s.status[id]);
+  const showNumbers = useTerminals((s) => s.showNumbers);
   if (!node) return null;
+  const num = showNumbers && node.kind === "terminal" ? terminalOrder(wsId).indexOf(id) + 1 : 0;
   const role = node.kind === "terminal" ? findRole(node.term?.roleId) : null;
 
   const meta = KIND_META[node.kind];
@@ -79,7 +81,13 @@ export const NodeView = memo(function NodeView({ wsId, id }: { wsId: Id; id: Id 
           node.locked ? "cursor-default" : "cursor-grab active:cursor-grabbing",
         )}
       >
-        <span className="size-2.5 rounded-[3px] shrink-0" style={{ background: color }} />
+        {num > 0 && num <= 9 ? (
+          <kbd aria-label={`Alt+${num}`} className="shrink-0 size-5 grid place-items-center rounded-[5px] bg-signal text-bg text-2xs font-bold">
+            {num}
+          </kbd>
+        ) : (
+          <span className="size-2.5 rounded-[3px] shrink-0" style={{ background: color }} />
+        )}
         <span className="font-bold text-sm text-fg truncate">{node.title}</span>
         {role && (
           <span
@@ -95,6 +103,19 @@ export const NodeView = memo(function NodeView({ wsId, id }: { wsId: Id; id: Id 
         )}
         {term && !term.attention && (term.state === "running" || term.state === "starting") && (
           <span aria-hidden className="size-2 rounded-full bg-signal/70 shrink-0" />
+        )}
+        {node.term && (
+          <button
+            type="button"
+            aria-label={t(node.term.blur ? "terminal.blur.show" : "terminal.blur.hide")}
+            title={t(node.term.blur ? "terminal.blur.show" : "terminal.blur.hide")}
+            aria-pressed={!!node.term.blur}
+            onPointerDown={(e) => e.stopPropagation()}
+            onClick={() => setBlur(wsId, id, !node.term?.blur)}
+            className="shrink-0 size-6 grid place-items-center rounded-md text-fg-3 hover:text-fg hover:bg-surface-2"
+          >
+            {node.term.blur ? <EyeOff size={13} /> : <Eye size={13} />}
+          </button>
         )}
         {node.locked && <Lock size={13} className="text-fg-3 shrink-0" aria-hidden />}
         <Icon size={14} className="text-fg-3 shrink-0" aria-hidden />

@@ -5,7 +5,9 @@ import { useTranslation } from "react-i18next";
 import { FolderOpen } from "lucide-react";
 import type { CanvasBackground, Hub, Id, Workspace } from "@/core/model";
 import { useApp } from "@/state/appStore";
-import { Button, Dialog, Field, Input, Textarea, cx } from "@/design/ui";
+import { invoke } from "@tauri-apps/api/core";
+import i18n from "@/core/i18n";
+import { Button, Dialog, Field, Input, Textarea, cx, toast } from "@/design/ui";
 import { isTauri } from "@/core/storage";
 import { ColorPicker, IconPicker } from "./IconColorPicker";
 
@@ -16,6 +18,20 @@ export const openWorkspaceDialog = (id?: Id) => useDialogs.setState({ req: { kin
 export const openHubDialog = (id?: Id) => useDialogs.setState({ req: { kind: "hub", id } });
 const close = () => useDialogs.setState({ req: null });
 
+/**
+ * Escreve as instruções do workspace num bloco do ORCH dentro de CLAUDE.md e AGENTS.md do
+ * projeto. O resto dos arquivos não é tocado; instruções vazias removem o bloco.
+ */
+export async function syncProjectInstructions(dir: string, content: string) {
+  if (!isTauri || !dir.trim()) return;
+  try {
+    const written = await invoke<string[]>("project_sync_instructions", { dir, content });
+    if (written.length) toast(i18n.t("workspaceDialog.synced", { files: written.map((p) => p.split(/[\\/]/).pop()).join(", ") }));
+  } catch (e) {
+    toast(`${i18n.t("workspaceDialog.syncFailed")}: ${String(e)}`);
+  }
+}
+
 export function WorkspaceDialogsHost() {
   const req = useDialogs((s) => s.req);
   if (!req) return null;
@@ -25,9 +41,9 @@ export function WorkspaceDialogsHost() {
 function WorkspaceDialog({ id }: { id?: Id }) {
   const { t } = useTranslation();
   const existing = useApp((s) => s.workspaces.find((w) => w.id === id));
-  const [form, setForm] = useState<Pick<Workspace, "name" | "icon" | "color" | "dir" | "agentInstructions" | "background">>(
+  const [form, setForm] = useState<Pick<Workspace, "name" | "icon" | "color" | "dir" | "agentInstructions" | "background" | "syncInstructions">>(
     () =>
-      existing ?? { name: "", icon: "terminal-square", color: "#2EE6FF", dir: "", agentInstructions: "", background: "grid" },
+      existing ?? { name: "", icon: "terminal-square", color: "#2EE6FF", dir: "", agentInstructions: "", background: "grid", syncInstructions: false },
   );
   const set = <K extends keyof typeof form>(k: K, v: (typeof form)[K]) => setForm((f) => ({ ...f, [k]: v }));
 
@@ -36,6 +52,8 @@ function WorkspaceDialog({ id }: { id?: Id }) {
     if (!name) return;
     if (existing) useApp.getState().updateWorkspace(existing.id, { ...form, name });
     else useApp.getState().createWorkspace({ ...form, name });
+    const changed = !existing || existing.agentInstructions !== form.agentInstructions || existing.dir !== form.dir || !existing.syncInstructions;
+    if (form.syncInstructions && changed) void syncProjectInstructions(form.dir, form.agentInstructions);
     close();
   };
 
@@ -123,6 +141,19 @@ function WorkspaceDialog({ id }: { id?: Id }) {
           />
         )}
       </Field>
+      <label className={cx("flex items-start gap-2.5 -mt-1", !form.dir.trim() && "opacity-60")}>
+        <input
+          type="checkbox"
+          className="mt-0.5 accent-[var(--orch-accent)]"
+          checked={!!form.syncInstructions}
+          disabled={!form.dir.trim()}
+          onChange={(e) => set("syncInstructions", e.target.checked)}
+        />
+        <span className="flex flex-col gap-0.5">
+          <span className="text-sm">{t("workspaceDialog.sync")}</span>
+          <span className="text-xs text-fg-3">{form.dir.trim() ? t("workspaceDialog.syncHint") : t("workspaceDialog.syncNeedsDir")}</span>
+        </span>
+      </label>
     </Dialog>
   );
 }

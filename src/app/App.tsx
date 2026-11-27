@@ -16,9 +16,11 @@ import { Sidebar } from "@/features/workspaces/Sidebar";
 import { WorkspaceDialogsHost, openWorkspaceDialog } from "@/features/workspaces/dialogs";
 import { DesignSystemPage } from "@/features/design-system/DesignSystemPage";
 import { Toolbar } from "./Toolbar";
-import { LiftOverlay } from "@/terminals/LiftOverlay";
+import { DockPanel, LiftOverlay, cycleLift, jumpToTerminal } from "@/terminals/LiftOverlay";
 import { RolesDialogHost } from "@/terminals/RolesDialog";
-import { attentionList, focusTerminal, refreshTerminalThemes } from "@/terminals/sessions";
+import { TerminalSettingsHost } from "@/terminals/TerminalSettings";
+import { attentionList, focusTerminal, refreshTerminalThemes, useTerminals } from "@/terminals/sessions";
+import { useTerminalSystem } from "@/terminals/system";
 import { openMenu } from "@/design/ui";
 import { loadCanvas } from "@/state/persist";
 
@@ -90,8 +92,11 @@ function useGlobalShortcuts(toggleDesign: () => void, theme: "dark" | "light") {
       "canvas.zoomReset": ctl.zoomReset,
       "canvas.zoomFit": ctl.zoomToFit,
       "canvas.zoomSelection": ctl.zoomToSelection,
-      "canvas.nextNode": () => ctl.cycleNode(1),
-      "canvas.prevNode": () => ctl.cycleNode(-1),
+      "canvas.nextNode": () => (useTerminals.getState().lifted ? cycleLift(1) : ctl.cycleNode(1)),
+      "canvas.prevNode": () => (useTerminals.getState().lifted ? cycleLift(-1) : ctl.cycleNode(-1)),
+      "terminal.liftNext": () => (useTerminals.getState().lifted ? cycleLift(1) : ctl.cycleNode(1)),
+      "terminal.liftPrev": () => (useTerminals.getState().lifted ? cycleLift(-1) : ctl.cycleNode(-1)),
+      ...Object.fromEntries(Array.from({ length: 9 }, (_, i) => [`terminal.jump${i + 1}`, () => jumpToTerminal(i)])),
       "canvas.bringToFront": ctl.bringToFront,
       "canvas.sendToBack": ctl.sendToBack,
       "canvas.rename": () => void ctl.renameNode(),
@@ -140,6 +145,7 @@ export default function App() {
 
   const [toggleDesign] = useState(() => () => setPage((p) => (p === "design" ? "canvas" : "design")));
   useGlobalShortcuts(toggleDesign, theme);
+  useTerminalSystem(goToTerminal);
 
   if (!hydrated) {
     return (
@@ -159,7 +165,13 @@ export default function App() {
           <>
             <Toolbar onDesignSystem={toggleDesign} />
             {ws ? (
-              <CanvasView key={ws.id} ws={ws} />
+              <div className="flex-1 min-h-0 flex">
+                <DockPanel side="left" />
+                <div className="flex-1 min-w-0 flex flex-col">
+                  <CanvasView key={ws.id} ws={ws} />
+                </div>
+                <DockPanel side="right" />
+              </div>
             ) : (
               <div className="flex-1 grid place-items-center bg-canvas">
                 <div className="flex flex-col items-center gap-3 text-fg-3">
@@ -176,6 +188,7 @@ export default function App() {
       <LiftOverlay />
       <WorkspaceDialogsHost />
       <RolesDialogHost />
+      <TerminalSettingsHost />
       <MenuHost />
       <PromptHost />
       <ConfirmHost />

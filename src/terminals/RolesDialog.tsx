@@ -2,12 +2,15 @@
 import { useState } from "react";
 import { create } from "zustand";
 import { useTranslation } from "react-i18next";
-import { Plus, Trash2 } from "lucide-react";
-import { type Role, newId } from "@/core/model";
+import { invoke } from "@tauri-apps/api/core";
+import { Download, Plus, Search, Trash2 } from "lucide-react";
+import i18n from "@/core/i18n";
+import { type Id, type Role, newId } from "@/core/model";
+import { isTauri } from "@/core/storage";
 import { useApp } from "@/state/appStore";
-import { Button, Dialog, Field, Input, Textarea, cx } from "@/design/ui";
+import { Button, Dialog, Field, Input, Textarea, cx, toast } from "@/design/ui";
 import { ColorPicker } from "@/features/workspaces/IconColorPicker";
-import { allRoles, isBuiltinRole } from "./roles";
+import { allRoles, isBuiltinRole, parseRoleJson } from "./roles";
 
 const useRolesDialog = create<{ open: boolean }>()(() => ({ open: false }));
 export const openRolesDialog = () => useRolesDialog.setState({ open: true });
@@ -15,6 +18,53 @@ export const openRolesDialog = () => useRolesDialog.setState({ open: true });
 export function RolesDialogHost() {
   const open = useRolesDialog((s) => s.open);
   return open ? <RolesDialog /> : null;
+}
+
+const activeDir = () => {
+  const s = useApp.getState();
+  return s.workspaces.find((w) => w.id === s.activeWorkspaceId)?.dir.trim() ?? "";
+};
+
+/** Grava o papel em <projeto>/.orch/roles/<nome>.role.json (para versionar junto com o código). */
+async function exportRole(r: Role) {
+  const dir = activeDir();
+  if (!dir) return toast(i18n.t("roles.needsDir"));
+  const json = JSON.stringify({ orch: 1, name: r.name, color: r.color, instructions: r.instructions }, null, 2) + "\n";
+  try {
+    const path = await invoke<string>("project_export_role", { dir, name: r.name, json });
+    toast(i18n.t("roles.exported", { path }));
+  } catch (e) {
+    toast(String(e));
+  }
+}
+
+/** Procura role.json no projeto do workspace ativo e importa os que ainda não existem (pelo nome). */
+async function discoverRoles(): Promise<Id | null> {
+  const dir = activeDir();
+  if (!dir) {
+    toast(i18n.t("roles.needsDir"));
+    return null;
+  }
+  try {
+    const files = await invoke<[string, string][]>("project_scan_roles", { dir });
+    const known = new Set(allRoles(useApp.getState().roles).map((r) => r.name.toLowerCase()));
+    let first: Id | null = null;
+    let n = 0;
+    for (const [, text] of files) {
+      const r = parseRoleJson(text);
+      if (!r || known.has(r.name.toLowerCase())) continue;
+      const role: Role = { id: newId(), ...r };
+      useApp.getState().saveRole(role);
+      known.add(r.name.toLowerCase());
+      first ??= role.id;
+      n++;
+    }
+    toast(n ? i18n.t("roles.discovered", { count: n }) : i18n.t("roles.discoveredNone", { count: files.length }));
+    return first;
+  } catch (e) {
+    toast(String(e));
+    return null;
+  }
 }
 
 function RolesDialog() {
@@ -81,6 +131,11 @@ function RolesDialog() {
           <Button size="sm" variant="ghost" onClick={newRole} className="mt-1 justify-start">
             <Plus size={14} /> {t("roles.new")}
           </Button>
+          {isTauri && (
+            <Button size="sm" variant="ghost" className="justify-start" onClick={() => void discoverRoles().then((id) => id && pick(id))}>
+              <Search size={14} /> {t("roles.discover")}
+            </Button>
+          )}
         </div>
         <div className="flex flex-col gap-4">
           <Field label={t("roles.name")}>
@@ -100,8 +155,13 @@ function RolesDialog() {
               />
             )}
           </Field>
-          {!readOnly && (
-            <div>
+          <div className="flex gap-2">
+            {isTauri && (
+              <Button size="sm" onClick={() => void exportRole(sel)}>
+                <Download size={13} /> {t("roles.export")}
+              </Button>
+            )}
+            {!readOnly && (
               <Button
                 size="sm"
                 variant="danger"
@@ -112,8 +172,8 @@ function RolesDialog() {
               >
                 <Trash2 size={13} /> {t("common.delete")}
               </Button>
-            </div>
-          )}
+            )}
+          </div>
         </div>
       </div>
     </Dialog>

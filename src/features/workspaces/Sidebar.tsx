@@ -1,12 +1,13 @@
 /**
  * Barra lateral: workspaces do Hub ativo + barra de Hubs embaixo.
  * - Clique abre o workspace; botão direito (ou o botão "…") abre o menu.
- * - Arrastar e soltar reordena (workspaces e Hubs; o primeiro Hub fica fixo).
+ * - Arrastar e soltar reordena (workspaces e Hubs; o primeiro Hub fica fixo). Feito com pointer
+ *   events, não com drag-and-drop HTML5: no Windows o "soltar arquivos" nativo desliga o HTML5.
  * - Modo recolhido (Mod+B) mostra só os ícones.
  */
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Copy, FolderInput, MoreHorizontal, PanelLeftClose, PanelLeftOpen, Pencil, Plus, Trash2 } from "lucide-react";
+import { Copy, FolderInput, Moon, MoreHorizontal, PanelLeftClose, PanelLeftOpen, Pencil, Plus, Trash2 } from "lucide-react";
 import type { Hub, Id, Workspace } from "@/core/model";
 import i18n from "@/core/i18n";
 import { useApp } from "@/state/appStore";
@@ -15,13 +16,25 @@ import { copyCanvas, deleteCanvasFiles } from "@/state/persist";
 import { shortcutLabel } from "@/core/shortcuts";
 import { IconButton, type MenuItem, Tooltip, confirmDialog, cx, openMenu, toast } from "@/design/ui";
 import { WorkspaceIcon } from "./WorkspaceIcon";
-import { useTerminals } from "@/terminals/sessions";
+import { hibernateWorkspace, loadedCount, useTerminals } from "@/terminals/sessions";
 
 /** Ponto no ícone do Hub quando algum workspace dele tem terminal pedindo atenção. */
 function HubAttentionDot({ hubId }: { hubId: Id }) {
   const wsIds = useApp((s) => s.workspaces.filter((w) => w.hubId === hubId).map((w) => w.id).join("|"));
   const on = useTerminals((s) => Object.values(s.status).some((v) => v.attention && wsIds.split("|").includes(v.wsId)));
   return on ? <span aria-hidden className="absolute -top-0.5 -right-0.5 size-2 rounded-full bg-attention ring-2 ring-bg animate-pulse" /> : null;
+}
+
+/** Quantos terminais do workspace estão carregados (processo vivo). */
+function LoadedCount({ wsId }: { wsId: Id }) {
+  const { t } = useTranslation();
+  const n = useTerminals((s) => loadedCount(s.status, wsId));
+  if (!n) return null;
+  return (
+    <span title={t("sidebar.loaded", { count: n })} aria-label={t("sidebar.loaded", { count: n })} className="text-2xs tabular-nums text-signal/80 group-hover:hidden">
+      {n}
+    </span>
+  );
 }
 
 /** Ponto amarelo quando algum terminal do workspace pede atenção. */
@@ -58,6 +71,14 @@ function workspaceMenu(ws: Workspace, hubs: Hub[], t: (k: string, o?: Record<str
   return [
     { label: t("common.edit"), icon: <Pencil size={14} />, onSelect: () => openWorkspaceDialog(ws.id) },
     { label: t("common.duplicate"), icon: <Copy size={14} />, onSelect: () => void duplicateWorkspace(ws.id) },
+    {
+      label: t("sidebar.hibernate"),
+      icon: <Moon size={14} />,
+      onSelect: () => {
+        hibernateWorkspace(ws.id);
+        toast(t("sidebar.hibernated", { name: ws.name }));
+      },
+    },
     ...(others.length
       ? ([
           { type: "label", label: t("sidebar.moveTo") },
@@ -115,12 +136,49 @@ export function Sidebar() {
     openMenu({ x: e.type === "contextmenu" ? e.clientX : r.right, y: e.type === "contextmenu" ? e.clientY : r.top, items });
   };
 
-  const dropOn = (targetId: Id | null) => {
-    if (!drag) return;
-    if (drag.kind === "ws") useApp.getState().reorderWorkspace(drag.id, targetId);
-    else useApp.getState().reorderHub(drag.id, targetId);
-    setDrag(null);
-    setOver(null);
+  const justDragged = useRef(false);
+
+  /** Reordenar com o ponteiro: só vira arrasto depois de 5 px (senão é clique). */
+  const startReorder = (e: React.PointerEvent, kind: "ws" | "hub", id: Id) => {
+    if (e.button !== 0) return;
+    const sx = e.clientX;
+    const sy = e.clientY;
+    let active = false;
+    const targetAt = (x: number, y: number) => {
+      const el = document.elementFromPoint(x, y);
+      const item = el?.closest<HTMLElement>(`[data-reorder="${kind}"]`);
+      if (item) return { ok: true, id: item.dataset.reorderId ?? null };
+      // Workspace solto no espaço vazio da lista vai para o fim.
+      if (kind === "ws" && el?.closest("[data-reorder-list]")) return { ok: true, id: null };
+      return { ok: false, id: null };
+    };
+    const move = (ev: PointerEvent) => {
+      if (!active) {
+        if (Math.hypot(ev.clientX - sx, ev.clientY - sy) < 5) return;
+        active = true;
+        setDrag({ kind, id });
+      }
+      setOver(targetAt(ev.clientX, ev.clientY).id);
+    };
+    const up = (ev: PointerEvent) => {
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerup", up);
+      window.removeEventListener("pointercancel", up);
+      if (active) {
+        justDragged.current = true;
+        setTimeout(() => (justDragged.current = false), 0);
+        const tg = targetAt(ev.clientX, ev.clientY);
+        if (tg.ok && tg.id !== id) {
+          if (kind === "ws") useApp.getState().reorderWorkspace(id, tg.id);
+          else if (tg.id !== hubs[0]?.id) useApp.getState().reorderHub(id, tg.id);
+        }
+      }
+      setDrag(null);
+      setOver(null);
+    };
+    window.addEventListener("pointermove", move);
+    window.addEventListener("pointerup", up);
+    window.addEventListener("pointercancel", up);
   };
 
   return (
@@ -153,11 +211,7 @@ export function Sidebar() {
       </div>
 
       {/* Workspaces */}
-      <ul
-        className="flex-1 overflow-y-auto py-2 flex flex-col gap-0.5"
-        onDragOver={(e) => drag?.kind === "ws" && e.preventDefault()}
-        onDrop={() => dropOn(null)}
-      >
+      <ul data-reorder-list className="flex-1 overflow-y-auto py-2 flex flex-col gap-0.5">
         {list.map((ws, i) => {
           const active = ws.id === activeWsId;
           const row = (
@@ -165,26 +219,10 @@ export function Sidebar() {
               role="button"
               tabIndex={0}
               aria-current={active ? "page" : undefined}
-              draggable
-              onDragStart={(e) => {
-                e.dataTransfer.effectAllowed = "move";
-                setDrag({ kind: "ws", id: ws.id });
-              }}
-              onDragEnd={() => {
-                setDrag(null);
-                setOver(null);
-              }}
-              onDragOver={(e) => {
-                if (drag?.kind !== "ws") return;
-                e.preventDefault();
-                e.stopPropagation();
-                setOver(ws.id);
-              }}
-              onDrop={(e) => {
-                e.stopPropagation();
-                dropOn(ws.id);
-              }}
-              onClick={() => useApp.getState().setActiveWorkspace(ws.id)}
+              data-reorder="ws"
+              data-reorder-id={ws.id}
+              onPointerDown={(e) => startReorder(e, "ws", ws.id)}
+              onClick={() => !justDragged.current && useApp.getState().setActiveWorkspace(ws.id)}
               onKeyDown={(e) => {
                 if (e.key === "Enter" || e.key === " ") {
                   e.preventDefault();
@@ -209,6 +247,7 @@ export function Sidebar() {
               {!collapsed && (
                 <>
                   <span className={cx("flex-1 truncate text-sm", active && "font-semibold")}>{ws.name}</span>
+                  <LoadedCount wsId={ws.id} />
                   {i < 9 && (
                     <span className="text-2xs text-fg-3 tabular-nums group-hover:hidden">{shortcutLabel(`workspace.goto${i + 1}` as const)}</span>
                   )}
@@ -274,14 +313,17 @@ export function Sidebar() {
                   role="tab"
                   aria-selected={active}
                   aria-label={hub.name}
-                  draggable={i > 0}
-                  onDragStart={() => setDrag({ kind: "hub", id: hub.id })}
-                  onDragEnd={() => setDrag(null)}
-                  onDragOver={(e) => drag?.kind === "hub" && i > 0 && e.preventDefault()}
-                  onDrop={() => dropOn(hub.id)}
-                  onClick={() => useApp.getState().setActiveHub(hub.id)}
+                  data-reorder="hub"
+                  data-reorder-id={hub.id}
+                  onPointerDown={(e) => i > 0 && startReorder(e, "hub", hub.id)}
+                  onClick={() => !justDragged.current && useApp.getState().setActiveHub(hub.id)}
                   onContextMenu={(e) => menuAt(e, hubMenu(hub, hubs[0]!, tt))}
-                  className={cx("relative rounded-md p-0.5 border-2", active ? "border-current" : "border-transparent hover:bg-surface")}
+                  className={cx(
+                    "relative rounded-md p-0.5 border-2",
+                    active ? "border-current" : "border-transparent hover:bg-surface",
+                    drag?.kind === "hub" && over === hub.id && drag.id !== hub.id && "ring-2 ring-signal",
+                    drag?.id === hub.id && "opacity-40",
+                  )}
                   style={active ? { color: hub.color } : undefined}
                 >
                   <WorkspaceIcon icon={hub.icon} color={hub.color} size={26} dim={!active} />

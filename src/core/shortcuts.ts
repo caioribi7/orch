@@ -57,6 +57,14 @@ export const SHORTCUTS = [
   // Terminais (funcionam com o foco dentro do terminal)
   { id: "terminal.nextAttention", group: "terminal", keys: ["Mod+Shift+A"], whileTyping: true },
   { id: "terminal.attentionList", group: "terminal", keys: ["Mod+Alt+A"], whileTyping: true },
+  { id: "terminal.liftNext", group: "terminal", keys: ["Mod+Tab", "Ctrl+Tab"], whileTyping: true },
+  { id: "terminal.liftPrev", group: "terminal", keys: ["Mod+Shift+Tab", "Ctrl+Shift+Tab"], whileTyping: true },
+  ...Array.from({ length: 9 }, (_, i) => ({
+    id: `terminal.jump${i + 1}`,
+    group: "terminal" as const,
+    keys: [`Alt+${i + 1}`],
+    whileTyping: true,
+  })),
   // Ferramentas (tecla única, só quando nada está sendo digitado)
   { id: "tool.select", group: "tools", keys: ["V"] },
   { id: "tool.hand", group: "tools", keys: ["H"] },

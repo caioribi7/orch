@@ -1,6 +1,6 @@
 /** Barra superior: ferramentas do canvas, desfazer/refazer, tema e atalhos para telas futuras. */
 import { useTranslation } from "react-i18next";
-import { Command, Moon, Palette, Redo2, Settings, Sun, Undo2 } from "lucide-react";
+import { Bell, BellOff, Coffee, Command, Moon, Palette, Redo2, Settings, Sun, Undo2 } from "lucide-react";
 import { useApp, useActiveWorkspace } from "@/state/appStore";
 import { useCanvas } from "@/state/canvasStore";
 import { shortcutLabel } from "@/core/shortcuts";
@@ -17,11 +17,13 @@ export function Toolbar({ onDesignSystem }: { onDesignSystem: () => void }) {
   const canUndo = useCanvas((s) => (ws ? (s.canvases[ws.id]?.history.past.length ?? 0) > 0 : false));
   const canRedo = useCanvas((s) => (ws ? (s.canvases[ws.id]?.history.future.length ?? 0) > 0 : false));
   const theme = useResolvedTheme();
+  const keepAwake = useApp((s) => s.ui.keepAwake);
+  const notifications = useApp((s) => s.ui.notifications);
   const toggleTheme = () => useApp.getState().setUi({ theme: theme === "dark" ? "light" : "dark" });
 
   return (
     <header className="h-12 shrink-0 flex items-center gap-3 px-3 border-b border-line-soft bg-bg">
-      <div className="flex items-center gap-2 min-w-0 w-56">
+      <div className="flex items-center gap-2 min-w-0 w-72">
         {ws && <WorkspaceIcon icon={ws.icon} color={ws.color} size={22} />}
         <h1 className="text-sm font-semibold truncate">{ws?.name ?? t("app.name")}</h1>
       </div>
@@ -44,7 +46,7 @@ export function Toolbar({ onDesignSystem }: { onDesignSystem: () => void }) {
         ))}
       </div>
 
-      <div className="flex items-center gap-0.5 w-56 justify-end">
+      <div className="flex items-center gap-0.5 w-72 justify-end">
         <IconButton label={t("common.undo")} shortcut={shortcutLabel("canvas.undo")} disabled={!canUndo} onClick={ctl.undo}>
           <Undo2 size={16} />
         </IconButton>
@@ -52,6 +54,21 @@ export function Toolbar({ onDesignSystem }: { onDesignSystem: () => void }) {
           <Redo2 size={16} />
         </IconButton>
         <span aria-hidden className="w-px h-5 bg-line mx-1" />
+        <IconButton
+          label={keepAwake ? t("toolbar.keepAwakeOn") : t("toolbar.keepAwake")}
+          active={keepAwake}
+          aria-pressed={keepAwake}
+          onClick={() => useApp.getState().setUi({ keepAwake: !keepAwake })}
+        >
+          <Coffee size={16} />
+        </IconButton>
+        <IconButton
+          label={notifications ? t("toolbar.notificationsOn") : t("toolbar.notificationsOff")}
+          aria-pressed={notifications}
+          onClick={() => useApp.getState().setUi({ notifications: !notifications })}
+        >
+          {notifications ? <Bell size={16} /> : <BellOff size={16} />}
+        </IconButton>
         <IconButton label={`${t("toolbar.commandBar")} · ${t("app.comingInStep", { step: 5 })}`} disabled>
           <Command size={16} />
         </IconButton>
