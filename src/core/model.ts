@@ -47,6 +47,17 @@ export interface TerminalConfig {
   env: { kind: EnvKind; target: string };
   roleId?: string;
   fontSize: number;
+  /** Id do esquema de cores; ausente ou "system" = par claro/escuro das preferências. */
+  theme?: string;
+  fontFamily?: string;
+  /** Espaço interno em px. */
+  padding?: number;
+  /** Linhas guardadas para rolar (é o "limite de memória" do terminal). */
+  scrollback?: number;
+  /** Sessão persistente via tmux: reabrir o app reconecta na mesma sessão. */
+  persist?: boolean;
+  /** Esconde o conteúdo atrás de um desfoque (header continua visível). */
+  blur?: boolean;
 }
 
 /** Papel de um agente (Lead, Revisor…). Os papéis prontos vêm do código; estes são os do usuário. */
@@ -92,6 +103,8 @@ export interface Workspace {
   /** Instruções para os agentes deste workspace (viram CLAUDE.md/AGENTS.md no passo 2). */
   agentInstructions: string;
   background: CanvasBackground;
+  /** Mantém CLAUDE.md e AGENTS.md do diretório em dia com `agentInstructions`. */
+  syncInstructions?: boolean;
 }
 
 export type ThemePref = "dark" | "light" | "system";
@@ -102,6 +115,11 @@ export interface UiPrefs {
   locale: Locale;
   sidebarCollapsed: boolean;
   minimapVisible: boolean;
+  /** Par de esquemas de terminal usado em "Sistema". */
+  termDark: string;
+  termLight: string;
+  keepAwake: boolean;
+  notifications: boolean;
 }
 
 /** Arquivo ~/.orch/state.json */

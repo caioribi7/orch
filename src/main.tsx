@@ -6,14 +6,15 @@ import App from "@/app/App";
 import { startPersistence } from "@/state/persist";
 import { useApp } from "@/state/appStore";
 import { useCanvas } from "@/state/canvasStore";
-import { debugBuffer, startTerminalJanitor } from "@/terminals/sessions";
+import * as sessions from "@/terminals/sessions";
 import { toggleLift } from "@/terminals/LiftOverlay";
+import { openTerminalSettings } from "@/terminals/TerminalSettings";
 
 // Só em desenvolvimento: acesso aos stores pelo console (benchmark, depuração).
-if (import.meta.env.DEV) Object.assign(window, { __orch: { useApp, useCanvas, debugBuffer, toggleLift } });
+if (import.meta.env.DEV) Object.assign(window, { __orch: { useApp, useCanvas, toggleLift, openTerminalSettings, ...sessions } });
 
 void startPersistence();
-startTerminalJanitor();
+sessions.startTerminalJanitor();
 
 ReactDOM.createRoot(document.getElementById("root") as HTMLElement).render(
   <React.StrictMode>

@@ -52,7 +52,16 @@ export function defaultState(): AppStateFile {
     workspaces: [ws],
     activeHubId: hub.id,
     activeWorkspaceId: ws.id,
-    ui: { theme: "dark", locale: "pt-BR", sidebarCollapsed: false, minimapVisible: true },
+    ui: {
+      theme: "dark",
+      locale: "pt-BR",
+      sidebarCollapsed: false,
+      minimapVisible: true,
+      termDark: "orch-dark",
+      termLight: "orch-light",
+      keepAwake: false,
+      notifications: true,
+    },
     roles: [],
   };
 }

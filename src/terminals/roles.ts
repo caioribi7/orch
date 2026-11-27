@@ -36,3 +36,15 @@ export function findRole(id: string | undefined): Role | null {
 }
 
 export const isBuiltinRole = (id: string) => BUILTIN_ROLES.some((r) => r.id === id);
+
+/** Valida um role.json lido do projeto. */
+export function parseRoleJson(text: string): Omit<Role, "id"> | null {
+  try {
+    const o = JSON.parse(text) as Record<string, unknown>;
+    if (typeof o.name !== "string" || !o.name.trim() || typeof o.instructions !== "string") return null;
+    const color = typeof o.color === "string" && /^#[0-9a-f]{6}$/i.test(o.color) ? o.color : "#3DDC97";
+    return { name: o.name.trim().slice(0, 60), color, instructions: o.instructions };
+  } catch {
+    return null;
+  }
+}
