@@ -1,0 +1,196 @@
+{
+  "app": {
+    "name": "ORCH",
+    "tagline": "conduct agents on an infinite canvas",
+    "loading": "Opening ORCH…",
+    "comingInStep": "Arrives in step {{step}}"
+  },
+  "common": {
+    "cancel": "Cancel",
+    "save": "Save",
+    "create": "Create",
+    "delete": "Delete",
+    "rename": "Rename",
+    "edit": "Edit",
+    "duplicate": "Duplicate",
+    "close": "Close",
+    "undo": "Undo",
+    "redo": "Redo",
+    "copySuffix": "(copy)",
+    "choose": "Choose…",
+    "none": "None"
+  },
+  "sidebar": {
+    "label": "Workspaces",
+    "collapse": "Collapse sidebar",
+    "expand": "Expand sidebar",
+    "newWorkspace": "New workspace",
+    "emptyHub": "No workspaces in this Hub yet.",
+    "hubs": "Hubs",
+    "newHub": "New Hub",
+    "moveTo": "Move to",
+    "editHub": "Edit Hub",
+    "deleteHub": "Delete Hub",
+    "firstHubLocked": "The first Hub can't be deleted",
+    "confirmDeleteWorkspace": "Delete workspace “{{name}}”? Its canvas will be removed from ~/.orch/. Project files are not touched.",
+    "confirmDeleteHub": "Delete Hub “{{name}}”? Its workspaces move to “{{first}}”.",
+    "workspaceDeleted": "Workspace “{{name}}” deleted",
+    "storage": "Saved in {{path}}"
+  },
+  "workspaceDialog": {
+    "newTitle": "New workspace",
+    "editTitle": "Edit workspace",
+    "name": "Name",
+    "namePlaceholder": "e.g. payments-api",
+    "icon": "Icon",
+    "emoji": "or an emoji",
+    "color": "Color",
+    "dir": "Project directory",
+    "dirPlaceholder": "/home/me/projects/my-app",
+    "dirHint": "Terminals open here (step 2).",
+    "instructions": "Agent instructions",
+    "instructionsHint": "Becomes the project's CLAUDE.md / AGENTS.md in step 2.",
+    "background": "Canvas background",
+    "bg": {
+      "grid": "Grid",
+      "plain": "Plain",
+      "transparent": "Transparent"
+    }
+  },
+  "hubDialog": {
+    "newTitle": "New Hub",
+    "editTitle": "Edit Hub",
+    "namePlaceholder": "e.g. Work, Personal, Client X"
+  },
+  "toolbar": {
+    "label": "Tools",
+    "tools": {
+      "select": "Select",
+      "hand": "Hand (pan)",
+      "terminal": "Terminal",
+      "note": "Note",
+      "text": "Text",
+      "fileTree": "File tree",
+      "portal": "Portal",
+      "drawing": "Drawing"
+    },
+    "theme": "Toggle theme",
+    "designSystem": "Design system",
+    "commandBar": "Command Bar",
+    "settings": "Settings",
+    "insertHint": "Drag on the canvas to set the size, or click for the default size"
+  },
+  "canvas": {
+    "label": "Canvas of workspace {{name}}",
+    "noWorkspace": "Create a workspace to get started",
+    "kinds": {
+      "terminal": "Terminal",
+      "note": "Note",
+      "text": "Text",
+      "drawing": "Drawing",
+      "fileTree": "File tree",
+      "portal": "Portal",
+      "file": "File",
+      "group": "Group"
+    },
+    "placeholder": {
+      "terminal": "Real terminal (PTY + xterm) and agents",
+      "note": "Markdown note with raw and rendered modes",
+      "text": "Free text block",
+      "drawing": "Shapes, arrows and brush",
+      "fileTree": "File tree with editor",
+      "portal": "Embedded browser",
+      "file": "File preview",
+      "group": "Group frame"
+    },
+    "menu": {
+      "add": "Add",
+      "bringToFront": "Bring to front",
+      "sendToBack": "Send to back",
+      "lock": "Lock position",
+      "unlock": "Unlock",
+      "selectAll": "Select all",
+      "zoomFit": "Fit everything"
+    },
+    "zoom": {
+      "in": "Zoom in",
+      "out": "Zoom out",
+      "fit": "Fit everything",
+      "reset": "Zoom 100%",
+      "minimap": "Minimap"
+    },
+    "selected": "{{count}} selected",
+    "renamePrompt": "New name"
+  },
+  "designSystem": {
+    "title": "Design system",
+    "subtitle": "Identity 01B — Neon Cyan. Tokens in src/design/tokens.css.",
+    "back": "Back to canvas",
+    "tabs": {
+      "colors": "Colors",
+      "type": "Typography",
+      "components": "Components",
+      "shortcuts": "Shortcuts"
+    }
+  },
+  "shortcuts": {
+    "group": {
+      "app": "App",
+      "workspace": "Workspaces",
+      "canvas": "Canvas",
+      "tools": "Tools"
+    },
+    "desc": {
+      "app": {
+        "toggleSidebar": "Show/collapse sidebar",
+        "toggleTheme": "Toggle light/dark theme",
+        "designSystem": "Open design system"
+      },
+      "workspace": {
+        "new": "New workspace",
+        "next": "Next workspace",
+        "prev": "Previous workspace",
+        "gotoN": "Go to workspace {{n}}"
+      },
+      "canvas": {
+        "undo": "Undo",
+        "redo": "Redo",
+        "delete": "Delete selection",
+        "duplicate": "Duplicate",
+        "selectAll": "Select all",
+        "deselect": "Clear selection / back to arrow",
+        "zoomIn": "Zoom in",
+        "zoomOut": "Zoom out",
+        "zoomReset": "Zoom 100%",
+        "zoomFit": "Fit everything",
+        "zoomSelection": "Fit selection",
+        "nextNode": "Next node",
+        "prevNode": "Previous node",
+        "bringToFront": "Bring to front",
+        "sendToBack": "Send to back",
+        "rename": "Rename node",
+        "toggleMinimap": "Show/hide minimap",
+        "nudgeLeft": "Move left (Shift: 1px)",
+        "nudgeRight": "Move right (Shift: 1px)",
+        "nudgeUp": "Move up (Shift: 1px)",
+        "nudgeDown": "Move down (Shift: 1px)"
+      },
+      "tool": {
+        "select": "Select",
+        "hand": "Hand",
+        "terminal": "Terminal",
+        "note": "Note",
+        "text": "Text",
+        "fileTree": "File tree",
+        "portal": "Portal",
+        "drawing": "Drawing"
+      }
+    }
+  },
+  "seed": {
+    "lead": "Atlas",
+    "reviewer": "Reviewer",
+    "plan": "Plan",
+    "welcome": "Welcome to ORCH"
+  }
+}
