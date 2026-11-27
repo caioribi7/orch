@@ -18,6 +18,7 @@ import { create } from "zustand";
 import i18n from "@/core/i18n";
 import type { CanvasNode, Id, TerminalConfig } from "@/core/model";
 import { isTauri, storageRoot, writeText } from "@/core/storage";
+import { toast } from "@/design/ui/Toast";
 import { useApp } from "@/state/appStore";
 import { useCanvas } from "@/state/canvasStore";
 import { AttentionTracker, QUIET_MS } from "./attention";
@@ -162,6 +163,20 @@ function create_(id: Id, wsId: Id, cfg: TerminalConfig): Session {
     if (s.spawned && isTauri) void invoke("pty_resize", { id, cols, rows }).catch(() => {});
   });
   term.textarea?.addEventListener("focus", () => markSeen(s));
+  // Colar imagem (print) no terminal: grava em ~/.orch e manda o caminho ao agente,
+  // do mesmo jeito que soltar um arquivo. Texto continua com o colar normal do xterm.
+  s.host.addEventListener(
+    "paste",
+    (e) => {
+      const data = e.clipboardData;
+      const image = Array.from(data?.files ?? []).find((f) => f.type.startsWith("image/"));
+      if (!image || data?.getData("text/plain") || !isTauri) return;
+      e.preventDefault();
+      e.stopPropagation();
+      void pasteImage(s, image);
+    },
+    true,
+  );
 
   useTerminals.setState((st) => ({ status: { ...st.status, [id]: { wsId, state: "idle", attention: false } } }));
   sessions.set(id, s);
@@ -585,4 +600,34 @@ export function debugBuffer(id: Id): string[] {
     if (l) out.push(l);
   }
   return out;
+}
+
+/** Linhas visíveis agora (para exportar o canvas como imagem: o WebGL não entra na captura). */
+export function visibleLines(
+  id: Id,
+): { lines: string[]; fontFamily: string; fontSize: number; background?: string; foreground?: string } | null {
+  const s = sessions.get(id);
+  if (!s) return null;
+  const b = s.term.buffer.active;
+  const lines: string[] = [];
+  for (let i = b.viewportY; i < b.viewportY + s.term.rows; i++) lines.push(b.getLine(i)?.translateToString(true) ?? "");
+  const o = s.term.options;
+  return { lines, fontFamily: o.fontFamily ?? "monospace", fontSize: o.fontSize ?? 13, background: o.theme?.background, foreground: o.theme?.foreground };
+}
+
+async function pasteImage(s: Session, blob: Blob) {
+  const ext = blob.type === "image/jpeg" ? "jpg" : blob.type === "image/gif" ? "gif" : blob.type === "image/webp" ? "webp" : "png";
+  const base64 = await new Promise<string>((resolve, reject) => {
+    const r = new FileReader();
+    r.onload = () => resolve(String(r.result).replace(/^data:[^,]*,/, ""));
+    r.onerror = () => reject(r.error);
+    r.readAsDataURL(blob);
+  });
+  const rel = `workspaces/${s.wsId}/pastes/${new Date().toISOString().replace(/[:.]/g, "-")}.${ext}`;
+  try {
+    const abs = await invoke<string>("storage_write_bytes", { path: rel, base64 });
+    await dropPaths(s.id, [abs]);
+  } catch (err) {
+    toast(i18n.t("terminal.pasteImageFailed", { error: String(err) }));
+  }
 }

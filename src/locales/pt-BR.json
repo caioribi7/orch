@@ -104,7 +104,8 @@
       "fileTree": "Árvore de arquivos",
       "portal": "Portal",
       "file": "Arquivo",
-      "group": "Grupo"
+      "group": "Grupo",
+      "binder": "Binder"
     },
     "placeholder": {
       "terminal": "Terminal de verdade (PTY + xterm) e agentes",
@@ -114,7 +115,8 @@
       "fileTree": "Árvore de arquivos com editor",
       "portal": "Navegador embutido",
       "file": "Prévia de arquivo",
-      "group": "Moldura de grupo"
+      "group": "Moldura de grupo",
+      "binder": "Notas em abas"
     },
     "menu": {
       "add": "Adicionar",
@@ -224,7 +226,9 @@
         "nudgeDown": "Mover para baixo (Shift: 1px)",
         "group": "Agrupar seleção",
         "ungroup": "Desagrupar",
-        "tidy": "Organizar seleção (grade, linha, coluna)"
+        "tidy": "Organizar seleção (grade, linha, coluna)",
+        "binder": "Colocar notas selecionadas em um Binder",
+        "exportImage": "Exportar canvas (ou seleção) como imagem"
       },
       "tool": {
         "select": "Selecionar",
@@ -242,6 +246,10 @@
         "liftNext": "Próximo terminal (no Lift) / próximo nó",
         "liftPrev": "Terminal anterior (no Lift) / nó anterior",
         "jumpN": "Ir para o terminal {{n}} (segure Alt para ver os números)"
+      },
+      "draw": {
+        "thinner": "Traço mais fino",
+        "thicker": "Traço mais grosso"
       }
     }
   },
@@ -341,7 +349,8 @@
       "persistHint": "Fechar o ORCH não mata o agente; ao reabrir, o terminal reconecta. Precisa de tmux no ambiente.",
       "restartHint": "Essas mudanças só valem num processo novo: o terminal será reiniciado.",
       "applyRestart": "Aplicar e reiniciar"
-    }
+    },
+    "pasteImageFailed": "Não deu para colar a imagem: {{error}}"
   },
   "roles": {
     "title": "Papéis",
@@ -401,6 +410,71 @@
     "saveAs": "Salvar como .md…",
     "saveAsOther": "Mover para outro .md…",
     "openExternal": "Abrir .md existente…",
-    "fontSize": "Tamanho da fonte"
+    "fontSize": "Tamanho da fonte",
+    "font": "Fonte",
+    "fonts": {
+      "default": "Padrão (sans)",
+      "serif": "Serifada",
+      "mono": "Monoespaçada",
+      "custom": "Outra",
+      "prompt": "Nome da fonte instalada (ex.: Inter, Fira Code)"
+    }
+  },
+  "binder": {
+    "pages": "Páginas do binder",
+    "newPage": "Nova página",
+    "empty": "Binder vazio. Arraste notas para cá (vira uma coluna de kanban).",
+    "preview": "Prévia",
+    "dropOutside": "Solte fora do binder para devolver a nota ao canvas",
+    "lockPage": "Travar página",
+    "unlockPage": "Destravar página",
+    "takeOut": "Tirar do binder",
+    "putIn": "Colocar em Binder",
+    "uniformColors": "Abas da mesma cor"
+  },
+  "defaults": {
+    "use": "Usar como padrão para novo(a) {{kind}}",
+    "reset": "Restaurar padrão de fábrica"
+  },
+  "draw": {
+    "palette": "Ferramentas de desenho",
+    "shapes": {
+      "pen": "Pincel",
+      "line": "Linha",
+      "arrow": "Seta",
+      "rect": "Retângulo",
+      "ellipse": "Elipse",
+      "diamond": "Losango",
+      "triangle": "Triângulo",
+      "hexagon": "Hexágono",
+      "star": "Estrela",
+      "cloud": "Nuvem",
+      "blockArrow": "Seta em bloco"
+    },
+    "color": "Cor {{color}}",
+    "colorTitle": "Cor",
+    "colorText": "Cor do texto (segue o tema)",
+    "fill": {
+      "title": "Preenchimento",
+      "label": "Preenchimento: {{mode}}",
+      "none": "Nenhum",
+      "soft": "Suave",
+      "solid": "Sólido"
+    },
+    "width": "Espessura",
+    "widthToast": "Traço {{width}}px",
+    "radius": "Raio do canto",
+    "radiusShort": "Raio",
+    "smart": "Smart Draw",
+    "smartHint": "Smart Draw: o traço à mão vira linha, retângulo, elipse, triângulo ou losango",
+    "twoWay": "Ponta nos dois lados"
+  },
+  "exportImage": {
+    "save": "Exportar como imagem…",
+    "copy": "Copiar como imagem",
+    "saved": "Imagem salva",
+    "copied": "Imagem copiada",
+    "empty": "Nada para exportar",
+    "failed": "Não deu para exportar: {{error}}"
   }
 }

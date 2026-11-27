@@ -1,4 +1,5 @@
 /** Casca do app: barra lateral | toolbar + canvas. Também liga todos os atalhos globais. */
+import { exportCanvasImage } from "@/canvas/exportImage";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import i18n from "@/core/i18n";
@@ -86,6 +87,10 @@ function useGlobalShortcuts(toggleDesign: () => void, theme: "dark" | "light") {
       "canvas.group": ctl.groupSelection,
       "canvas.ungroup": ctl.ungroupSelection,
       "canvas.tidy": ctl.tidySelection,
+      "canvas.binder": ctl.binderSelection,
+      "canvas.exportImage": () => void exportCanvasImage("file"),
+      "draw.thinner": () => ctl.stepDrawWidth(-1),
+      "draw.thicker": () => ctl.stepDrawWidth(1),
       "canvas.deselect": () => {
         if (useCanvas.getState().tool !== "select") useCanvas.getState().setTool("select");
         else ctl.deselect();

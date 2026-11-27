@@ -41,6 +41,8 @@ export const SHORTCUTS = [
   { id: "canvas.group", group: "canvas", keys: ["Mod+G"] },
   { id: "canvas.ungroup", group: "canvas", keys: ["Mod+Shift+G"] },
   { id: "canvas.tidy", group: "canvas", keys: ["Mod+Shift+T"] },
+  { id: "canvas.binder", group: "canvas", keys: ["Mod+Shift+B"] },
+  { id: "canvas.exportImage", group: "canvas", keys: ["Mod+Shift+E"] },
   { id: "canvas.deselect", group: "canvas", keys: ["Escape"] },
   { id: "canvas.zoomIn", group: "canvas", keys: ["Mod+=", "Mod+Shift+="] },
   { id: "canvas.zoomOut", group: "canvas", keys: ["Mod+-"] },
@@ -77,6 +79,8 @@ export const SHORTCUTS = [
   { id: "tool.fileTree", group: "tools", keys: ["F"] },
   { id: "tool.portal", group: "tools", keys: ["P"] },
   { id: "tool.drawing", group: "tools", keys: ["B"] },
+  { id: "draw.thinner", group: "tools", keys: ["["] },
+  { id: "draw.thicker", group: "tools", keys: ["]"] },
 ] as const satisfies readonly ShortcutDef[];
 
 export type ShortcutId = (typeof SHORTCUTS)[number]["id"];

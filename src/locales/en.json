@@ -104,7 +104,8 @@
       "fileTree": "File tree",
       "portal": "Portal",
       "file": "File",
-      "group": "Group"
+      "group": "Group",
+      "binder": "Binder"
     },
     "placeholder": {
       "terminal": "Real terminal (PTY + xterm) and agents",
@@ -114,7 +115,8 @@
       "fileTree": "File tree with editor",
       "portal": "Embedded browser",
       "file": "File preview",
-      "group": "Group frame"
+      "group": "Group frame",
+      "binder": "Notes in tabs"
     },
     "menu": {
       "add": "Add",
@@ -224,7 +226,9 @@
         "nudgeDown": "Move down (Shift: 1px)",
         "group": "Group selection",
         "ungroup": "Ungroup",
-        "tidy": "Tidy selection (grid, row, column)"
+        "tidy": "Tidy selection (grid, row, column)",
+        "binder": "Put selected notes in a Binder",
+        "exportImage": "Export canvas (or selection) as image"
       },
       "tool": {
         "select": "Select",
@@ -242,6 +246,10 @@
         "liftNext": "Next terminal (in Lift) / next node",
         "liftPrev": "Previous terminal (in Lift) / previous node",
         "jumpN": "Go to terminal {{n}} (hold Alt to see the numbers)"
+      },
+      "draw": {
+        "thinner": "Thinner stroke",
+        "thicker": "Thicker stroke"
       }
     }
   },
@@ -341,7 +349,8 @@
       "persistHint": "Closing ORCH doesn't kill the agent; reopening reconnects. Needs tmux in the environment.",
       "restartHint": "These changes only apply to a new process: the terminal will restart.",
       "applyRestart": "Apply and restart"
-    }
+    },
+    "pasteImageFailed": "Could not paste the image: {{error}}"
   },
   "roles": {
     "title": "Roles",
@@ -401,6 +410,71 @@
     "saveAs": "Save as .md…",
     "saveAsOther": "Move to another .md…",
     "openExternal": "Open existing .md…",
-    "fontSize": "Font size"
+    "fontSize": "Font size",
+    "font": "Font",
+    "fonts": {
+      "default": "Default (sans)",
+      "serif": "Serif",
+      "mono": "Monospace",
+      "custom": "Other",
+      "prompt": "Installed font name (e.g. Inter, Fira Code)"
+    }
+  },
+  "binder": {
+    "pages": "Binder pages",
+    "newPage": "New page",
+    "empty": "Empty binder. Drag notes here (works as a kanban column).",
+    "preview": "Preview",
+    "dropOutside": "Drop outside the binder to put the note back on the canvas",
+    "lockPage": "Lock page",
+    "unlockPage": "Unlock page",
+    "takeOut": "Take out of binder",
+    "putIn": "Put in a Binder",
+    "uniformColors": "Same color for all tabs"
+  },
+  "defaults": {
+    "use": "Use as default for new {{kind}}",
+    "reset": "Restore factory default"
+  },
+  "draw": {
+    "palette": "Drawing tools",
+    "shapes": {
+      "pen": "Brush",
+      "line": "Line",
+      "arrow": "Arrow",
+      "rect": "Rectangle",
+      "ellipse": "Ellipse",
+      "diamond": "Diamond",
+      "triangle": "Triangle",
+      "hexagon": "Hexagon",
+      "star": "Star",
+      "cloud": "Cloud",
+      "blockArrow": "Block arrow"
+    },
+    "color": "Color {{color}}",
+    "colorTitle": "Color",
+    "colorText": "Text color (follows the theme)",
+    "fill": {
+      "title": "Fill",
+      "label": "Fill: {{mode}}",
+      "none": "None",
+      "soft": "Soft",
+      "solid": "Solid"
+    },
+    "width": "Stroke width",
+    "widthToast": "Stroke {{width}}px",
+    "radius": "Corner radius",
+    "radiusShort": "Radius",
+    "smart": "Smart Draw",
+    "smartHint": "Smart Draw: a freehand stroke becomes a line, rectangle, ellipse, triangle or diamond",
+    "twoWay": "Arrowhead on both ends"
+  },
+  "exportImage": {
+    "save": "Export as image…",
+    "copy": "Copy as image",
+    "saved": "Image saved",
+    "copied": "Image copied",
+    "empty": "Nothing to export",
+    "failed": "Could not export: {{error}}"
   }
 }

@@ -38,3 +38,10 @@ describe("notas", () => {
     expect(tableToMarkdown(table)).toContain("| a | b |");
   });
 });
+
+describe("título automático", () => {
+  it("ignora imagens e usa o texto dos links", () => {
+    expect(titleFromText("![](assets/a.png)\n\nPlano")).toBe("Plano");
+    expect(titleFromText("Ver [docs](https://x.dev)")).toBe("Ver docs");
+  });
+});

@@ -115,7 +115,9 @@ export function flushNotes() {
 
 /** Título automático: a primeira linha com texto, sem marcação de título. */
 export function titleFromText(text: string): string {
-  const line = text.split(/\r?\n/).find((l) => l.trim()) ?? "";
+  // Imagens e links não viram título: ![](x.png) some, [texto](url) vira "texto".
+  const strip = (l: string) => l.replace(/!\[[^\]]*\]\([^)]*\)/g, "").replace(/\[([^\]]*)\]\([^)]*\)/g, "$1");
+  const line = text.split(/\r?\n/).map(strip).find((l) => l.trim()) ?? "";
   return line
     .replace(/^\s*#{1,6}\s+/, "")
     .replace(/^\s*[-*+>]\s+/, "")

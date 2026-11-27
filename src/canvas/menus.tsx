@@ -1,5 +1,9 @@
 /** Itens de menu do canvas (botão direito / duplo clique no vazio) e extras por tipo de nó. */
-import { ClipboardPaste, FilePlus, FolderPlus, FolderOpen, Group, Save, Type, Ungroup } from "lucide-react";
+import { BookMarked, ClipboardPaste, Copy, FilePlus, FolderPlus, FolderOpen, Group, ImageDown, Plus, RotateCcw, Save, Stamp, Type, Ungroup } from "lucide-react";
+import type { DrawConfig } from "@/core/model";
+import { DRAW_COLORS, WIDTHS } from "./draw/drawStore";
+import { clearDefaults, defaultsFor, setDefaultsFrom } from "./defaults";
+import { exportCanvasImage } from "./exportImage";
 import i18n from "@/core/i18n";
 import type { CanvasNode, Id } from "@/core/model";
 import { isTauri } from "@/core/storage";
@@ -39,6 +43,7 @@ export function addMenuItems(at: Point): MenuItem[] {
       const Icon = KIND_META[x.id as keyof typeof KIND_META].icon;
       return { label: t(`toolbar.tools.${x.id}`), icon: <Icon size={14} />, shortcut: shortcutLabel(x.shortcut), onSelect: () => ctl.addNodeAt(x.id as Exclude<typeof x.id, "select" | "hand">, at) };
     }),
+    { label: t("canvas.kinds.binder"), icon: <BookMarked size={14} />, onSelect: () => ctl.addNodeAt("binder", at) },
     ...(isTauri
       ? ([
           { label: t("canvas.menu.addFile"), icon: <FilePlus size={14} />, onSelect: () => void ctl.pickFilesToAdd(at) },
@@ -61,6 +66,9 @@ export function canvasMenuItems(at: Point): MenuItem[] {
     { label: t("canvas.menu.selectAll"), shortcut: shortcutLabel("canvas.selectAll"), onSelect: ctl.selectAll },
     { label: t("canvas.tidy.label"), shortcut: shortcutLabel("canvas.tidy"), onSelect: ctl.tidySelection },
     { label: t("canvas.menu.zoomFit"), shortcut: shortcutLabel("canvas.zoomFit"), onSelect: ctl.zoomToFit },
+    { type: "separator" },
+    { label: t("exportImage.save"), icon: <ImageDown size={14} />, shortcut: shortcutLabel("canvas.exportImage"), onSelect: () => void exportCanvasImage("file") },
+    { label: t("exportImage.copy"), icon: <Copy size={14} />, onSelect: () => void exportCanvasImage("clipboard") },
   ];
 }
 
@@ -74,6 +82,8 @@ export function nodeExtraItems(wsId: Id, node: CanvasNode, selection: Id[]): Men
   const items: MenuItem[] = [];
   const doc = useCanvas.getState().canvases[wsId]?.doc;
   const inGroup = !!doc && Object.values(doc.nodes).some((g) => g.group?.members.includes(node.id));
+  if (selection.filter((id) => doc?.nodes[id]?.kind === "note").length >= 1 && node.kind === "note")
+    items.push({ label: t("binder.putIn"), icon: <BookMarked size={14} />, shortcut: shortcutLabel("canvas.binder"), onSelect: ctl.binderSelection });
   if (selection.filter((id) => doc?.nodes[id]?.kind !== "group").length >= 2)
     items.push({ label: t("canvas.group"), icon: <Group size={14} />, shortcut: shortcutLabel("canvas.group"), onSelect: ctl.groupSelection });
   if (node.kind === "group" || inGroup)
@@ -103,6 +113,58 @@ export function nodeExtraItems(wsId: Id, node: CanvasNode, selection: Id[]): Men
     for (const size of [12, 14, 16, 20]) {
       items.push({ label: `${size}px`, checked: (node.note?.fontSize ?? 14) === size, onSelect: () => patchNote(wsId, node.id, { fontSize: size }) });
     }
+  }
+  if (node.kind === "note") {
+    items.push({ type: "label", label: t("notes.font") });
+    const fonts: [string, string | undefined][] = [
+      [t("notes.fonts.default"), undefined],
+      [t("notes.fonts.serif"), "Georgia, 'Times New Roman', serif"],
+      [t("notes.fonts.mono"), "'JetBrains Mono', ui-monospace, monospace"],
+    ];
+    for (const [label, family] of fonts) {
+      items.push({ label, checked: (node.note?.fontFamily ?? undefined) === family, onSelect: () => patchNote(wsId, node.id, { fontFamily: family }) });
+    }
+    const custom = node.note?.fontFamily && !fonts.some(([, f]) => f === node.note?.fontFamily);
+    items.push({
+      label: custom ? `${t("notes.fonts.custom")}: ${node.note!.fontFamily}` : `${t("notes.fonts.custom")}…`,
+      checked: !!custom,
+      onSelect: async () => {
+        const { promptDialog } = await import("@/design/ui/Dialog");
+        const name = await promptDialog(t("notes.fonts.prompt"), node.note?.fontFamily ?? "");
+        if (name != null) patchNote(wsId, node.id, { fontFamily: name.trim() || undefined });
+      },
+    });
+  }
+  if (node.kind === "drawing" && node.draw) {
+    const d = node.draw;
+    const set = (p: Partial<DrawConfig>) => commit(wsId, node.id, (n) => (n.draw ? { ...n, draw: { ...n.draw, ...p } } : n));
+    items.push({ type: "label", label: t("draw.colorTitle") });
+    for (const c of DRAW_COLORS) {
+      items.push({ label: c.startsWith("var") ? t("draw.colorText") : c, icon: <span className="size-3 rounded-full border border-line" style={{ background: c }} />, checked: d.stroke === c, onSelect: () => set({ stroke: c }) });
+    }
+    if (!["pen", "line", "arrow"].includes(d.shape)) {
+      items.push({ type: "label", label: t("draw.fill.title") });
+      for (const f of ["none", "soft", "solid"] as const) items.push({ label: t(`draw.fill.${f}`), checked: (d.fill ?? "none") === f, onSelect: () => set({ fill: f }) });
+    }
+    items.push({ type: "label", label: t("draw.width") });
+    for (const w of WIDTHS.filter((x) => x <= 12)) items.push({ label: `${w}px`, checked: d.width === w, onSelect: () => set({ width: w }) });
+    if (d.shape === "rect") {
+      items.push({ type: "label", label: t("draw.radius") });
+      for (const r of [0, 8, 16, 32]) items.push({ label: `${r}px`, checked: (d.radius ?? 0) === r, onSelect: () => set({ radius: r }) });
+    }
+    if (d.shape === "arrow") items.push({ label: t("draw.twoWay"), checked: !!d.twoWay, onSelect: () => set({ twoWay: !d.twoWay || undefined }) });
+  }
+  if (node.kind === "binder") {
+    items.push({ label: t("binder.newPage"), icon: <Plus size={14} />, onSelect: () => ctl.addBinderPage(wsId, node.id) });
+    items.push({
+      label: t("binder.uniformColors"),
+      checked: node.binder?.colors === "uniform",
+      onSelect: () => commit(wsId, node.id, (n) => ({ ...n, binder: { pages: [], ...n.binder, colors: n.binder?.colors === "uniform" ? undefined : "uniform" } })),
+    });
+  }
+  if (node.kind !== "group" && node.kind !== "file" && node.kind !== "fileTree") {
+    items.push({ label: t("defaults.use", { kind: t(`canvas.kinds.${node.kind}`) }), icon: <Stamp size={14} />, onSelect: () => setDefaultsFrom(node) });
+    if (defaultsFor(node.kind)) items.push({ label: t("defaults.reset"), icon: <RotateCcw size={14} />, onSelect: () => clearDefaults(node.kind) });
   }
   if (node.kind === "text") {
     items.push({ type: "label", label: t("canvas.textSize") });
