@@ -11,6 +11,10 @@ import type { Id } from "@/core/model";
 import { useCanvas } from "@/state/canvasStore";
 import { Badge, cx } from "@/design/ui";
 import { KIND_META } from "./kinds";
+import { TerminalBody } from "@/terminals/TerminalBody";
+import { useTerminals } from "@/terminals/sessions";
+import { toggleLift } from "@/terminals/LiftOverlay";
+import { findRole } from "@/terminals/roles";
 import type { Handle } from "./ops";
 
 export interface NodeGestures {
@@ -38,7 +42,9 @@ export const NodeView = memo(function NodeView({ wsId, id }: { wsId: Id; id: Id 
   const selected = useCanvas((s) => s.canvases[wsId]?.selection.includes(id) ?? false);
   const g = useContext(GesturesContext)!;
   const { t } = useTranslation();
+  const term = useTerminals((s) => s.status[id]);
   if (!node) return null;
+  const role = node.kind === "terminal" ? findRole(node.term?.roleId) : null;
 
   const meta = KIND_META[node.kind];
   const Icon = meta.icon;
@@ -67,6 +73,7 @@ export const NodeView = memo(function NodeView({ wsId, id }: { wsId: Id; id: Id 
 
       <header
         onPointerDown={(e) => e.button === 0 && g.startMove(e, id)}
+        onDoubleClick={() => node.kind === "terminal" && node.term && toggleLift(id)}
         className={cx(
           "h-10 shrink-0 flex items-center gap-2.5 px-3.5 border-b border-line-soft rounded-t-lg",
           node.locked ? "cursor-default" : "cursor-grab active:cursor-grabbing",
@@ -74,16 +81,34 @@ export const NodeView = memo(function NodeView({ wsId, id }: { wsId: Id; id: Id 
       >
         <span className="size-2.5 rounded-[3px] shrink-0" style={{ background: color }} />
         <span className="font-bold text-sm text-fg truncate">{node.title}</span>
+        {role && (
+          <span
+            className="shrink-0 text-2xs font-semibold px-1.5 h-5 inline-flex items-center rounded-full border"
+            style={{ color: role.color, borderColor: `color-mix(in srgb, ${role.color} 45%, transparent)` }}
+          >
+            {role.name}
+          </span>
+        )}
         <span className="flex-1" />
+        {term?.attention && (
+          <span role="status" aria-label={t("terminal.attention")} title={t("terminal.attention")} className="size-2.5 rounded-full bg-attention shrink-0 animate-pulse" />
+        )}
+        {term && !term.attention && (term.state === "running" || term.state === "starting") && (
+          <span aria-hidden className="size-2 rounded-full bg-signal/70 shrink-0" />
+        )}
         {node.locked && <Lock size={13} className="text-fg-3 shrink-0" aria-hidden />}
         <Icon size={14} className="text-fg-3 shrink-0" aria-hidden />
       </header>
 
-      <div className="flex-1 min-h-0 overflow-hidden flex flex-col items-center justify-center gap-3 p-4 text-center">
-        <Icon size={28} style={{ color }} aria-hidden />
-        <p className="text-sm text-fg-2 max-w-72">{t(`canvas.placeholder.${node.kind}`)}</p>
-        <Badge>{t("app.comingInStep", { step: meta.step })}</Badge>
-      </div>
+      {node.kind === "terminal" ? (
+        <TerminalBody node={node} wsId={wsId} />
+      ) : (
+        <div className="flex-1 min-h-0 overflow-hidden flex flex-col items-center justify-center gap-3 p-4 text-center">
+          <Icon size={28} style={{ color }} aria-hidden />
+          <p className="text-sm text-fg-2 max-w-72">{t(`canvas.placeholder.${node.kind}`)}</p>
+          <Badge>{t("app.comingInStep", { step: meta.step })}</Badge>
+        </div>
+      )}
 
       {selected &&
         !node.locked &&

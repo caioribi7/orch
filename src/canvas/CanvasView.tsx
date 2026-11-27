@@ -28,6 +28,7 @@ import { type Guide, magneticSnap } from "./snap";
 import * as ctl from "./controller";
 import { GesturesContext, type NodeGestures, NodeLayer } from "./NodeView";
 import { KIND_META, TOOLS } from "./kinds";
+import { terminalMenuItems } from "@/terminals/menu";
 import { Minimap } from "./Minimap";
 import { ZoomControls } from "./ZoomControls";
 
@@ -111,7 +112,8 @@ export function CanvasView({ ws }: { ws: Workspace }) {
     if (!el) return;
     const onWheel = (e: WheelEvent) => {
       // Rolar dentro de conteúdo rolável de um nó (passos futuros) não move o canvas.
-      if ((e.target as HTMLElement).closest("[data-scrollable]")) return;
+      // Ctrl/⌘/Alt+roda continua dando zoom no canvas.
+      if (!(e.ctrlKey || e.metaKey || e.altKey) && (e.target as HTMLElement).closest("[data-scrollable]")) return;
       e.preventDefault();
       const c = get();
       if (!c) return;
@@ -198,7 +200,9 @@ export function CanvasView({ ws }: { ws: Workspace }) {
         if (!c) return;
         if (!c.selection.includes(id)) useCanvas.getState().setSelection(wsId, [id]);
         const locked = !!c.doc.nodes[id]?.locked;
+        const node = c.doc.nodes[id];
         const items: MenuItem[] = [
+          ...(node ? terminalMenuItems(wsId, node) : []),
           { label: t("common.rename"), icon: <PencilLine size={14} />, shortcut: shortcutLabel("canvas.rename"), onSelect: () => void ctl.renameNode(id) },
           { label: t("common.duplicate"), icon: <Copy size={14} />, shortcut: shortcutLabel("canvas.duplicate"), onSelect: ctl.duplicateSelection },
           { type: "separator" },

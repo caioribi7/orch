@@ -158,7 +158,7 @@ function Components() {
 
 function Shortcuts() {
   const { t } = useTranslation();
-  const groups: ShortcutGroup[] = ["app", "workspace", "canvas", "tools"];
+  const groups: ShortcutGroup[] = ["app", "workspace", "canvas", "terminal", "tools"];
   return (
     <div className="grid grid-cols-2 gap-6">
       {groups.map((g) => (

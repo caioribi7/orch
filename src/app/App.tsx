@@ -1,6 +1,9 @@
 /** Casca do app: barra lateral | toolbar + canvas. Também liga todos os atalhos globais. */
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
+import i18n from "@/core/i18n";
+
+const i18nT = (k: string) => i18n.t(k);
 import { useApp, useActiveWorkspace } from "@/state/appStore";
 import { useCanvas } from "@/state/canvasStore";
 import { setLocale } from "@/core/i18n";
@@ -13,6 +16,48 @@ import { Sidebar } from "@/features/workspaces/Sidebar";
 import { WorkspaceDialogsHost, openWorkspaceDialog } from "@/features/workspaces/dialogs";
 import { DesignSystemPage } from "@/features/design-system/DesignSystemPage";
 import { Toolbar } from "./Toolbar";
+import { LiftOverlay } from "@/terminals/LiftOverlay";
+import { RolesDialogHost } from "@/terminals/RolesDialog";
+import { attentionList, focusTerminal, refreshTerminalThemes } from "@/terminals/sessions";
+import { openMenu } from "@/design/ui";
+import { loadCanvas } from "@/state/persist";
+
+/** Vai até um terminal (troca de workspace se precisar), seleciona, centraliza e foca. */
+async function goToTerminal(wsId: string, id: string) {
+  const app = useApp.getState();
+  if (app.activeWorkspaceId !== wsId) {
+    app.setActiveWorkspace(wsId);
+    await loadCanvas(wsId);
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+  }
+  useCanvas.getState().setSelection(wsId, [id]);
+  ctl.focusNode(id);
+  focusTerminal(id);
+}
+
+function nextAttention() {
+  const list = attentionList();
+  if (!list.length) return;
+  const sel = useCanvas.getState().canvases[useApp.getState().activeWorkspaceId ?? ""]?.selection[0];
+  const i = list.findIndex((x) => x.id === sel);
+  const next = list[(i + 1) % list.length]!;
+  void goToTerminal(next.wsId, next.id);
+}
+
+function showAttentionList() {
+  const list = attentionList();
+  const { workspaces } = useApp.getState();
+  const items = list.map((x) => {
+    const ws = workspaces.find((w) => w.id === x.wsId);
+    const node = useCanvas.getState().canvases[x.wsId]?.doc.nodes[x.id];
+    return { label: `${ws?.name ?? "?"} · ${node?.title ?? "?"}`, onSelect: () => void goToTerminal(x.wsId, x.id) };
+  });
+  openMenu({
+    x: window.innerWidth / 2 - 140,
+    y: 120,
+    items: items.length ? items : [{ type: "label", label: i18nT("terminal.noAttention") }],
+  });
+}
 import { useApplyTheme, useResolvedTheme } from "./theme";
 
 function useGlobalShortcuts(toggleDesign: () => void, theme: "dark" | "light") {
@@ -50,6 +95,8 @@ function useGlobalShortcuts(toggleDesign: () => void, theme: "dark" | "light") {
       "canvas.bringToFront": ctl.bringToFront,
       "canvas.sendToBack": ctl.sendToBack,
       "canvas.rename": () => void ctl.renameNode(),
+      "terminal.nextAttention": nextAttention,
+      "terminal.attentionList": showAttentionList,
       "canvas.toggleMinimap": () => app().setUi({ minimapVisible: !app().ui.minimapVisible }),
       "canvas.nudgeLeft": (e) => ctl.nudge(-1, 0, e.shiftKey),
       "canvas.nudgeRight": (e) => ctl.nudge(1, 0, e.shiftKey),
@@ -80,6 +127,7 @@ export default function App() {
   const [page, setPage] = useState<"canvas" | "design">("canvas");
   const theme = useResolvedTheme();
   useApplyTheme();
+  useEffect(() => refreshTerminalThemes(), [theme]);
   useEffect(() => setLocale(locale), [locale]);
   // Trocar de workspace sempre volta para o canvas.
   useEffect(
@@ -125,7 +173,9 @@ export default function App() {
           </>
         )}
       </main>
+      <LiftOverlay />
       <WorkspaceDialogsHost />
+      <RolesDialogHost />
       <MenuHost />
       <PromptHost />
       <ConfirmHost />

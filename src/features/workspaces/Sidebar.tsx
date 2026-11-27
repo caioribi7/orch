@@ -15,6 +15,20 @@ import { copyCanvas, deleteCanvasFiles } from "@/state/persist";
 import { shortcutLabel } from "@/core/shortcuts";
 import { IconButton, type MenuItem, Tooltip, confirmDialog, cx, openMenu, toast } from "@/design/ui";
 import { WorkspaceIcon } from "./WorkspaceIcon";
+import { useTerminals } from "@/terminals/sessions";
+
+/** Ponto no ícone do Hub quando algum workspace dele tem terminal pedindo atenção. */
+function HubAttentionDot({ hubId }: { hubId: Id }) {
+  const wsIds = useApp((s) => s.workspaces.filter((w) => w.hubId === hubId).map((w) => w.id).join("|"));
+  const on = useTerminals((s) => Object.values(s.status).some((v) => v.attention && wsIds.split("|").includes(v.wsId)));
+  return on ? <span aria-hidden className="absolute -top-0.5 -right-0.5 size-2 rounded-full bg-attention ring-2 ring-bg animate-pulse" /> : null;
+}
+
+/** Ponto amarelo quando algum terminal do workspace pede atenção. */
+function AttentionDot({ wsId, className }: { wsId: Id; className?: string }) {
+  const on = useTerminals((s) => Object.values(s.status).some((v) => v.wsId === wsId && v.attention));
+  return on ? <span aria-hidden className={cx("size-2 rounded-full bg-attention animate-pulse", className)} /> : null;
+}
 import { openHubDialog, openWorkspaceDialog } from "./dialogs";
 
 // ---------- ações reutilizadas por menus e atalhos ----------
@@ -188,7 +202,10 @@ export function Sidebar() {
               )}
             >
               {active && <span aria-hidden className="absolute left-0 top-2 bottom-2 w-0.5 rounded-full" style={{ background: ws.color }} />}
-              <WorkspaceIcon icon={ws.icon} color={ws.color} dim={!active} />
+              <span className="relative inline-flex">
+                <WorkspaceIcon icon={ws.icon} color={ws.color} dim={!active} />
+                <AttentionDot wsId={ws.id} className="absolute -top-0.5 -right-0.5 ring-2 ring-bg" />
+              </span>
               {!collapsed && (
                 <>
                   <span className={cx("flex-1 truncate text-sm", active && "font-semibold")}>{ws.name}</span>
@@ -264,10 +281,11 @@ export function Sidebar() {
                   onDrop={() => dropOn(hub.id)}
                   onClick={() => useApp.getState().setActiveHub(hub.id)}
                   onContextMenu={(e) => menuAt(e, hubMenu(hub, hubs[0]!, tt))}
-                  className={cx("rounded-md p-0.5 border-2", active ? "border-current" : "border-transparent hover:bg-surface")}
+                  className={cx("relative rounded-md p-0.5 border-2", active ? "border-current" : "border-transparent hover:bg-surface")}
                   style={active ? { color: hub.color } : undefined}
                 >
                   <WorkspaceIcon icon={hub.icon} color={hub.color} size={26} dim={!active} />
+                  <HubAttentionDot hubId={hub.id} />
                 </button>
               </Tooltip>
             );
