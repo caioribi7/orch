@@ -9,7 +9,7 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { create } from "zustand";
-import { AlertTriangle, Download, LayoutTemplate, Trash2, Upload } from "lucide-react";
+import { AlertTriangle, Download, LayoutTemplate, Pencil, RefreshCw, Trash2, Upload } from "lucide-react";
 import type { CanvasDoc, Id, Role, Workspace } from "@/core/model";
 import { isTauri, readText, storageRoot, writeJson, writeText } from "@/core/storage";
 import i18n from "@/core/i18n";
@@ -27,6 +27,7 @@ export interface Pack {
   format: "orch-blueprint" | "orch-workspace";
   version: 1;
   name: string;
+  description?: string;
   createdAt: number;
   doc: CanvasDoc;
   notes: Record<Id, string>;
@@ -37,10 +38,20 @@ export interface Pack {
 const t = (k: string, o?: Record<string, unknown>) => i18n.t(k, o ?? {});
 const bpDir = async () => join(await storageRoot(), "blueprints");
 
-export async function pack(wsId: Id, format: Pack["format"], name: string): Promise<Pack> {
+/** Só os nós `ids` (e os filhos de grupos escolhidos), com os cabos entre eles. */
+export function subDoc(doc: CanvasDoc, ids: Id[]): CanvasDoc {
+  const keep = new Set(ids);
+  for (const id of ids) for (const m of doc.nodes[id]?.group?.members ?? []) keep.add(m);
+  const nodes = Object.fromEntries(Object.entries(doc.nodes).filter(([id]) => keep.has(id)));
+  const edges = Object.fromEntries(Object.entries(doc.edges ?? {}).filter(([, e]) => keep.has(e.a) && keep.has(e.b)));
+  return { ...doc, nodes, order: doc.order.filter((id) => keep.has(id)), edges };
+}
+
+export async function pack(wsId: Id, format: Pack["format"], name: string, only?: Id[]): Promise<Pack> {
   await loadCanvas(wsId);
   const w = useApp.getState().workspaces.find((x) => x.id === wsId)!;
-  const raw = useCanvas.getState().canvases[wsId]!.doc;
+  const full = useCanvas.getState().canvases[wsId]!.doc;
+  const raw = only?.length ? subDoc(full, only) : full;
   const doc = stripDoc(raw, w.dir);
   const notes: Record<Id, string> = {};
   for (const n of Object.values(raw.nodes)) if (n.kind === "note" && !n.note?.path) notes[n.id] = (await readText(noteRel(wsId, n.id))) ?? "";
@@ -220,38 +231,62 @@ function Review({ p }: { p: Pack }) {
   );
 }
 
+/** Blueprints salvos em ~/.orch/blueprints, mais novos primeiro. */
+export async function listBlueprints(): Promise<{ path: string; p: Pack }[]> {
+  const dir = await bpDir();
+  const out: { path: string; p: Pack }[] = [];
+  for (const e of await listDir(dir).catch(() => [])) {
+    if (e.dir || !e.name.endsWith(".json")) continue;
+    try {
+      out.push({ path: e.path, p: parsePack((await readFile(e.path)) ?? "") });
+    } catch {
+      /* arquivo estranho: ignora */
+    }
+  }
+  return out.sort((a, b) => b.p.createdAt - a.p.createdAt);
+}
+
 function List() {
   const { t } = useTranslation();
   const [items, setItems] = useState<{ path: string; p: Pack }[] | null>(null);
   const [tick, setTick] = useState(0);
+  const [q, setQ] = useState("");
   const close = () => useBlueprints.setState({ open: false });
+  const shown = (items ?? []).filter(({ p }) => !q.trim() || `${p.name} ${p.description ?? ""}`.toLowerCase().includes(q.trim().toLowerCase()));
 
   useEffect(() => {
-    void (async () => {
-      const dir = await bpDir();
-      const out: { path: string; p: Pack }[] = [];
-      for (const e of await listDir(dir).catch(() => [])) {
-        if (e.dir || !e.name.endsWith(".json")) continue;
-        try {
-          out.push({ path: e.path, p: parsePack((await readFile(e.path)) ?? "") });
-        } catch {
-          /* arquivo estranho: ignora */
-        }
-      }
-      setItems(out.sort((a, b) => b.p.createdAt - a.p.createdAt));
-    })();
+    void listBlueprints().then(setItems);
   }, [tick]);
 
-  const saveCurrent = async () => {
+  const saveCurrent = async (selectionOnly = false) => {
     const wsId = useApp.getState().activeWorkspaceId;
     const w = useApp.getState().workspaces.find((x) => x.id === wsId);
     if (!w) return;
+    const sel = selectionOnly ? useCanvas.getState().canvases[w.id]?.selection ?? [] : undefined;
+    if (selectionOnly && !sel?.length) return toast(t("bp.noSelection"));
     const name = (await promptDialog(t("bp.name"), w.name))?.trim();
     if (!name) return;
+    const description = (await promptDialog(t("bp.description"), ""))?.trim() || undefined;
     const dir = await bpDir();
     await fileOp("mkdir", dir).catch(() => {});
-    await writeFile(join(dir, `${crypto.randomUUID()}.json`), JSON.stringify(await pack(w.id, "orch-blueprint", name), null, 2));
+    await writeFile(join(dir, `${crypto.randomUUID()}.json`), JSON.stringify({ ...(await pack(w.id, "orch-blueprint", name, sel)), description }, null, 2));
     toast(t("bp.saved", { name }));
+    setTick((n) => n + 1);
+  };
+  const rename = async (path: string, p: Pack) => {
+    const name = (await promptDialog(t("bp.name"), p.name))?.trim();
+    if (!name) return;
+    const description = (await promptDialog(t("bp.description"), p.description ?? ""))?.trim() || undefined;
+    await writeFile(path, JSON.stringify({ ...p, name, description }, null, 2));
+    setTick((n) => n + 1);
+  };
+  /** Substitui o conteúdo pelo canvas atual (mantém nome e descrição). */
+  const update = async (path: string, p: Pack) => {
+    const wsId = useApp.getState().activeWorkspaceId;
+    if (!wsId || !(await confirmDialog(t("bp.confirmUpdate", { name: p.name, now: p.doc.order.length })))) return;
+    const next = await pack(wsId, "orch-blueprint", p.name);
+    await writeFile(path, JSON.stringify({ ...next, description: p.description }, null, 2));
+    toast(t("bp.updated", { name: p.name, before: p.doc.order.length, after: next.doc.order.length }));
     setTick((n) => n + 1);
   };
   const importBp = async () => {
@@ -275,21 +310,34 @@ function List() {
           <Button variant="ghost" onClick={() => void importBp()}>
             <Upload size={14} /> {t("bp.importFile")}
           </Button>
+          <Button variant="secondary" onClick={() => void saveCurrent(true)}>
+            {t("bp.saveSelection")}
+          </Button>
           <Button variant="signal" onClick={() => void saveCurrent()}>
             <LayoutTemplate size={14} /> {t("bp.saveCurrent")}
           </Button>
         </>
       }
     >
+      {items && items.length > 3 && (
+        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("bp.search")} aria-label={t("bp.search")} className="w-full h-8 px-2 mb-2 rounded-md bg-bg border border-line text-sm outline-none focus:border-signal" />
+      )}
       {items && !items.length && <p className="text-sm text-fg-3">{t("bp.empty")}</p>}
       <div className="flex flex-col gap-1 max-h-[60vh] overflow-y-auto">
-        {(items ?? []).map(({ path, p }) => (
+        {shown.map(({ path, p }) => (
           <div key={path} className="flex items-center gap-2 p-2 rounded-md border border-line">
             <button type="button" autoFocus={items?.[0]?.path === path} onClick={() => (close(), void applyBlueprint(p))} className="flex-1 min-w-0 text-left focus-visible:outline-2 focus-visible:outline-signal rounded-sm">
               <span className="block text-sm truncate">{p.name}</span>
               <span className="block text-2xs text-fg-3">
+                {p.description ? `${p.description} · ` : ""}
                 {t("bp.nodes", { n: p.doc.order.length })} · {new Date(p.createdAt).toLocaleDateString()}
               </span>
+            </button>
+            <button type="button" aria-label={t("bp.rename")} title={t("bp.rename")} onClick={() => void rename(path, p)} className="size-7 grid place-items-center rounded-md hover:bg-surface-2">
+              <Pencil size={14} />
+            </button>
+            <button type="button" aria-label={t("bp.update")} title={t("bp.update")} onClick={() => void update(path, p)} className="size-7 grid place-items-center rounded-md hover:bg-surface-2">
+              <RefreshCw size={14} />
             </button>
             <button type="button" aria-label={t("bp.export")} title={t("bp.export")} onClick={() => void saveFile(p.name, "json", JSON.stringify(p, null, 2))} className="size-7 grid place-items-center rounded-md hover:bg-surface-2">
               <Download size={14} />

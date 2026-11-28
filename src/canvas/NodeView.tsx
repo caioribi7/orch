@@ -17,6 +17,7 @@ import { NoteBody, NoteHeaderActions } from "@/notes/NoteBody";
 import { FileBody, TextBody } from "./bodies";
 import { FileTreeBody } from "@/code/FileTreeBody";
 import { RoutineBadge } from "@/features/Routines";
+import { ChatBadge } from "@/features/Chat";
 import { PortalBody } from "@/features/PortalBody";
 import { BinderBody } from "./BinderBody";
 import { SquadBody } from "./SquadBody";
@@ -128,6 +129,7 @@ export const NodeView = memo(function NodeView({ wsId, id }: { wsId: Id; id: Id 
           </button>
         )}
         {node.kind === "terminal" && <RoutineBadge node={node.id} />}
+        {node.kind === "terminal" && <ChatBadge node={node.id} />}
         {node.locked && <Lock size={13} className="text-fg-3 shrink-0" aria-hidden />}
         <Icon size={14} className="text-fg-3 shrink-0" aria-hidden />
       </header>

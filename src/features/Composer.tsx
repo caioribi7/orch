@@ -16,7 +16,12 @@ import i18n from "@/core/i18n";
 import { useApp } from "@/state/appStore";
 import { useCanvas } from "@/state/canvasStore";
 import { typeIntoTerminal, focusTerminal } from "@/terminals/sessions";
-import { rel, searchFiles } from "@/code/git";
+import { basename, rel, searchFiles } from "@/code/git";
+import { invoke } from "@tauri-apps/api/core";
+import { isTauri } from "@/core/storage";
+import { fileUrl } from "@/notes/noteStore";
+
+const quotePath = (p: string) => (/\s/.test(p) ? `"${p}"` : p);
 import { currentTerminal, sendKeys } from "./agentIO";
 import { expandPills, fuzzyFilter, isBigPaste, pillToken } from "./pure";
 
@@ -152,7 +157,39 @@ function Composer({ target }: { target: { id: Id; wsId: Id } }) {
     }
   };
 
+  const [attached, setAttached] = useState<string[]>([]);
+  const insert = (str: string) => {
+    const caret = ta.current?.selectionStart ?? text.length;
+    setText(text.slice(0, caret) + str + text.slice(ta.current?.selectionEnd ?? caret));
+  };
+  /** Imagem colada vira arquivo em ~/.orch e o caminho entra no texto (os CLIs leem imagens por caminho). */
+  const pasteImage = async (blob: Blob) => {
+    const ext = blob.type.split("/")[1]?.replace("jpeg", "jpg") || "png";
+    const base64 = await new Promise<string>((ok, err) => {
+      const r = new FileReader();
+      r.onload = () => ok(String(r.result).replace(/^data:[^,]*,/, ""));
+      r.onerror = () => err(r.error);
+      r.readAsDataURL(blob);
+    });
+    const abs = await invoke<string>("storage_write_bytes", { path: `workspaces/${target.wsId}/pastes/${new Date().toISOString().replace(/[:.]/g, "-")}.${ext}`, base64 });
+    setAttached((f) => [...f, abs]);
+    insert(`${quotePath(abs)} `);
+  };
+  const onDrop = (e: React.DragEvent) => {
+    const path = e.dataTransfer.getData("text/plain");
+    if (!path) return;
+    e.preventDefault();
+    setAttached((f) => [...f, path]);
+    insert(`${quotePath(path)} `);
+  };
+
   const onPaste = (e: React.ClipboardEvent) => {
+    const img = [...e.clipboardData.items].find((i) => i.type.startsWith("image/"))?.getAsFile();
+    if (img && isTauri) {
+      e.preventDefault();
+      void pasteImage(img).catch((err) => toast(String(err)));
+      return;
+    }
     const s = e.clipboardData.getData("text/plain");
     if (!isBigPaste(s)) return;
     e.preventDefault();
@@ -198,12 +235,20 @@ function Composer({ target }: { target: { id: Id; wsId: Id } }) {
         onChange={(e) => onChange(e.target.value)}
         onKeyDown={onKey}
         onPaste={onPaste}
+        onDrop={onDrop}
         placeholder={t("composer.placeholder")}
         aria-label={t("composer.placeholder")}
         className="w-full resize-none bg-transparent px-3 py-2 text-sm text-fg outline-none font-mono"
       />
       <div className="flex items-center gap-2 px-2 pb-2">
         {pastes.length > 0 && <span className="text-2xs text-fg-3">{t("composer.pills", { n: pastes.length })}</span>}
+        {attached.filter((f) => text.includes(f)).map((f) =>
+          /\.(png|jpe?g|gif|webp)$/i.test(f) ? (
+            <img key={f} src={fileUrl(f)} alt={basename(f)} className="h-8 w-10 object-cover rounded-sm border border-line -rotate-3 shadow" />
+          ) : (
+            <span key={f} className="h-6 px-2 flex items-center rounded-full bg-surface-2 text-2xs text-fg-2 max-w-40 truncate">{basename(f)}</span>
+          ),
+        )}
         <span className="flex-1" />
         <button type="button" onClick={() => void savePrompt()} className="h-7 px-2 flex items-center gap-1 rounded-md text-xs text-fg-2 hover:bg-surface-2">
           <Bookmark size={12} /> {t("composer.save")}

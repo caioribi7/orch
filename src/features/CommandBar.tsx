@@ -9,13 +9,19 @@ import { create } from "zustand";
 import { Layers, Search, Zap } from "lucide-react";
 import type { Id } from "@/core/model";
 import { type ShortcutId, actionIds, keysFor, runAction } from "@/core/shortcuts";
-import { cx } from "@/design/ui";
+import { cx, openMenu, type MenuItem } from "@/design/ui";
+import { toast } from "@/design/ui/Toast";
+import i18n from "@/core/i18n";
+import { run } from "@/code/git";
+import { openTerminalSettings } from "@/terminals/TerminalSettings";
 import { useApp } from "@/state/appStore";
 import { useCanvas } from "@/state/canvasStore";
 import { loadCanvas } from "@/state/persist";
 import { KIND_META } from "@/canvas/kinds";
 import { goToEnd } from "@/canvas/cables/links";
-import { typeIntoTerminal, visibleLines } from "@/terminals/sessions";
+import { restart, typeIntoTerminal, visibleLines } from "@/terminals/sessions";
+
+const openUrl = (url: string) => import("@tauri-apps/plugin-opener").then((m) => m.openUrl(url)).catch(() => window.open(url, "_blank", "noopener"));
 import { fuzzyFilter } from "./pure";
 
 export const useCommandBar = create<{ open: boolean; elements: boolean }>()(() => ({ open: false, elements: false }));
@@ -24,7 +30,38 @@ export const openCommandBar = (elements = false) => useCommandBar.setState((s) =
 type Item =
   | { type: "node"; key: string; label: string; ws: Id; node: Id; kind: string }
   | { type: "ws"; key: string; label: string; ws: Id }
-  | { type: "action"; key: string; label: string; id: ShortcutId; keys: string };
+  | { type: "action"; key: string; label: string; id: ShortcutId; keys: string }
+  | { type: "cmd"; key: string; label: string; run: () => void };
+
+/** Abre a pasta do workspace no editor externo (Configurações → Geral → Editor externo). */
+export async function openWorkspaceInEditor(wsId: Id) {
+  const app = useApp.getState();
+  const w = app.workspaces.find((x) => x.id === wsId);
+  if (!w?.dir) return toast(i18n.t("commandBar.noDir"));
+  const ide = w.ide || app.ui.editor || "code";
+  const r = await run(ide, [w.dir]).catch((e) => ({ code: 1, stdout: "", stderr: String(e) }));
+  if (r.code !== 0) toast(`${ide}: ${(r.stderr || "not found").trim()}`);
+}
+
+/** Ações do tipo de nó (Shift+Enter ou botão direito num item da lista). */
+function nodeActions(it: Extract<Item, { type: "node" }>, x: number, y: number, close: () => void) {
+  const t = i18n.t.bind(i18n);
+  const go = () => goToEnd({ ws: it.ws, node: it.node });
+  const items: MenuItem[] = [{ label: t("commandBar.ctx.go"), onSelect: go }];
+  const node = useCanvas.getState().canvases[it.ws]?.doc.nodes[it.node];
+  if (it.kind === "terminal")
+    items.push(
+      { label: t("commandBar.ctx.restart"), onSelect: () => void restart(it.node) },
+      { label: t("commandBar.ctx.settings"), onSelect: () => openTerminalSettings(it.ws, it.node) },
+      { label: t("commandBar.ctx.copyOutput"), onSelect: () => void navigator.clipboard.writeText((visibleLines(it.node)?.lines ?? []).join("\n")) },
+    );
+  if (it.kind === "portal" && node?.portal?.url) items.push({ label: t("commandBar.ctx.external"), onSelect: () => void openUrl(node.portal!.url) });
+  if ((it.kind === "file" || it.kind === "fileTree") && node?.file?.path)
+    items.push({ label: t("commandBar.ctx.copyPath"), onSelect: () => void navigator.clipboard.writeText(node.file!.path) });
+  items.push({ label: t("commandBar.ctx.copyTitle"), onSelect: () => void navigator.clipboard.writeText(it.label) });
+  close();
+  openMenu({ x, y, items });
+}
 
 export function CommandBarHost() {
   return useCommandBar((s) => s.open) ? <CommandBar /> : null;
@@ -60,6 +97,7 @@ function CommandBar() {
     if (elements) return out;
     for (const w of workspaces) out.push({ type: "ws", key: w.id, label: w.name, ws: w.id });
     for (const id of actionIds()) out.push({ type: "action", key: id, label: t(`shortcuts.desc.${id}`), id, keys: keysFor(id)[0] ?? "" });
+    if (activeWs) out.push({ type: "cmd", key: "openEditor", label: t("commandBar.openEditor"), run: () => void openWorkspaceInEditor(activeWs) });
     return out;
   }, [workspaces, canvases, elements, activeWs, t]);
 
@@ -72,6 +110,7 @@ function CommandBar() {
     close();
     if (it.type === "node") goToEnd({ ws: it.ws, node: it.node });
     else if (it.type === "ws") useApp.getState().setActiveWorkspace(it.ws);
+    else if (it.type === "cmd") it.run();
     else window.setTimeout(() => runAction(it.id), 0);
   };
 
@@ -95,6 +134,10 @@ function CommandBar() {
     } else if (e.key === "Enter" && e.altKey && cur?.type === "node" && cur.kind === "terminal") {
       e.preventDefault();
       setPeek(visibleLines(cur.node)?.lines ?? [t("commandBar.notRunning")]);
+    } else if (e.key === "Enter" && e.shiftKey && cur?.type === "node") {
+      e.preventDefault();
+      const r = (e.target as HTMLElement).getBoundingClientRect();
+      nodeActions(cur, r.left + 40, r.bottom + 4, close);
     } else if (e.key === "Enter") pick(cur);
   };
 
@@ -131,12 +174,17 @@ function CommandBar() {
                     aria-selected={it === cur}
                     onMouseMove={() => setSel(i)}
                     onClick={() => pick(it)}
+                    onContextMenu={(e) => {
+                      if (it.type !== "node") return;
+                      e.preventDefault();
+                      nodeActions(it, e.clientX, e.clientY, close);
+                    }}
                     className={cx("w-full h-8 px-3 flex items-center gap-2 text-sm text-left", it === cur && "bg-surface-2")}
                   >
                     <Icon size={14} className="text-fg-3 shrink-0" aria-hidden />
                     <span className="truncate">{it.label}</span>
                     <span className="ml-auto text-2xs text-fg-3 shrink-0">
-                      {it.type === "action" ? it.keys : it.type === "ws" ? t("commandBar.workspace") : it.kind === "terminal" && it === cur ? t("commandBar.termHint") : t(`canvas.kinds.${it.kind}`)}
+                      {it.type === "action" ? it.keys : it.type === "cmd" ? "" : it.type === "ws" ? t("commandBar.workspace") : it.kind === "terminal" && it === cur ? t("commandBar.termHint") : t(`canvas.kinds.${it.kind}`)}
                     </span>
                   </button>
                 );

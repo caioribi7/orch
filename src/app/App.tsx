@@ -16,7 +16,9 @@ import { ChatHost, toggleChat } from "@/features/Chat";
 import { BlueprintsHost, exportWorkspace, openBlueprints, startImportWorkspace } from "@/features/Blueprints";
 import { RoutinesHost, openRoutines, startRoutines } from "@/features/Routines";
 import { RoomsDialogHost, openRooms } from "@/code/RoomsDialog";
-import { SettingsHost, applyShortcutPrefs, openSettings } from "@/features/Settings";
+import { SettingsHost, applyShortcutPrefs, openSettings, startAutoBackup } from "@/features/Settings";
+import { ComputerHost } from "@/computer/ComputerHost";
+import { QuickLookHost } from "@/code/QuickLook";
 import { DigestHost, startDigestWatcher, toggleDigest } from "@/features/Digest";
 import { ConfirmHost, MenuHost, PromptHost, ToastHost, Button, useMenu } from "@/design/ui";
 import { CanvasView } from "@/canvas/CanvasView";
@@ -31,7 +33,8 @@ import { Toolbar } from "./Toolbar";
 import { DockPanel, LiftOverlay, cycleLift, jumpToTerminal } from "@/terminals/LiftOverlay";
 import { RolesDialogHost } from "@/terminals/RolesDialog";
 import { TerminalSettingsHost } from "@/terminals/TerminalSettings";
-import { attentionList, focusTerminal, refreshTerminalThemes, useTerminals } from "@/terminals/sessions";
+import { attentionList, focusTerminal, refreshTerminalThemes, toggleScrollLock, useTerminals } from "@/terminals/sessions";
+import { currentTerminal } from "@/features/agentIO";
 import { useTerminalSystem } from "@/terminals/system";
 import { openMenu } from "@/design/ui";
 import { loadCanvas } from "@/state/persist";
@@ -97,6 +100,10 @@ function useGlobalShortcuts(toggleDesign: () => void, theme: "dark" | "light") {
       "workspace.import": () => void startImportWorkspace(),
       "terminal.composer": toggleComposer,
       "terminal.chat": toggleChat,
+      "terminal.scrollLock": () => {
+        const cur = currentTerminal();
+        if (cur) toggleScrollLock(cur.id);
+      },
       "workspace.new": () => openWorkspaceDialog(),
       "workspace.next": () => app().cycleWorkspace(1),
       "workspace.prev": () => app().cycleWorkspace(-1),
@@ -184,6 +191,7 @@ export default function App() {
   useEffect(() => startRoutines(), []);
   useEffect(() => startDigestWatcher(), []);
   useEffect(() => applyShortcutPrefs(), []);
+  useEffect(() => startAutoBackup(), []);
   useTerminalSystem(goToTerminal);
 
   if (!hydrated) {
@@ -240,6 +248,8 @@ export default function App() {
       <RoomsDialogHost />
       <SettingsHost />
       <DigestHost />
+      <ComputerHost />
+      <QuickLookHost />
       <ToastHost />
     </div>
   );

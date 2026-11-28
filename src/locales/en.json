@@ -264,7 +264,8 @@
         "liftPrev": "Previous terminal (in Lift) / previous node",
         "jumpN": "Go to terminal {{n}} (hold Alt to see the numbers)",
         "composer": "Prompt Composer",
-        "chat": "Terminal chat mode"
+        "chat": "Terminal chat mode",
+        "scrollLock": "Lock/unlock terminal auto-scroll"
       },
       "draw": {
         "thinner": "Thinner stroke",
@@ -369,7 +370,9 @@
       "restartHint": "These changes only apply to a new process: the terminal will restart.",
       "applyRestart": "Apply and restart"
     },
-    "pasteImageFailed": "Could not paste the image: {{error}}"
+    "pasteImageFailed": "Could not paste the image: {{error}}",
+    "scrollLocked": "Auto-scroll locked",
+    "scrollUnlocked": "Auto-scroll unlocked"
   },
   "roles": {
     "title": "Roles",
@@ -614,8 +617,23 @@
       "stashPop": "Pop stash",
       "lfsPull": "LFS pull",
       "checkout": "Switch to",
-      "dirtyCheckout": "There are uncommitted changes. Switch branch anyway?"
-    }
+      "dirtyCheckout": "There are uncommitted changes. Switch branch anyway?",
+      "confirmUndo": "Undo the last commit? Its changes go back to the stage (git reset --soft HEAD~1).",
+      "undone": "Last commit undone",
+      "details": "Show commit details",
+      "undoCommit": "Undo last commit",
+      "quoteHunk": "Quote this hunk to an agent",
+      "conflicts": "Conflicts",
+      "ours": "Keep ours",
+      "theirs": "Keep theirs"
+    },
+    "reverse": "Reverse order",
+    "move": "Move…",
+    "moveTo": "Move to folder (relative to the root)",
+    "pin": "Pin to top",
+    "unpin": "Unpin",
+    "quickLook": "Quick Look (Space)",
+    "commitDetails": "Commit {{hash}}"
   },
   "rooms": {
     "title": "Branch Rooms of {{name}}",
@@ -649,7 +667,15 @@
       "squash": "Squash (single commit)",
       "rebase": "Rebase and fast-forward",
       "pr": "Open PR/MR (gh/glab)"
-    }
+    },
+    "fromBranch": "Room from an existing branch",
+    "branchName": "Existing branch name",
+    "noAgent": "Open the room and create a terminal first",
+    "reviewSent": "Review request sent to {{name}}",
+    "rename": "Rename",
+    "copyPath": "Copy path",
+    "pathCopied": "Path copied",
+    "askReview": "Ask the agent to address the review"
   },
   "commandBar": {
     "title": "Command Bar",
@@ -660,7 +686,18 @@
     "termHint": "Tab ask · Alt+Enter peek",
     "askTo": "To {{name}}:",
     "askPlaceholder": "Message (Enter sends)",
-    "notRunning": "The terminal is not running."
+    "notRunning": "The terminal is not running.",
+    "noDir": "This workspace has no folder",
+    "openEditor": "Open workspace in editor",
+    "ctx": {
+      "go": "Go to node",
+      "restart": "Restart terminal",
+      "settings": "Terminal settings",
+      "copyOutput": "Copy terminal screen",
+      "external": "Open in browser",
+      "copyPath": "Copy path",
+      "copyTitle": "Copy name"
+    }
   },
   "composer": {
     "title": "Composer → {{name}}",
@@ -682,7 +719,13 @@
     "empty": "Send a message. Esc interrupts the agent; / goes straight to the terminal.",
     "quote": "Quote",
     "working": "working…",
-    "placeholder": "Message (Enter sends, Shift+Enter new line)"
+    "placeholder": "Message (Enter sends, Shift+Enter new line)",
+    "unread": "{{n}} unread chat reply(ies)",
+    "file": {
+      "open": "Open",
+      "folder": "Show in folder",
+      "copy": "Copy path"
+    }
   },
   "bp": {
     "title": "Blueprints",
@@ -705,7 +748,16 @@
     "export": "Export",
     "confirmDelete": "Delete Blueprint \"{{name}}\"?",
     "reviewWorkspace": "Import workspace \"{{name}}\"",
-    "reviewBlueprint": "Import Blueprint \"{{name}}\""
+    "reviewBlueprint": "Import Blueprint \"{{name}}\"",
+    "noSelection": "Select nodes on the canvas first",
+    "description": "Description (optional)",
+    "saveSelection": "Save selection",
+    "confirmUpdate": "Replace “{{name}}” with the current canvas?",
+    "updated": "“{{name}}” updated: {{before}} → {{after}} nodes",
+    "search": "Search blueprints",
+    "rename": "Rename and describe",
+    "update": "Update from current canvas",
+    "agentApply": "Agent {{agent}} wants to place the blueprint “{{name}}” on this canvas. Terminal start commands will run. Allow?"
   },
   "routines": {
     "title": "Routines in this workspace",
@@ -723,7 +775,9 @@
     "name": "Name",
     "prompt": "Prompt",
     "chainHint": "Use && for steps: the next one goes when the agent finishes the previous.",
-    "add": "Add routine"
+    "add": "Add routine",
+    "edit": "Edit",
+    "editing": "Editing routine"
   },
   "settings": {
     "title": "Settings",
@@ -784,7 +838,13 @@
     "privacy": "Zero telemetry: nothing leaves your computer. The diagnostics below are only copied when you ask.",
     "report": "Report a problem",
     "reportCopied": "Diagnostics copied: paste them into the issue that opens.",
-    "whatHappened": "What happened"
+    "whatHappened": "What happened",
+    "editor": "External editor",
+    "editorHint": "Command used by “Open in editor” (e.g. code, cursor, zed)",
+    "confirmClose": "Ask before closing with agents running",
+    "autoBackup": "Automatic hourly backup",
+    "computerUse": "Computer Use",
+    "computerUseHint": "Lets agents operate other apps. Each app asks for your approval."
   },
   "digest": {
     "title": "Digest",
@@ -794,7 +854,10 @@
     "askBtn": "Ask",
     "thinking": "thinking…",
     "hint": "Click a terminal to summarize it, or ask a question.",
-    "error": "Could not reach the local LLM. Is Ollama running?"
+    "error": "Could not reach the local LLM. Is Ollama running?",
+    "notes": "Summarize notes",
+    "added": "Added to the Digest note",
+    "addToNote": "Add to Digest note"
   },
   "portal": {
     "reload": "Reload",
@@ -807,6 +870,37 @@
       "desktop": "Desktop (1280)",
       "tablet": "Tablet (768)",
       "mobile": "Phone (390)"
-    }
+    },
+    "engine": {
+      "browser": "Real browser (Chrome/Edge)",
+      "frame": "Simple frame (iframe)"
+    },
+    "engineMenu": "Portal engine",
+    "devices": "Devices",
+    "startAvd": "Start emulator {{name}}",
+    "avdStarting": "Starting the emulator…",
+    "noDevices": "No devices (start an emulator or plug in a phone with USB debugging)",
+    "design": "Design Mode: mark an area and send it to an agent",
+    "screenshot": "Screenshot",
+    "shotSaved": "Screenshot saved (path copied): {{path}}",
+    "inspect": "Open inspector (DevTools)",
+    "designAsk": "What should the agent do with this area?",
+    "browserError": "Could not open the real browser. Install Chrome, Edge or Chromium, or switch to the simple frame.",
+    "back": "Back",
+    "home": "Home",
+    "recents": "Recents",
+    "typeOnDevice": "Type on device"
+  },
+  "computer": {
+    "inUse": "Using the computer: {{list}}",
+    "stopAll": "Stop all",
+    "escHint": "or Esc 3×",
+    "askTitle": "Computer Use",
+    "ask": "Agent {{agent}} wants to control “{{app}}” (mouse, keyboard and screenshots).",
+    "askHint": "You can stop at any time with Stop all or by pressing Esc 3 times in ORCH.",
+    "allow": "Allow",
+    "hour": "For 1 hour",
+    "deny": "Deny",
+    "confirmClose": "{{count}} terminal(s) running. Closing ORCH ends them all. Close anyway?"
   }
 }

@@ -66,6 +66,11 @@ export const HELP = `orch — talk to the nodes wired to you on the ORCH canvas
   orch workspace list | orch hub list
   orch roles                        list roles
   orch portal list | open <portal> <url> | url <portal>   wired browser nodes
+  orch portal click|type|key|text|dom|eval|console|screenshot <portal> ...   drive the page
+  orch device list | screenshot|tap|type|key|open <dev> ...   Android emulator/phone, iOS Simulator
+  orch chat [N] | week | since <YYYY-MM-DD>   reread your chat turns with the user
+  orch presets                      agent CLIs ORCH knows   orch blueprint list   orch debug (diagnostics)
+  orch computer apps | use <app> | snapshot | click X Y | type T | key K | done   (asks the user)
   orch account list                 CLI accounts and their usage
   orch room list                    Branch Rooms (isolated copies) of this workspace
   orch room status <working|blocked|review|done> [room]
@@ -83,6 +88,7 @@ Lead only (tick "Lead" on the terminal):
   orch workspace new <name> [--dir path]   (non-Leads: the user is asked first)
   orch workspace move <workspace> --hub <hub>   orch hub new <name>
   orch room create <name> [--copy] [--pr N]     (also allowed inside a room)
+  orch blueprint apply <name>       place a saved layout (the user confirms)
   orch room land [room] [merge|squash|rebase|pr]   orch room delete <room>
   orch routine add <agent> --every <min> <prompt|->   orch routine pause|resume|remove <name>
 
@@ -493,12 +499,158 @@ export async function runCommand(me: Id, argv: string[], stdin?: string): Promis
         setPortal(wsId, target.id, { url: normalizeUrl(url) });
         return ok(`${target.title} → ${normalizeUrl(url)}`);
       }
-      return fail("usage: orch portal list | open <portal> <url> | url <portal>");
+      return portalAuto(wsId, target, sub, rest.slice(2), stdin);
+    }
+
+    case "device":
+    case "devices":
+      return deviceCmd(rest);
+
+    case "presets":
+      return ok(PRESETS.map((p) => `${p.id} — ${p.label}${p.command ? ` (${p.command})` : ""}`).join("\n"), PRESETS.map((p) => ({ id: p.id, name: p.label, command: p.command })));
+
+    case "blueprint":
+    case "blueprints": {
+      const bp = await import("@/features/Blueprints");
+      const list = await bp.listBlueprints();
+      const [sub = "list", ...name] = rest;
+      if (sub === "list") return ok(list.map((x, i) => `${i + 1}. ${x.p.name} — ${x.p.doc.order.length} nodes${x.p.description ? ` · ${x.p.description}` : ""}`).join("\n") || "no blueprints (save one in the Blueprints palette)", list.map((x) => ({ name: x.p.name, nodes: x.p.doc.order.length })));
+      if (sub === "apply" || sub === "place") {
+        if (!isLead) return leadOnly();
+        const q = name.join(" ").toLowerCase();
+        const hit = list.find((x, i) => String(i + 1) === q || x.p.name.toLowerCase() === q) ?? list.find((x) => x.p.name.toLowerCase().startsWith(q));
+        if (!hit || !q) return fail(`blueprint "${q}" not found. Run: orch blueprint list`);
+        if (useApp.getState().activeWorkspaceId !== wsId) return fail("blueprints are placed on the open workspace; ask the user to open yours first");
+        if (!(await confirmDialog(i18n.t("bp.agentApply", { agent: self.title, name: hit.p.name })))) return fail("the user declined");
+        await bp.applyBlueprint(hit.p);
+        return ok(`placed "${hit.p.name}"`);
+      }
+      return fail("usage: orch blueprint list | apply <name>");
+    }
+
+    case "debug": {
+      const { diagnostics } = await import("@/features/Settings");
+      return ok(diagnostics());
+    }
+
+    case "chat":
+    case "history": {
+      // orch chat [N] | week | since <YYYY-MM-DD> — rever as conversas do chat deste terminal.
+      const { chatHistory } = await import("@/features/Chat");
+      const [a, b] = rest;
+      const sinceMs = a === "week" ? Date.now() - 7 * 86400_000 : a === "since" && b ? Date.parse(b) : undefined;
+      if (a === "since" && !Number.isFinite(sinceMs)) return fail("usage: orch chat [N] | week | since <YYYY-MM-DD>");
+      const text = await chatHistory(wsId, me, { last: Number(a) || 10, sinceMs });
+      return ok(text || "(no chat history)");
+    }
+
+    case "computer": {
+      const c = await import("@/computer/computer");
+      const [sub = "help", ...args] = rest;
+      try {
+        if (sub === "apps") return ok(await c.listApps());
+        if (sub === "use" && args[0]) {
+          await c.useAppAs(me, self.title, args.join(" "));
+          return ok(`using "${args.join(" ")}" (focused). Next: orch computer snapshot | click X Y | type TEXT | key COMBO`);
+        }
+        if (sub === "done") {
+          c.revoke(me);
+          return ok("released");
+        }
+        if (sub === "snapshot" || sub === "click" || sub === "double" || sub === "type" || sub === "key") {
+          const text = sub === "type" ? [joinText(args, stdin)] : args;
+          return ok(await c.act(me, sub, text));
+        }
+      } catch (e) {
+        return fail(String(e instanceof Error ? e.message : e));
+      }
+      return fail("usage: orch computer apps | use <app> | snapshot | click X Y | double X Y | type <text|-> | key <combo> | done");
     }
 
     default:
       return fail(`unknown command "${cmd}". Run: orch help`);
   }
+}
+
+// ---------- portal (automação) e dispositivos ----------
+
+const PORTAL_USAGE =
+  "usage: orch portal list | open <portal> <url> | url <portal> | click <portal> <selector|x,y> | type <portal> [--selector S] <text|-> | key <portal> <Enter|Tab|…> | text <portal> | dom <portal> [selector] | eval <portal> <js|-> | console <portal> | screenshot <portal>";
+
+async function portalAuto(wsId: Id, target: Peer, sub: string, args: string[], stdin?: string): Promise<Reply> {
+  const b = await import("@/portal/browser");
+  if (target.portal?.engine === "frame" || target.portal?.engine === "device") return fail(`"${target.title}" is not using the browser engine; switch it in the portal menu`);
+  const id = target.id;
+  const page = await b.pageFor(id, target.portal?.url || "about:blank");
+  pulseEdges(Object.values(useCanvas.getState().canvases[wsId]?.doc.edges ?? {}).filter((e) => e.a === id || e.b === id).map((e) => e.id));
+  try {
+    switch (sub) {
+      case "click": {
+        const p = await b.click(id, args.join(" "));
+        return ok(`clicked at ${Math.round(p.x)},${Math.round(p.y)}`);
+      }
+      case "type": {
+        const si = args.indexOf("--selector");
+        const sel = si >= 0 ? args.splice(si, 2)[1] ?? null : null;
+        await b.typeText(id, sel, joinText(args, stdin));
+        return ok("typed");
+      }
+      case "key":
+        await b.pressKey(id, args[0] ?? "Enter");
+        return ok("ok");
+      case "text":
+        return ok(String(await b.evaluate(id, "document.body.innerText.slice(0, 20000)")));
+      case "dom":
+        return ok(String(await b.evaluate(id, `(document.querySelector(${JSON.stringify(args[0] || "html")})?.outerHTML ?? "no match").slice(0, 30000)`)));
+      case "eval":
+        return ok(JSON.stringify(await b.evaluate(id, joinText(args, stdin)), null, 2) ?? "undefined");
+      case "console":
+        return ok(page.console.join("\n") || "(empty)");
+      case "screenshot":
+      case "shot":
+        return ok(await b.screenshot(id));
+    }
+  } catch (e) {
+    return fail(String(e instanceof Error ? e.message : e));
+  }
+  return fail(PORTAL_USAGE);
+}
+
+async function deviceCmd(rest: string[]): Promise<Reply> {
+  const d = await import("@/portal/devices");
+  const [sub = "list", who, ...args] = rest;
+  try {
+    const list = await d.listDevices();
+    if (sub === "list") return ok(list.map((x, i) => `${i + 1}. ${x.name} (${x.kind}, ${x.id})`).join("\n") || "no devices (start an emulator or plug a phone with USB debugging)", list);
+    if (sub === "avds") return ok((await d.listAvds()).join("\n") || "no Android emulators installed");
+    if (sub === "start" && who) {
+      await d.startAvd(who);
+      return ok(`starting ${who}…`);
+    }
+    const dev = list.find((x, i) => x.id === who || String(i + 1) === who || x.name.toLowerCase().startsWith((who ?? "").toLowerCase()));
+    if (!dev) return fail(`device "${who ?? ""}" not found. Run: orch device list`);
+    switch (sub) {
+      case "screenshot":
+      case "shot":
+        return ok(await d.deviceShot(dev));
+      case "tap":
+        await d.deviceTap(dev, Number(args[0]), Number(args[1]));
+        return ok("ok");
+      case "type":
+        await d.deviceType(dev, args.join(" "));
+        return ok("ok");
+      case "key":
+        if (!(args[0]! in d.ANDROID_KEYS)) return fail(`keys: ${Object.keys(d.ANDROID_KEYS).join(", ")}`);
+        await d.deviceKey(dev, args[0] as keyof typeof d.ANDROID_KEYS);
+        return ok("ok");
+      case "open":
+        await d.deviceOpen(dev, args.join(" "));
+        return ok("ok");
+    }
+  } catch (e) {
+    return fail(String(e instanceof Error ? e.message : e));
+  }
+  return fail("usage: orch device list | avds | start <avd> | screenshot <dev> | tap <dev> X Y | type <dev> <text> | key <dev> <back|home|recents|enter|delete> | open <dev> <url|package>");
 }
 
 // ---------- notas ----------

@@ -8,6 +8,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { create } from "zustand";
 import { Sparkles } from "lucide-react";
+import { toast } from "@/design/ui/Toast";
 import type { Id } from "@/core/model";
 import { Button, Dialog } from "@/design/ui";
 import { useApp } from "@/state/appStore";
@@ -35,6 +36,37 @@ const lang = () => (useApp.getState().ui.locale === "en" ? "English" : "Brazilia
 
 export const summarize = (title: string, id: Id) =>
   llm(`You watch an AI coding agent named "${title}" in a terminal. Below is the end of its terminal output.\nIn ${lang()}, give: 1) what it did, in 2-3 short bullets; 2) whether it is waiting for the user; 3) the next step. Be brief.\n\n---\n${tail(id)}`);
+
+/** Nota "Digest" do workspace (cria na primeira vez, perto do centro) e acrescenta `text` com data. */
+export async function appendToDigestNote(wsId: Id, text: string): Promise<void> {
+  const { flushNotes, loadNote, noteText, setNoteText } = await import("@/notes/noteStore");
+  const ops = await import("@/canvas/ops");
+  const c = useCanvas.getState().canvases[wsId];
+  if (!c) return;
+  let node = Object.values(c.doc.nodes).find((n) => n.kind === "note" && n.title === "Digest");
+  if (!node) {
+    const xs = Object.values(c.doc.nodes).map((n) => n.x + n.w);
+    node = ops.makeNode("note", { x: (xs.length ? Math.max(...xs) : 0) + 40, y: 0 }, "Digest");
+    useCanvas.getState().setDoc(wsId, ops.addNode(c.doc, node));
+  }
+  await loadNote(wsId, node.id);
+  const prev = await noteText(wsId, node.id);
+  setNoteText(wsId, node.id, `${prev}${prev ? "\n\n" : ""}## ${new Date().toLocaleString()}\n\n${text}`);
+  flushNotes();
+}
+
+/** Resumo das notas do workspace (as que já estão carregadas). */
+export async function summarizeNotes(wsId: Id): Promise<string> {
+  const { loadNote, noteText } = await import("@/notes/noteStore");
+  const notes = Object.values(useCanvas.getState().canvases[wsId]?.doc.nodes ?? {}).filter((n) => n.kind === "note" && n.title !== "Digest");
+  const parts: string[] = [];
+  for (const n of notes.slice(0, 20)) {
+    await loadNote(wsId, n.id);
+    parts.push(`### ${n.title}\n${(await noteText(wsId, n.id)).slice(0, 3000)}`);
+  }
+  if (!parts.length) return "—";
+  return llm(`In ${lang()}, summarize these project notes in short bullets, then list open questions and to-dos.\n\n${parts.join("\n\n")}`);
+}
 
 /** Notifica com resumo quando um agente termina (atenção liga). */
 export function startDigestWatcher() {
@@ -108,6 +140,16 @@ function DigestPanel() {
               </Button>
             ))}
             {!terms.length && <p className="text-sm text-fg-3">{t("routines.noTerminals")}</p>}
+            {wsId && (
+              <Button size="sm" variant="ghost" disabled={busy} onClick={() => void run(() => summarizeNotes(wsId))}>
+                {t("digest.notes")}
+              </Button>
+            )}
+            {wsId && out && !busy && (
+              <Button size="sm" variant="ghost" onClick={() => void appendToDigestNote(wsId, out).then(() => toast(t("digest.added")))}>
+                {t("digest.addToNote")}
+              </Button>
+            )}
           </div>
           <form
             className="flex gap-2"

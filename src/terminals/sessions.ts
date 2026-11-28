@@ -64,6 +64,8 @@ const setStatus = (id: Id, patch: Partial<TermStatus>) =>
 interface Session {
   id: Id;
   wsId: Id;
+  /** Trava de auto-scroll: a saída nova não move a tela. */
+  scrollLock?: boolean;
   term: Terminal;
   fit: FitAddon;
   search: SearchAddon;
@@ -120,8 +122,12 @@ function create_(id: Id, wsId: Id, cfg: TerminalConfig): Session {
   term.loadAddon(search);
   term.loadAddon(
     new WebLinksAddon((e, uri) => {
-      // Ctrl/⌘+clique abre o link no navegador padrão (portal embutido no passo 7).
+      // Ctrl/⌘+clique abre no navegador padrão; Ctrl/⌘+Shift+clique abre num portal ligado ao terminal.
       if (!(e.ctrlKey || e.metaKey)) return;
+      if (e.shiftKey) {
+        void openInPortal(wsId, id, uri);
+        return;
+      }
       if (isTauri) void import("@tauri-apps/plugin-opener").then((m) => m.openUrl(uri));
       else window.open(uri, "_blank", "noopener");
     }),
@@ -330,7 +336,10 @@ async function spawn(s: Session, cfg: TerminalConfig) {
   const onData = new Channel<ArrayBuffer>();
   let first = true;
   onData.onmessage = (buf) => {
-    s.term.write(new Uint8Array(buf));
+    if (s.scrollLock) {
+      const y = s.term.buffer.active.viewportY;
+      s.term.write(new Uint8Array(buf), () => s.term.scrollToLine(y));
+    } else s.term.write(new Uint8Array(buf));
     s.attention.output(Date.now());
     scheduleQuiet(s);
     if (first) {
@@ -666,4 +675,20 @@ export function typeIntoTerminal(id: Id, text: string): boolean {
     window.setTimeout(() => void invoke("pty_write", { id, data: "\r" }).catch(() => {}), 150),
   );
   return true;
+}
+
+/** Liga/desliga a trava de auto-scroll do terminal. Devolve o novo estado. */
+export function toggleScrollLock(id: Id): boolean {
+  const s = sessions.get(id);
+  if (!s) return false;
+  s.scrollLock = !s.scrollLock;
+  toast(i18n.t(s.scrollLock ? "terminal.scrollLocked" : "terminal.scrollUnlocked"));
+  return s.scrollLock;
+}
+
+async function openInPortal(wsId: Id, from: Id, url: string) {
+  const { addLinkedNode } = await import("@/canvas/cables/actions");
+  const { setPortal } = await import("@/features/PortalBody");
+  const node = addLinkedNode(wsId, from, "portal", url.replace(/^https?:\/\//, "").slice(0, 40));
+  if (node) setPortal(wsId, node.id, { url });
 }

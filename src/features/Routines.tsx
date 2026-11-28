@@ -6,7 +6,7 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { create } from "zustand";
-import { Clock, Pause, Play, Trash2, Zap } from "lucide-react";
+import { Clock, Pause, Pencil, Play, Trash2, Zap } from "lucide-react";
 import type { Id, Routine } from "@/core/model";
 import { Button, Dialog, Field, Input, Textarea, cx, confirmDialog } from "@/design/ui";
 import { useApp } from "@/state/appStore";
@@ -85,11 +85,19 @@ function RoutinesDialog() {
   const close = () => useRoutinesDialog.setState({ open: false });
   const title = (id: Id) => terms.find((n) => n.id === id)?.title ?? "?";
 
+  const [editing, setEditing] = useState<Id | null>(null);
   const add = () => {
     const every = Number(form.every);
     if (!form.node || !form.prompt.trim() || !(every > 0)) return;
-    addRoutine({ wsId, node: form.node, name: form.name.trim() || form.prompt.trim().slice(0, 30), prompt: form.prompt.trim(), everyMin: every });
+    const data = { node: form.node, name: form.name.trim() || form.prompt.trim().slice(0, 30), prompt: form.prompt.trim(), everyMin: every };
+    if (editing) patchRoutine(editing, (r) => ({ ...r, ...data }));
+    else addRoutine({ wsId, ...data });
+    setEditing(null);
     setForm({ ...form, name: "", prompt: "" });
+  };
+  const edit = (r: Routine) => {
+    setEditing(r.id);
+    setForm({ node: r.node, name: r.name, prompt: r.prompt, every: String(r.everyMin) });
   };
 
   return (
@@ -108,6 +116,9 @@ function RoutinesDialog() {
                   {last && ` · ${new Date(last.at).toLocaleTimeString()} ${last.ok ? "✓" : `✗ ${last.note ?? ""}`}`}
                 </p>
               </div>
+              <button type="button" aria-label={t("routines.edit")} title={t("routines.edit")} onClick={() => edit(r)} className={cx("size-7 grid place-items-center rounded-md hover:bg-surface-2", editing === r.id && "text-signal")}>
+                <Pencil size={14} />
+              </button>
               <button type="button" aria-label={t("routines.runNow")} title={t("routines.runNow")} disabled={running[r.id]} onClick={() => void runRoutine(r.id)} className="size-7 grid place-items-center rounded-md hover:bg-surface-2 disabled:opacity-40">
                 <Zap size={14} />
               </button>
@@ -127,7 +138,7 @@ function RoutinesDialog() {
           );
         })}
       </div>
-      <h3 className="text-2xs uppercase tracking-wider text-fg-3 mb-2">{t("routines.new")}</h3>
+      <h3 className="text-2xs uppercase tracking-wider text-fg-3 mb-2">{t(editing ? "routines.editing" : "routines.new")}</h3>
       {!terms.length ? (
         <p className="text-sm text-fg-3">{t("routines.noTerminals")}</p>
       ) : (

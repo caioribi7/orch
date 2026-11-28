@@ -78,6 +78,7 @@ export const SHORTCUTS = [
   { id: "terminal.attentionList", group: "terminal", keys: ["Mod+Alt+A"], whileTyping: true },
   { id: "terminal.composer", group: "terminal", keys: ["Mod+Shift+P"], whileTyping: true },
   { id: "terminal.chat", group: "terminal", keys: ["Mod+J"], whileTyping: true },
+  { id: "terminal.scrollLock", group: "terminal", keys: ["Mod+Alt+L"], whileTyping: true },
   { id: "terminal.liftNext", group: "terminal", keys: ["Mod+Tab", "Ctrl+Tab"], whileTyping: true },
   { id: "terminal.liftPrev", group: "terminal", keys: ["Mod+Shift+Tab", "Ctrl+Shift+Tab"], whileTyping: true },
   ...Array.from({ length: 9 }, (_, i) => ({

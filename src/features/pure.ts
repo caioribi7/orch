@@ -142,3 +142,32 @@ export function resolveDoc(doc: CanvasDoc, wsDir: string): CanvasDoc {
   }
   return { ...doc, nodes };
 }
+
+/**
+ * Opções que o agente ofereceu no fim da resposta ("1. Sim", "2) Não", "- [ ] A") quando há uma
+ * pergunta: viram botões no chat. Devolve [] se não parecer uma pergunta com alternativas.
+ */
+export function choicesIn(text: string): string[] {
+  if (!text.includes("?")) return [];
+  const lines = text.trim().split("\n").map((l) => l.trim());
+  const out: string[] = [];
+  for (let i = lines.length - 1; i >= 0; i--) {
+    const m = /^(?:(\d{1,2})[.)]|[-*] \[ \]|[A-Da-d][.)])\s+(.{1,120})$/.exec(lines[i]!);
+    if (m) out.unshift(m[2]!.replace(/\*\*/g, ""));
+    else if (out.length || lines[i] === "") {
+      if (out.length) break;
+    } else break;
+  }
+  return out.length >= 2 && out.length <= 9 ? out : [];
+}
+
+/** Caminhos de arquivo citados numa resposta (entre crases ou soltos, com extensão). */
+export function filesIn(text: string): string[] {
+  const found = new Set<string>();
+  const re = /(?:`([^`\s]+\.[A-Za-z0-9]{1,8})`)|(?:^|\s)((?:[A-Za-z]:[\\/]|\.{0,2}\/|[\w.-]+\/)[\w./\\-]*\.[A-Za-z0-9]{1,8})(?=[\s,.;:)]|$)/gm;
+  for (const m of text.matchAll(re)) {
+    const p = (m[1] ?? m[2] ?? "").replace(/[.,;:]+$/, "");
+    if (p && !/^https?:/.test(p) && /[\\/]/.test(p)) found.add(p);
+  }
+  return [...found].slice(0, 12);
+}

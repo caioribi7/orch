@@ -93,6 +93,36 @@ orch routine list
 \`\`\`
 orch portal list
 orch portal open Preview localhost:5173   # show a page to the user
+orch portal text Preview                  # visible text of the page
+orch portal click Preview "button.save"   # CSS selector or "x,y"
+orch portal type Preview --selector "#email" "a@b.com"
+orch portal key Preview Enter
+orch portal dom Preview "form" | eval Preview "document.title" | console Preview
+orch portal screenshot Preview            # prints the PNG path; read it as an image
+\`\`\`
+
+## Devices (Android emulator / USB phone, iOS Simulator on macOS)
+\`\`\`
+orch device list                          # then: screenshot | tap X Y | type TEXT | key back|home|enter | open URL|package
+orch device screenshot 1
+orch device tap 1 540 1200
+\`\`\`
+
+## Computer Use (other apps; off by default, the user approves each app)
+\`\`\`
+orch computer apps
+orch computer use "Notepad"               # waits for the user's approval
+orch computer snapshot                    # prints a PNG path of the screen
+orch computer click 400 300 | type "hello" | key ctrl+s
+orch computer done                        # release when finished
+\`\`\`
+Only use it when the user asked. If it says "stopped by the user", stop and ask.
+
+## Chat history, blueprints, diagnostics
+\`\`\`
+orch chat 20 | orch chat week | orch chat since 2026-11-01
+orch blueprint list | orch blueprint apply "Team"   # Lead; the user confirms
+orch presets | orch debug
 \`\`\`
 
 ## Other
