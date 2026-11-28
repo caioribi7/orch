@@ -63,6 +63,7 @@ export function defaultState(): AppStateFile {
       notifications: true,
     },
     roles: [],
+    links: [],
   };
 }
 
@@ -98,6 +99,9 @@ export function migrateState(raw: unknown): AppStateFile {
     activeWorkspaceId,
     ui: { ...base.ui, ...(r.ui ?? {}) },
     roles: Array.isArray(r.roles) ? r.roles.filter((x) => x && typeof x.id === "string") : [],
+    links: Array.isArray(r.links)
+      ? r.links.filter((l) => l && typeof l.id === "string" && l.a?.ws && l.a?.node && l.b?.ws && l.b?.node)
+      : [],
   };
 }
 

@@ -17,7 +17,8 @@ export type NodeKind =
   | "portal"
   | "file"
   | "group"
-  | "binder";
+  | "binder"
+  | "squad";
 
 /** Um elemento no canvas. Coordenadas em "unidades de mundo" (px com zoom = 1). */
 export interface CanvasNode {
@@ -45,6 +46,18 @@ export interface CanvasNode {
   draw?: DrawConfig;
   /** kind = "binder": notas em abas. As páginas ficam em `nodes`, mas fora de `order`. */
   binder?: BinderConfig;
+  /** kind = "squad": terminais agrupados como chat. Os membros ficam em `nodes`, fora de `order`. */
+  squad?: SquadConfig;
+}
+
+export interface SquadConfig {
+  /** Terminais membros, na ordem da lista. */
+  members: Id[];
+  active?: Id;
+  /** Largura da lista lateral (px); abaixo de ~120 vira coluna de avatares. */
+  listWidth?: number;
+  /** Nome de ícone Lucide ou emoji. */
+  icon?: string;
 }
 
 export type ShapeKind =
@@ -110,6 +123,8 @@ export interface NoteConfig {
   fontSize?: number;
   /** Conteúdo inicial de uma cópia (duplicar/colar), gravado no arquivo no primeiro carregamento. */
   seedText?: string;
+  /** Diário do workspace: `orch log` anexa aqui (uma por workspace). */
+  diary?: boolean;
   /** Cópia de outra nota: o texto inicial vem do arquivo dela (lido no primeiro carregamento). */
   copyFrom?: { wsId?: Id; id: Id; path?: string };
 }
@@ -146,6 +161,14 @@ export interface TerminalConfig {
   persist?: boolean;
   /** Esconde o conteúdo atrás de um desfoque (header continua visível). */
   blur?: boolean;
+  /** Modo gerente: pode recrutar, dispensar e organizar o time pelo CLI. */
+  lead?: boolean;
+  /** Recruta: id do Lead que o criou (o Lead só dispensa os próprios recrutas). */
+  recruitedBy?: Id;
+  /** Instruções extras deste terminal, somadas às do papel. */
+  prompt?: string;
+  /** Tarefa inicial (vira o prompt inicial do CLI quando ele aceita). Usada só no 1º início. */
+  task?: string;
 }
 
 /** Papel de um agente (Lead, Revisor…). Os papéis prontos vêm do código; estes são os do usuário. */
@@ -154,6 +177,15 @@ export interface Role {
   name: string;
   color: string;
   instructions: string;
+  /** Agente preferido para este papel (id do preset). Times mistos: cada papel no seu CLI. */
+  agent?: string;
+}
+
+/** Ligação entre nós de workspaces diferentes (os cabos normais ficam no canvas). */
+export interface CrossLink {
+  id: Id;
+  a: { ws: Id; node: Id };
+  b: { ws: Id; node: Id };
 }
 
 /** Parte do canvas que entra no desfazer/refazer. */
@@ -232,6 +264,8 @@ export interface UiPrefs {
   cableStyle?: "rope" | "circuit";
   /** Instalar a skill `orch` nos agentes ao ligar um terminal (padrão: sim). */
   installSkills?: boolean;
+  /** Agente preferido dos papéis prontos (os do usuário guardam em `Role.agent`). */
+  roleAgents?: Record<string, string>;
 }
 
 /** Arquivo ~/.orch/state.json */
@@ -244,6 +278,8 @@ export interface AppStateFile {
   ui: UiPrefs;
   /** Papéis criados pelo usuário (os prontos ficam em terminals/roles.ts). */
   roles: Role[];
+  /** Ligações entre workspaces. */
+  links?: CrossLink[];
 }
 
 /** Arquivo ~/.orch/workspaces/<id>/canvas.json */
@@ -265,6 +301,7 @@ export const DEFAULT_NODE_SIZE: Record<NodeKind, { w: number; h: number }> = {
   file: { w: 320, h: 240 },
   group: { w: 600, h: 400 },
   binder: { w: 380, h: 380 },
+  squad: { w: 860, h: 500 },
 };
 
 export const MIN_NODE_SIZE = { w: 120, h: 60 };

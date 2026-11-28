@@ -4,6 +4,7 @@
  * Regras:
  * - cabo liga dois nós diferentes; no máximo um cabo por par;
  * - ponta numa nota que virou página de binder passa para o binder (o binder dá acesso às páginas);
+ * - ponta num terminal que entrou numa squad passa para a squad (ligar a squad liga todos);
  * - ponta num nó que sumiu → o cabo sai; cable tie com menos de 2 cabos some.
  * `normalizeEdges` devolve o MESMO doc se nada mudou.
  */
@@ -18,7 +19,10 @@ export function normalizeEdges(doc: CanvasDoc): CanvasDoc {
   if (!edges && !ties) return doc;
   const visible = new Set(doc.order);
   const owner = new Map<Id, Id>();
-  for (const id of doc.order) for (const p of doc.nodes[id]?.binder?.pages ?? []) owner.set(p, id);
+  for (const id of doc.order) {
+    for (const p of doc.nodes[id]?.binder?.pages ?? []) owner.set(p, id);
+    for (const m of doc.nodes[id]?.squad?.members ?? []) owner.set(m, id);
+  }
   const resolve = (id: Id) => (visible.has(id) ? id : owner.get(id));
 
   let changed = false;

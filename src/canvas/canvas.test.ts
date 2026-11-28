@@ -3,6 +3,8 @@ import { boundsOf, fitBounds, screenToWorld, worldToScreen, zoomAt, clampZoom, M
 import { magneticSnap, snapToGrid } from "./snap";
 import * as ops from "./ops";
 import * as org from "./organize";
+import * as sq from "./squads";
+import * as pl from "./placement";
 import type { CanvasDoc, CanvasNode } from "@/core/model";
 
 const cam = { x: 100, y: 50, zoom: 2 };
@@ -230,3 +232,78 @@ describe("binders", () => {
     expect(doc.nodes[g.id!]!.group?.members).toEqual(["b", "c"]);
   });
 });
+
+describe("squads", () => {
+  const term = (id: string, x: number, lead = false): CanvasNode => ({
+    id,
+    kind: "terminal",
+    x,
+    y: 0,
+    w: 640,
+    h: 400,
+    title: id.toUpperCase(),
+    term: { preset: "claude", command: "claude", cwd: "", env: { kind: "local", target: "" }, fontSize: 13, ...(lead ? { lead: true } : {}) },
+  });
+  const base = (): CanvasDoc => {
+    const note: CanvasNode = { id: "n", kind: "note", x: 0, y: 600, w: 300, h: 200, title: "N" };
+    const nodes = { a: term("a", 0), b: term("b", 700, true), c: term("c", 1400), n: note };
+    return org.normalizeDoc({ nodes, order: ["a", "b", "c", "n"], edges: { e1: { id: "e1", a: "a", b: "n" } } });
+  };
+
+  it("cria com 2+ terminais, esconde os membros, Lead no topo e cabo passa para a squad", () => {
+    const { doc, id } = sq.makeSquad(base(), ["a", "b", "n"], "S");
+    const s = doc.nodes[id!]!;
+    expect(s.squad?.members).toEqual(["b", "a"]);
+    expect(doc.order).toEqual(["c", "n", id]);
+    expect(Object.values(doc.edges!)[0]).toMatchObject({ a: id, b: "n" });
+    expect(org.normalizeDoc(doc)).toBe(doc);
+    expect(sq.makeSquad(base(), ["a"], "S").id).toBeNull();
+  });
+
+  it("um terminal por squad; squad de 1 se dissolve e o membro herda o cabo", () => {
+    const one = sq.makeSquad(base(), ["a", "b"], "S1");
+    const moved = org.normalizeDoc(sq.addToSquad(one.doc, one.id!, ["c"]));
+    expect(moved.nodes[one.id!]!.squad?.members).toEqual(["b", "a", "c"]);
+    const out = org.normalizeDoc(sq.removeFromSquad(one.doc, one.id!, "a", { x: 0, y: 900 }));
+    expect(out.nodes[one.id!]).toBeUndefined();
+    expect(out.order).toContain("a");
+    expect(out.order).toContain("b");
+    expect(Object.values(out.edges!).map((e) => [e.a, e.b])).toEqual([["b", "n"]]);
+  });
+
+  it("dissolver devolve todos e cada um herda os cabos", () => {
+    const { doc, id } = sq.makeSquad(base(), ["a", "b", "c"], "S");
+    const out = org.normalizeDoc(sq.dissolveSquad(doc, id!));
+    expect(out.order.sort()).toEqual(["a", "b", "c", "n"]);
+    expect(Object.values(out.edges!).map((e) => e.a).sort()).toEqual(["a", "b", "c"]);
+  });
+
+  it("apagar a squad apaga os membros; copiar leva os membros", () => {
+    const { doc, id } = sq.makeSquad(base(), ["a", "b"], "S");
+    const del = org.normalizeDoc(ops.removeNodes(doc, org.expandChildren(doc, [id!])));
+    expect(del.nodes.a).toBeUndefined();
+    const p = org.copyPayload(doc, [id!]);
+    const r = org.pasteNodes(doc, p.nodes, { x: 3000, y: 0 });
+    const copy = Object.values(r.doc.nodes).find((n) => n.kind === "squad" && n.id !== id)!;
+    expect(copy.squad?.members).toHaveLength(2);
+    expect(r.doc.order).not.toContain(copy.squad!.members[0]);
+  });
+});
+
+describe("posicionamento", () => {
+  const box = (id: string, x: number, y: number, w = 200, h = 100): CanvasNode => ({ id, kind: "note", x, y, w, h, title: id });
+  it("spotNear tenta direita, depois embaixo, sem cobrir nada", () => {
+    const src = box("s", 0, 0);
+    const doc: CanvasDoc = { nodes: { s: src }, order: ["s"] };
+    expect(pl.spotNear(doc, ops.nodeRect(src), { w: 200, h: 100 })).toMatchObject({ x: 280, y: 0 });
+    const busy: CanvasDoc = { nodes: { s: src, r: box("r", 280, 0, 400, 1000) }, order: ["s", "r"] };
+    const spot = pl.spotNear(busy, ops.nodeRect(src), { w: 200, h: 100 });
+    expect(spot).toMatchObject({ x: 0, y: 180 });
+    expect(pl.isFree(busy, spot)).toBe(true);
+  });
+  it("teamSlots faz grade de 2 colunas à direita do Lead", () => {
+    const s = pl.teamSlots({ x: 0, y: 0, w: 600, h: 400 }, [{ w: 640, h: 400 }, { w: 640, h: 400 }, { w: 640, h: 300 }]);
+    expect(s).toEqual([{ x: 680, y: 0 }, { x: 1360, y: 0 }, { x: 680, y: 440 }]);
+  });
+});
+

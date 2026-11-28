@@ -6,6 +6,7 @@ import { type CanvasDoc, type CanvasNode, type Edge, GRID, type Id, newId } from
 import { type Point, type Rect, boundsOf } from "./camera";
 import { snapToGrid } from "./snap";
 import { edgesWithin, normalizeEdges, remapEdges } from "./cables/edges";
+import { normalizeSquads, squadMembers } from "./squads";
 
 export const GROUP_PAD = 24;
 
@@ -61,7 +62,10 @@ export function expandGroups(doc: CanvasDoc, ids: Id[]): Id[] {
 /** Grupos + páginas de binders (para copiar/duplicar levando tudo junto). */
 export function expandChildren(doc: CanvasDoc, ids: Id[]): Id[] {
   const out = new Set(expandGroups(doc, ids));
-  for (const id of [...out]) for (const p of doc.nodes[id]?.binder?.pages ?? []) out.add(p);
+  for (const id of [...out]) {
+    for (const p of doc.nodes[id]?.binder?.pages ?? []) out.add(p);
+    for (const m of doc.nodes[id]?.squad?.members ?? []) out.add(m);
+  }
   return [...out];
 }
 
@@ -77,7 +81,8 @@ export function expandChildren(doc: CanvasDoc, ids: Id[]): Id[] {
  */
 export function normalizeBinders(doc: CanvasDoc): CanvasDoc {
   let nodes: Record<Id, CanvasNode> | null = null;
-  const owned = new Set<Id>();
+  // Membros de squad também ficam fora de `order` (ver squads.ts).
+  const owned = squadMembers(doc);
   for (const id of doc.order) {
     const b = doc.nodes[id];
     if (!b || b.kind !== "binder") continue;
@@ -103,7 +108,7 @@ export function normalizeBinders(doc: CanvasDoc): CanvasDoc {
 
 /** Tudo que mantém o doc coerente (roda em todo setDoc/commit). */
 export function normalizeDoc(doc: CanvasDoc): CanvasDoc {
-  return normalizeEdges(normalizeGroups(normalizeBinders(doc)));
+  return normalizeEdges(normalizeGroups(normalizeBinders(normalizeSquads(doc))));
 }
 
 /** Binder em que a nota está (ou undefined). */
@@ -351,7 +356,7 @@ export function parsePayload(text: string): ClipPayload | null {
  */
 export function pasteNodes(doc: CanvasDoc, nodes: CanvasNode[], at: Point, edges: Edge[] = []): { doc: CanvasDoc; ids: Id[] } {
   if (!nodes.length) return { doc, ids: [] };
-  const pageIds = new Set(nodes.flatMap((n) => n.binder?.pages ?? []));
+  const pageIds = new Set(nodes.flatMap((n) => [...(n.binder?.pages ?? []), ...(n.squad?.members ?? [])]));
   const plain = nodes.filter((n) => !isGroup(n) && !pageIds.has(n.id));
   const b = boundsOf((plain.length ? plain : nodes).map(rectOf))!;
   const dx = snapToGrid(at.x) - b.x;
@@ -364,7 +369,13 @@ export function pasteNodes(doc: CanvasDoc, nodes: CanvasNode[], at: Point, edges
       const pages = n.binder.pages.map((m) => map.get(m)).filter((m): m is Id => !!m);
       copy.binder = { ...n.binder, pages, active: n.binder.active ? map.get(n.binder.active) : pages[0] };
     }
+    if (n.squad) {
+      const members = n.squad.members.map((m) => map.get(m)).filter((m): m is Id => !!m);
+      copy.squad = { ...n.squad, members, active: n.squad.active ? map.get(n.squad.active) : members[0] };
+    }
     if (n.kind === "note") copy.note = copyNote(n);
+    // Cópia de terminal não é recruta de ninguém nem herda a tarefa inicial.
+    if (n.term) copy.term = { ...n.term, recruitedBy: undefined, task: undefined };
     return copy;
   });
   const next: CanvasDoc = {
@@ -389,7 +400,7 @@ export function copyNote(n: CanvasNode): CanvasNode["note"] {
 export function duplicateNodes(doc: CanvasDoc, ids: Id[], offset: number): { doc: CanvasDoc; ids: Id[] } {
   const p = copyPayload(doc, ids);
   if (!p.nodes.length) return { doc, ids: [] };
-  const pageIds = new Set(p.nodes.flatMap((n) => n.binder?.pages ?? []));
+  const pageIds = new Set(p.nodes.flatMap((n) => [...(n.binder?.pages ?? []), ...(n.squad?.members ?? [])]));
   const plain = p.nodes.filter((n) => !isGroup(n) && !pageIds.has(n.id));
   const b = boundsOf((plain.length ? plain : p.nodes).map(rectOf))!;
   // pasteNodes encaixa na grade; para deslocamento 0 (Alt+arrastar) usamos a posição exata.

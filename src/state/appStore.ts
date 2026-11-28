@@ -3,7 +3,7 @@
  * Persistido em ~/.orch/state.json (ver state/persist.ts).
  */
 import { create } from "zustand";
-import { type AppStateFile, type Hub, type Id, type Role, type UiPrefs, type Workspace, newId } from "@/core/model";
+import { type AppStateFile, type CrossLink, type Hub, type Id, type Role, type UiPrefs, type Workspace, newId } from "@/core/model";
 import { defaultState, defaultWorkspace } from "@/core/migrations";
 
 interface AppState extends AppStateFile {
@@ -29,6 +29,10 @@ interface AppState extends AppStateFile {
 
   saveRole(role: Role): void;
   deleteRole(id: Id): void;
+
+  /** Liga dois nós de workspaces diferentes (não duplica o par). Devolve o id ou null. */
+  addLink(a: CrossLink["a"], b: CrossLink["b"]): Id | null;
+  removeLinks(ids: Id[]): void;
 }
 
 export function toStateFile(s: AppStateFile): AppStateFile {
@@ -40,6 +44,7 @@ export function toStateFile(s: AppStateFile): AppStateFile {
     activeWorkspaceId: s.activeWorkspaceId,
     ui: s.ui,
     roles: s.roles,
+    links: s.links ?? [],
   };
 }
 
@@ -74,11 +79,12 @@ export const useApp = create<AppState>()((set, get) => ({
   deleteWorkspace(id) {
     set((s) => {
       const workspaces = s.workspaces.filter((w) => w.id !== id);
+      const links = (s.links ?? []).filter((l) => l.a.ws !== id && l.b.ws !== id);
       let activeWorkspaceId = s.activeWorkspaceId;
       if (activeWorkspaceId === id) {
         activeWorkspaceId = workspaces.find((w) => w.hubId === s.activeHubId)?.id ?? null;
       }
-      return { workspaces, activeWorkspaceId };
+      return { workspaces, activeWorkspaceId, links };
     });
   },
 
@@ -181,6 +187,20 @@ export const useApp = create<AppState>()((set, get) => ({
 
   deleteRole(id) {
     set((s) => ({ roles: s.roles.filter((r) => r.id !== id) }));
+  },
+
+  addLink(a, b) {
+    if (a.ws === b.ws || a.node === b.node) return null;
+    const same = (x: CrossLink["a"], y: CrossLink["a"]) => x.ws === y.ws && x.node === y.node;
+    const links = get().links ?? [];
+    if (links.some((l) => (same(l.a, a) && same(l.b, b)) || (same(l.a, b) && same(l.b, a)))) return null;
+    const id = newId();
+    set({ links: [...links, { id, a, b }] });
+    return id;
+  },
+
+  removeLinks(ids) {
+    set((s) => ({ links: (s.links ?? []).filter((l) => !ids.includes(l.id)) }));
   },
 }));
 

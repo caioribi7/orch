@@ -15,7 +15,7 @@ import { type History, emptyHistory, record, redo, undo } from "@/core/history";
 import { emptyCanvas } from "@/core/migrations";
 import { normalizeDoc } from "@/canvas/organize";
 
-export type Tool = "select" | "hand" | "connect" | Exclude<NodeKind, "group" | "file" | "binder">;
+export type Tool = "select" | "hand" | "connect" | Exclude<NodeKind, "group" | "file" | "binder" | "squad">;
 
 export interface WsCanvas {
   doc: CanvasDoc;
