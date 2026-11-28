@@ -65,7 +65,8 @@ impl Storage {
     /// Converte um caminho relativo do frontend num caminho seguro dentro da raiz.
     fn resolve(&self, rel: &str, require_ext: bool) -> Result<PathBuf, StorageError> {
         let p = Path::new(rel);
-        if rel.is_empty() || p.is_absolute() {
+        // ":" e "\\" nunca aparecem nos caminhos do ORCH; recusar evita "C:\x" virar nome de arquivo no Linux/macOS.
+        if rel.is_empty() || p.is_absolute() || rel.contains(':') || rel.contains('\\') {
             return Err(StorageError::InvalidPath(rel.into()));
         }
         for c in p.components() {
