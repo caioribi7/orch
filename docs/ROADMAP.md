@@ -51,7 +51,7 @@ O esqueleto em que todo o resto encaixa.
 - Alinhar/distribuir, Tidy, colar no lugar certo preservando conexões, soltar arquivos/pastas,
   posicionamento inteligente, padrões de novo elemento, **exportar canvas como imagem**.
 
-## [ ] Passo 4 — Conexões e orquestração (o coração do ORCH)
+## [~] Passo 4 — Conexões e orquestração (o coração do ORCH) (4a ✅, 4b pendente)
 - **Cabos**: física de corda (Verlet) e estilo circuito, desvio de nós, cortar, cable ties, popover,
   animação de mensagens, pular ao longo do cabo.
 - **ORCH Bridge**: servidor local (Rust, loopback + token por terminal) e **CLI `orch`** que os

@@ -29,7 +29,7 @@ Ao concluir um item, troque `(n)` por `✅`.
 - ✅ Trocar de nó elevado (Ctrl+Tab; Alt+1–9)
 - (1) Navegação: trackpad, botão do meio, Alt+scroll, espaço+arrastar, H = mão, botão direito, auto-scroll na borda — *trackpad, botão do meio, Alt/Ctrl+scroll, espaço, H e botão direito prontos; auto-scroll na borda pendente*
 - (8) Modificador de zoom configurável, com detecção de conflito de gestos
-- (4) Pular para próximo/anterior nó conectado pelo cabo (Ctrl+Alt+→/←)
+- ✅ Pular para próximo/anterior nó conectado pelo cabo (Ctrl+Alt+→/←)
 - ✅ Ciclar entre nós (Ctrl+Tab / Ctrl+Shift+Tab)
 - ✅ Pular para terminal por número (segurar modificador mostra badges)
 - ✅ Minimapa (Ctrl+Shift+M) e controles de zoom no canto inferior direito
@@ -126,7 +126,7 @@ Ao concluir um item, troque `(n)` por `✅`.
 - (7) Contas por CLI (layout): várias contas, chave no cofre do sistema, mostra só 4 últimos caracteres
 - (7) Anéis de uso (layout): janela de 5h e semanal por provedor/conta, horário de reset
 - (5) Prompts salvos (digitar $), globais ou por workspace (PROMPT.md / SKILL.md)
-- (4) Skills do app instaladas automaticamente para os agentes
+- ✅ Skills do app instaladas automaticamente para os agentes
 - (6) Revisão de código agentic de diffs selecionados
 - (5) Perguntas no chat com respostas selecionáveis
 
@@ -163,7 +163,7 @@ Ao concluir um item, troque `(n)` por `✅`.
 - ✅ Tabelas: copiar como HTML/RTF/TSV, Markdown, célula
 - ✅ Travar conteúdo (agente lê mas não escreve)
 - ✅ Nome automático pela primeira linha ou fixo
-- (4) Encadear notas (mapa mental) — usa os cabos do passo 4
+- ✅ Encadear notas (mapa mental): Ctrl+Alt+N cria nota ligada ao lado
 - ✅ Mover arquivo para caminho próprio; usar .md/.txt externos
 - ✅ Fontes customizadas
 - (4) Agentes registram progresso e decisões automaticamente
@@ -173,22 +173,22 @@ Ao concluir um item, troque `(n)` por `✅`.
 - ✅ Soltar nota dentro adiciona; arrastar aba para fora remove
 - ✅ Clicar na aba vira a página; hover pré-visualiza; arrastar reordena
 - ✅ Uma nota só pode estar em um binder (regra)
-- (4) Agente conectado acessa todas as páginas
+- ✅ Agente conectado acessa todas as páginas
 - ✅ Travar página individual
 - ✅ Cor aleatória ou uniforme para páginas
 - ✅ Binder nomeado persiste vazio (colunas de kanban)
 
 ## 10. Conexões (cabos)
-- (4) Ligar dois terminais instala skill de conversa entre agentes
-- (4) Ligar terminal a nota, portal, binder ou squad
-- (4) Criar pela ferramenta de conexão ou Ctrl+L; vários cabos por nó
+- ✅ Ligar dois terminais instala skill de conversa entre agentes
+- ✅ Ligar terminal a nota e binder (portal no passo 7, squad no 4b)
+- ✅ Criar pela ferramenta de conexão ou Ctrl+L; vários cabos por nó
 - (4) Conexão entre workspaces ("Nome @ Workspace")
-- (4) Agentes só alcançam pares conectados (regra)
-- (4) Estilos: corda com física (padrão) ou circuito (ortogonal, máx. duas curvas)
-- (4) Cordas desviam dos nós; clicar para cortar
-- (4) Cable ties (Alt + traço curto agrupa cordas)
-- (4) Popover de conexões: outra ponta, ir até ela, × remove
-- (4) Animação pontilhada quando há troca de mensagens
+- ✅ Agentes só alcançam pares conectados (regra)
+- ✅ Estilos: corda com física (padrão) ou circuito (ortogonal, máx. duas curvas)
+- ✅ Cordas desviam dos nós; clicar para cortar
+- ✅ Cable ties (Alt + traço curto agrupa cordas)
+- ✅ Popover de conexões: outra ponta, ir até ela, × remove
+- ✅ Animação pontilhada quando há troca de mensagens
 
 ## 11. Lead (modo gerente)
 - (4) Checkbox "Lead" ao criar/editar terminal
@@ -325,9 +325,9 @@ Ao concluir um item, troque `(n)` por `✅`.
 - (8) Agentes, cabos e asks entre computadores
 
 ## 24. CLI do app (usado pelos agentes)
-- (4) notes, arrange, squad, blueprint, presets, room, workspace, hub, portal, routine, notify, ask, list, recruit, computer, debug
-- (4) Renomear, mudar ícone e cor de agentes, squads e notas pelo CLI
-- (4) Servidor entre agentes que se recupera sozinho (inclusive após sono)
+- (4) notes, arrange, squad, blueprint, presets, room, workspace, hub, portal, routine, notify, ask, list, recruit, computer, debug — ✅ no 4a: notes, arrange, notify, ask/send/reply, list, whoami; resto no 4b e nos passos seguintes
+- ✅ Renomear, mudar ícone e cor de agentes, squads e notas pelo CLI (agentes e notas; squads no 4b)
+- ✅ Servidor entre agentes que se recupera sozinho (inclusive após sono)
 
 ## 25. Organização, backup e configurações
 - (8) Backup e restauração com snapshots de hora em hora

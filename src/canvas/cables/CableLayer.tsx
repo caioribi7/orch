@@ -64,6 +64,8 @@ export function CableLayer({ wsId }: { wsId: Id }) {
   const doc = useCanvas((s) => s.canvases[wsId]?.doc);
   const style = useApp((s) => s.ui.cableStyle ?? "rope");
   const pulse = useCablePulse((s) => s.until);
+  // Área de clique de ~12 px na tela, qualquer que seja o zoom.
+  const hitWidth = useCanvas((s) => Math.max(12, 12 / (s.canvases[wsId]?.camera.zoom ?? 1)));
   const ropes = useRef(new Map<Id, Rope>());
   const paths = useRef(new Map<Id, { vis: SVGPathElement | null; hit: SVGPathElement | null }>());
   const raf = useRef(0);
@@ -174,7 +176,7 @@ export function CableLayer({ wsId }: { wsId: Id }) {
               d={d}
               fill="none"
               stroke="transparent"
-              strokeWidth={14}
+              strokeWidth={hitWidth}
               style={{ pointerEvents: "stroke", cursor: "pointer" }}
               data-edge={e.id}
               onPointerDown={(ev) => {

@@ -82,7 +82,7 @@ export function reachable(doc: CanvasDoc, me: Id): CanvasNode[] {
 }
 
 /** Acha um par por número da lista, id, nome exato ou prefixo único (sem diferenciar maiúsculas). */
-export function findPeer(list: CanvasNode[], query: string): CanvasNode | string {
+export function findPeer(list: CanvasNode[], query: string, what = "node"): CanvasNode | string {
   const q = query.trim().replace(/^#/, "");
   if (!q) return "missing peer name";
   if (/^\d+$/.test(q) && list[Number(q) - 1]) return list[Number(q) - 1]!;
@@ -93,8 +93,8 @@ export function findPeer(list: CanvasNode[], query: string): CanvasNode | string
   if (exact.length === 1) return exact[0]!;
   const pre = list.filter((n) => n.title.toLocaleLowerCase().startsWith(lower));
   if (pre.length === 1) return pre[0]!;
-  const names = list.map((n) => `"${n.title}"`).join(", ") || "(nothing is wired to you)";
-  return pre.length > 1 || exact.length > 1 ? `"${query}" is ambiguous: ${names}` : `no wired node named "${query}". Wired: ${names}`;
+  const names = list.map((n) => `"${n.title}"`).join(", ") || `(no ${what} is wired to you)`;
+  return pre.length > 1 || exact.length > 1 ? `"${query}" is ambiguous: ${names}` : `no wired ${what} named "${query}". Wired: ${names}`;
 }
 
 export function where(nodeId: Id): { wsId: Id; doc: CanvasDoc } | null {
@@ -309,7 +309,7 @@ async function notesCmd(wsId: Id, me: Id, peers: CanvasNode[], rest: string[], s
     flushNotes();
     return ok(`created note "${name}"`, { id: node.id });
   }
-  const target = findPeer(notes, name ?? "");
+  const target = findPeer(notes, name ?? "", "note");
   if (typeof target === "string") return fail(name ? target : `usage: orch notes ${sub} <note>`);
   const d = useCanvas.getState().canvases[wsId]!.doc;
   const owner = edgeBetween(d, me, target.id) ?? Object.values(d.edges ?? {}).find((e) => (e.a === me || e.b === me) && d.nodes[e.a === me ? e.b : e.a]?.binder?.pages.includes(target.id));

@@ -52,8 +52,10 @@ export function makeRope(a: Pt, b: Pt, n = segmentsFor(a, b)): Rope {
 
 /** Comprimento total em repouso: um pouco maior que a distância, para a corda cair. */
 export function restLength(a: Pt, b: Pt, via?: Pt): number {
-  const d = via ? Math.hypot(via.x - a.x, via.y - a.y) + Math.hypot(b.x - via.x, b.y - via.y) : Math.hypot(b.x - a.x, b.y - a.y);
-  return d * 1.07 + 24;
+  // Folga: 7% + até 24 px (menos em trechos curtos, para não formar laço).
+  const slack = (d: number) => d * 1.07 + Math.min(24, d * 0.15);
+  if (!via) return slack(Math.hypot(b.x - a.x, b.y - a.y));
+  return slack(Math.hypot(via.x - a.x, via.y - a.y)) + slack(Math.hypot(b.x - via.x, b.y - via.y));
 }
 
 /**
@@ -62,7 +64,9 @@ export function restLength(a: Pt, b: Pt, via?: Pt): number {
  */
 export function stepRope(r: Rope, a: Pt, b: Pt, obstacles: Rect[], pin?: Pt): number {
   const { n, pos, prev } = r;
-  const mid = n >> 1;
+  // A partícula presa no tie fica na proporção certa: trecho curto até o tie = poucas partículas
+  // (senão sobraria corda de um lado e ela faria um laço).
+  const mid = pin ? pinIndex(n, a, b, pin) : n >> 1;
   const seg = restLength(a, b, pin) / (n - 1);
   let moved = 0;
   for (let i = 1; i < n - 1; i++) {
@@ -139,6 +143,12 @@ export function ropePoints(r: Rope): Pt[] {
   const out: Pt[] = [];
   for (let i = 0; i < r.n; i++) out.push({ x: r.pos[i * 2]!, y: r.pos[i * 2 + 1]! });
   return out;
+}
+
+export function pinIndex(n: number, a: Pt, b: Pt, pin: Pt): number {
+  const d1 = Math.hypot(pin.x - a.x, pin.y - a.y);
+  const d2 = Math.hypot(b.x - pin.x, b.y - pin.y);
+  return Math.max(1, Math.min(n - 2, Math.round(((n - 1) * d1) / (d1 + d2 || 1))));
 }
 
 /** Caminho suave pelas partículas (curvas quadráticas entre os pontos médios). */

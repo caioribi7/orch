@@ -41,23 +41,47 @@ SPEC, o passo foi dividido em duas rodadas.
   desligar nas preferências.
 
 ## 4a — esta rodada
-1. [ ] **Cabos**: modelo + física da corda + circuito, criar (ferramenta Conectar `C`, Ctrl+L
+1. [x] **Cabos**: modelo + física da corda + circuito, criar (ferramenta Conectar `C`, Ctrl+L
        com 2 nós), vários por nó, cortar com clique, cable ties (Alt + traço curto), popover de
        conexões, animação pontilhada nas mensagens, pular pelo cabo (Ctrl+Alt+→/←), encadear notas.
 2. [x] **ORCH Bridge** (Rust): servidor, tokens, bridge.json, repasse para a interface, testes.
-3. [ ] **CLI `orch`**: `list`, `ask`, `reply`, `send`, `notes` (ler/escrever/criar), `notify`,
+3. [x] **CLI `orch`**: `list`, `ask`, `reply`, `send`, `notes` (ler/escrever/criar), `notify`,
        `arrange`, `rename`/`color`, `help`; recuperação de conexão.
-4. [ ] **Skills** instaladas ao ligar; preferência para desligar.
-5. [ ] Testes, app nativo, docs e commits.
+4. [x] **Skills** instaladas ao ligar; preferência para desligar.
+5. [x] Testes, app nativo, docs e commits.
 
-### Andamento (2026-11-27)
-- Feito: ponte Rust (`orch-core/bridge.rs`, testada), CLI `crates/orch-cli` (só mensageiro: a
-  lógica dos comandos vai ficar no front), instalação do CLI em `~/.orch/bin` e da skill
-  (`skills.rs`), comandos `bridge_env`/`bridge_respond`/`bridge_status`/`skills_install`, e o
-  modelo `CanvasDoc.edges`/`ties` (as funções que remontam o doc já preservam os cabos).
-- Falta: `normalizeEdges` (soltar cabos órfãos, redirecionar página de binder), camada de cabos
-  (física/circuito, criar, cortar, ties, popover, pulso, pular), tratador de comandos do CLI no
-  front (`src/bridge/`), env da ponte no spawn do terminal, texto da skill, testes e app nativo.
+### Resultado do 4a (2026-11-27)
+- **Cabos**: corda com física (padrão) ou circuito (menu do canvas → Estilo dos cabos). A física
+  (`cables/physics.ts`) roda num laço `requestAnimationFrame` que escreve direto no SVG e para
+  quando as cordas assentam. Criar: ferramenta Conectar (C, arrastar de um nó a outro), Ctrl+L
+  (liga o 1º selecionado aos demais) ou "Conectar…" no menu do nó. Clicar no cabo corta (com
+  "Desfazer"); a área de clique tem ~12 px na tela em qualquer zoom. Alt + traço por cima de 2+
+  cordas cria um cable tie (arrastável; duplo clique desfaz). Selo com o nº de cabos no cabeçalho
+  → popover (ir até a outra ponta, × desliga). Ctrl+Alt+→/← anda pelos cabos (← volta pelo
+  caminho). Ctrl+Alt+N encadeia uma nota nova ligada, em espaço livre. Copiar/colar/duplicar
+  levam os cabos internos; nota que entra num binder passa o cabo para o binder.
+- **Ponte + CLI**: comandos `help`, `whoami`, `list`, `ask` (`--wait N`), `send`, `reply`,
+  `notes` (list/read/write/append/new, `-` lê stdin), `notify`, `rename`, `color`, `arrange`.
+  A lógica fica em `src/bridge/commands.ts` (o CLI só repassa). Mensagem vira colagem + Enter no
+  terminal de destino; terminal "shell" puro é recusado (a mensagem viraria comando) salvo
+  `--force`. Saída do CLI em inglês, como a skill (é lida por agentes).
+- **Skill `orch`** (`src/bridge/skill.ts`): gravada ao ligar um terminal, só em ~/.claude e
+  ~/.codex que já existem; opção no menu do canvas para desligar.
+- Correções achadas no teste: popover saía da tela; clique no cabo errava com zoom baixo; com cable
+  tie, o trecho curto sobrava corda e fazia laço (a partícula presa agora fica na proporção certa e
+  a folga é menor em trechos curtos).
+- Testes: 82 no front (+ cabos, física, tie, ponte) e 27 no Rust (+ HMAC/RFC 4231, token,
+  servidor, skill, cópia do CLI).
+- **Verificado no app nativo** (workspace temporário, apagado depois): a ponte subiu, os terminais
+  receberam token/porta/PATH, a skill foi gravada (numa home de teste via `ORCH_AGENT_HOME`), e por
+  HTTP — o mesmo protocolo do CLI — funcionaram whoami, list, notas (escrita aparece na nota),
+  regra de alcance (B não vê a nota de A), `ask --wait` + `reply` (resposta "pong" voltou), entrega
+  da mensagem no terminal B, `arrange`, token errado → 401 e pedido com `Origin` → 401.
+  Cabos, popover, cortar, circuito, tie, encadear e pular verificados no modo web.
+- **Não verificado: o executável `orch` rodando no terminal.** O Smart App Control do Windows desta
+  máquina bloqueia qualquer .exe novo sem assinatura (inclusive o de `target/debug`). Não
+  contornamos. Resolve com assinatura de código no empacotamento (passo 8), junto com incluir o
+  `orch-cli` no instalador (`externalBin`). Em Linux/macOS e em Windows sem SAC não há bloqueio.
 
 ## 4b — próxima rodada
 - **Lead**: checkbox, recrutar, reatribuir papel, dispensar, papéis, times mistos, auto-layout,

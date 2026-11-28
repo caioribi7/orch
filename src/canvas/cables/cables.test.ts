@@ -101,3 +101,18 @@ describe("física e geometria dos cabos", () => {
     expect(P.crossing({ x: 50, y: 5 }, { x: 50, y: 10 }, [{ x: 0, y: 0 }, { x: 100, y: 0 }])).toBeNull();
   });
 });
+
+describe("cable tie", () => {
+  it("prende a corda no ponto do tie, sem laço no trecho curto", () => {
+    const a = { x: 0, y: 0 };
+    const b = { x: 600, y: 0 };
+    const pin = { x: 60, y: 40 };
+    const rope = P.makeRope(a, b);
+    for (let i = 0; i < 400; i++) P.stepRope(rope, a, b, [], pin);
+    const pts = P.ropePoints(rope);
+    const k = P.pinIndex(rope.n, a, b, pin);
+    expect(pts[k]).toEqual(pin);
+    // trecho a→tie: nenhuma partícula se afasta muito do segmento
+    for (const p of pts.slice(0, k)) expect(Math.hypot(p.x - 30, p.y - 20)).toBeLessThan(80);
+  });
+});

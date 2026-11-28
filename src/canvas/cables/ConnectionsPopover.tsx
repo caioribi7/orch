@@ -45,7 +45,7 @@ export function ConnectionsPopover() {
       role="dialog"
       aria-label={t("cables.popover", { name: doc.nodes[open.id]?.title ?? "" })}
       className="fixed z-50 min-w-56 max-w-80 p-1 rounded-lg bg-surface border border-line shadow-[var(--orch-shadow)]"
-      style={{ left: open.x, top: open.y }}
+      style={{ left: Math.max(8, Math.min(open.x, window.innerWidth - 328)), top: Math.min(open.y, window.innerHeight - 48 - edges.length * 34) }}
       onPointerDown={(e) => e.stopPropagation()}
     >
       <div className="px-2 pt-1 pb-1.5 text-2xs font-semibold uppercase tracking-wide text-fg-3">{t("cables.connections", { count: edges.length })}</div>
