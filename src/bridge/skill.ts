@@ -89,6 +89,12 @@ orch routine add Tester --every 60 "Run the test suite and report failures"
 orch routine list
 \`\`\`
 
+## Portals (browser nodes)
+\`\`\`
+orch portal list
+orch portal open Preview localhost:5173   # show a page to the user
+\`\`\`
+
 ## Other
 \`\`\`
 orch notify "Build finished"        # desktop notification + attention dot

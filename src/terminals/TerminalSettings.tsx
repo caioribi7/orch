@@ -30,7 +30,7 @@ export function TerminalSettingsHost() {
 const ENVS: EnvKind[] = ["local", "wsl", "ssh", "docker"];
 const FONTS = ["JetBrains Mono", "Cascadia Code", "Cascadia Mono", "Fira Code", "Consolas", "Menlo", "SF Mono", "Hack", "Iosevka", "Source Code Pro", "Ubuntu Mono"];
 /** Campos que só valem num processo novo. */
-const PROCESS_KEYS: (keyof TerminalConfig)[] = ["command", "cwd", "env", "persist", "roleId", "lead", "prompt"];
+const PROCESS_KEYS: (keyof TerminalConfig)[] = ["command", "cwd", "env", "persist", "roleId", "lead", "prompt", "accountId"];
 
 const inputCls = "h-8 px-2.5 bg-bg border border-line rounded-md text-xs focus:border-signal focus:outline-none";
 
@@ -93,6 +93,7 @@ function TerminalSettings({ wsId, id }: { wsId: Id; id: Id }) {
   const ws = useApp((s) => s.workspaces.find((w) => w.id === wsId));
   const ui = useApp((s) => s.ui);
   const customRoles = useApp((s) => s.roles);
+  const accounts = useApp((s) => s.accounts);
   const imported = useThemes((s) => s.imported);
   const [cfg, setCfg] = useState<TerminalConfig | undefined>(node?.term);
   const [title, setTitle] = useState(node?.title ?? "");
@@ -250,6 +251,15 @@ function TerminalSettings({ wsId, id }: { wsId: Id; id: Id }) {
                 <option value="">{t("terminal.qs.noRole")}</option>
                 {allRoles(customRoles).map((r) => (
                   <option key={r.id} value={r.id}>{r.name}</option>
+                ))}
+              </select>
+            </label>
+            <label className="flex flex-col gap-1.5">
+              <span className="text-2xs uppercase tracking-wider text-fg-3">{t("settings.account")}</span>
+              <select value={cfg.accountId ?? ""} onChange={(e) => set({ accountId: e.target.value || undefined })} className={inputCls}>
+                <option value="">{t("settings.defaultAccount")}</option>
+                {(accounts ?? []).filter((a) => a.agent === cfg.preset).map((a) => (
+                  <option key={a.id} value={a.id}>{a.name}</option>
                 ))}
               </select>
             </label>

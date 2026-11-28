@@ -65,12 +65,14 @@ export const HELP = `orch — talk to the nodes wired to you on the ORCH canvas
   orch squad [list]                 squads in this workspace
   orch workspace list | orch hub list
   orch roles                        list roles
+  orch portal list | open <portal> <url> | url <portal>   wired browser nodes
+  orch account list                 CLI accounts and their usage
   orch room list                    Branch Rooms (isolated copies) of this workspace
   orch room status <working|blocked|review|done> [room]
   orch routine list                 scheduled prompts of this workspace
 
 Lead only (tick "Lead" on the terminal):
-  orch recruit <role> [--agent A] [--name N] [--task T] [--squad S]
+  orch recruit <role> [--agent A] [--account NAME] [--name N] [--task T] [--squad S]
   orch dismiss <agent>              remove a recruit you created
   orch role <agent> <role|none> [--prompt P]   reassign role (restarts, keeps place and cables)
   orch roles new <name> [--color #hex] [--agent A] <instructions|->
@@ -89,7 +91,7 @@ Peers: name (case-insensitive, unique prefix ok) or the number from "orch list".
 
 // ---------- parte pura ----------
 
-const VALUE_OPTS = new Set(["agent", "name", "task", "prompt", "color", "dir", "squad", "hub", "pr", "every"]);
+const VALUE_OPTS = new Set(["account", "agent", "name", "task", "prompt", "color", "dir", "squad", "hub", "pr", "every"]);
 
 /** Separa `--flag valor` dos argumentos posicionais. */
 export function parseArgs(argv: string[]): { pos: string[]; wait?: number; force: boolean; opt: Record<string, string> } {
@@ -466,8 +468,33 @@ export async function runCommand(me: Id, argv: string[], stdin?: string): Promis
       return routineCmd(wsId, isLead, peers, rest, opt, stdin);
 
     case "account":
-    case "accounts":
-      return fail("accounts are not in this ORCH version yet (planned for step 7)");
+    case "accounts": {
+      const accs = useApp.getState().accounts ?? [];
+      const { usageCounts } = await import("@/features/accounts");
+      return ok(
+        accs.map((a) => {
+          const u = usageCounts(a.usage);
+          return `${a.name} (${a.agent}) — ${u.h5}${a.limit5h ? `/${a.limit5h}` : ""} prompts in 5h, ${u.week}${a.limitWeek ? `/${a.limitWeek}` : ""} this week`;
+        }).join("\n") || "no accounts (add them in Settings → Accounts)",
+        accs.map(({ usage, ...a }) => ({ ...a, ...usageCounts(usage) })),
+      );
+    }
+
+    case "portal":
+    case "portals": {
+      const portals = peers.filter((n) => n.kind === "portal" && !n.ws);
+      const [sub = "list", who, url] = rest;
+      if (sub === "list") return ok(portals.map((n, i) => `${i + 1}. ${n.title} — ${n.portal?.url || "(empty)"}`).join("\n") || "no wired portals", portals.map((n) => ({ id: n.id, title: n.title, url: n.portal?.url ?? "" })));
+      const target = findPeer(portals, who ?? "", "portal");
+      if (typeof target === "string") return fail(target);
+      if (sub === "url") return ok(target.portal?.url || "(empty)");
+      if (sub === "open" && url) {
+        const { normalizeUrl, setPortal } = await import("@/features/PortalBody");
+        setPortal(wsId, target.id, { url: normalizeUrl(url) });
+        return ok(`${target.title} → ${normalizeUrl(url)}`);
+      }
+      return fail("usage: orch portal list | open <portal> <url> | url <portal>");
+    }
 
     default:
       return fail(`unknown command "${cmd}". Run: orch help`);
@@ -575,6 +602,7 @@ async function recruit(wsId: Id, me: Id, rest: string[], opt: Record<string, str
       roleId: role.id,
       recruitedBy: me,
       ...(task ? { task } : {}),
+      ...(opt.account ? { accountId: (useApp.getState().accounts ?? []).find((a) => a.agent === p.id && a.name.toLocaleLowerCase().startsWith(opt.account!.toLocaleLowerCase()))?.id } : {}),
     },
   };
   let doc = ops.addNode(c.doc, node);

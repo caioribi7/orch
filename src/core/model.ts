@@ -48,6 +48,8 @@ export interface CanvasNode {
   binder?: BinderConfig;
   /** kind = "squad": terminais agrupados como chat. Os membros ficam em `nodes`, fora de `order`. */
   squad?: SquadConfig;
+  /** kind = "portal": endereço e tamanho da tela. */
+  portal?: PortalConfig;
   /** kind = "fileTree": modo e abas do editor (o caminho raiz fica em `file.path`). */
   tree?: TreeConfig;
 }
@@ -179,6 +181,8 @@ export interface TerminalConfig {
   lead?: boolean;
   /** Recruta: id do Lead que o criou (o Lead só dispensa os próprios recrutas). */
   recruitedBy?: Id;
+  /** Conta do CLI (pasta de configuração própria). */
+  accountId?: Id;
   /** Instruções extras deste terminal, somadas às do papel. */
   prompt?: string;
   /** Tarefa inicial (vira o prompt inicial do CLI quando ele aceita). Usada só no 1º início. */
@@ -318,6 +322,32 @@ export interface UiPrefs {
   installSkills?: boolean;
   /** Agente preferido dos papéis prontos (os do usuário guardam em `Role.agent`). */
   roleAgents?: Record<string, string>;
+  /** Atalhos remapeados (id → teclas). */
+  shortcuts?: Record<string, string[]>;
+  /** Digest: assistente com LLM local (Ollama). */
+  digest?: { enabled: boolean; url: string; model: string; notifyOnFinish?: boolean };
+}
+
+/**
+ * Conta de um CLI de agente. O ORCH não guarda senha nem chave: cada conta é uma pasta de
+ * configuração própria (CLAUDE_CONFIG_DIR, CODEX_HOME…) e o login é feito no próprio CLI.
+ */
+export interface Account {
+  id: Id;
+  agent: string;
+  name: string;
+  dir: string;
+  /** Limites que o usuário quer acompanhar (prompts por 5 h e por semana). */
+  limit5h?: number;
+  limitWeek?: number;
+  /** Horários (ms) dos prompts enviados, só dos últimos 7 dias. */
+  usage?: number[];
+}
+
+/** Nó Portal: navegador embutido. */
+export interface PortalConfig {
+  url: string;
+  viewport?: "full" | "desktop" | "tablet" | "mobile";
 }
 
 /** Arquivo ~/.orch/state.json */
@@ -336,6 +366,7 @@ export interface AppStateFile {
   routines?: Routine[];
   /** "Abrir com": app lembrado por extensão. */
   openWith?: Record<string, string>;
+  accounts?: Account[];
 }
 
 /** Arquivo ~/.orch/workspaces/<id>/canvas.json */

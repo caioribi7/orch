@@ -17,6 +17,7 @@ import { NoteBody, NoteHeaderActions } from "@/notes/NoteBody";
 import { FileBody, TextBody } from "./bodies";
 import { FileTreeBody } from "@/code/FileTreeBody";
 import { RoutineBadge } from "@/features/Routines";
+import { PortalBody } from "@/features/PortalBody";
 import { BinderBody } from "./BinderBody";
 import { SquadBody } from "./SquadBody";
 import { DrawingView } from "./draw/DrawingView";
@@ -139,6 +140,8 @@ export const NodeView = memo(function NodeView({ wsId, id }: { wsId: Id; id: Id 
         <FileBody node={node} />
       ) : node.kind === "fileTree" ? (
         <FileTreeBody node={node} wsId={wsId} />
+      ) : node.kind === "portal" ? (
+        <PortalBody node={node} wsId={wsId} />
       ) : node.kind === "binder" ? (
         <BinderBody node={node} wsId={wsId} color={color} />
       ) : node.kind === "squad" ? (

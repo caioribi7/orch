@@ -48,6 +48,7 @@ export function toStateFile(s: AppStateFile): AppStateFile {
     prompts: s.prompts ?? [],
     routines: s.routines ?? [],
     openWith: s.openWith ?? {},
+    accounts: s.accounts ?? [],
   };
 }
 

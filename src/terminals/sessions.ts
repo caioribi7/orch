@@ -16,6 +16,7 @@ import { WebglAddon } from "@xterm/addon-webgl";
 import "@xterm/xterm/css/xterm.css";
 import { create } from "zustand";
 import i18n from "@/core/i18n";
+import { accountEnv, recordUsage } from "@/features/accounts";
 import type { CanvasNode, Id, TerminalConfig } from "@/core/model";
 import { isTauri, storageRoot, writeText } from "@/core/storage";
 import { toast } from "@/design/ui/Toast";
@@ -155,6 +156,7 @@ function create_(id: Id, wsId: Id, cfg: TerminalConfig): Session {
   term.onData((data) => {
     if (data.includes("\r")) {
       s.attention.submit(Date.now());
+  recordUsage(s.wsId, s.id);
       scheduleQuiet(s);
     }
     markSeen(s);
@@ -306,6 +308,7 @@ async function spawnOptions(s: Session, cfg: TerminalConfig) {
     env.push(["ORCH_ROLE", role?.name ?? (cfg.lead ? "Lead" : "")], ["ORCH_ROLE_FILE", roleFile]);
   }
   if (cfg.lead) env.push(["ORCH_LEAD", "1"]);
+  env.push(...accountEnv(cfg.accountId));
   const shell = await defaultShell();
   s.posix = cfg.env.kind !== "local" || !isPwsh(shell);
   const l = buildLaunch(cfg, { id: s.id, shell, isWindows: isWindowsHost, cwd, roleFile });
@@ -339,6 +342,7 @@ async function spawn(s: Session, cfg: TerminalConfig) {
         s.pendingCommand = "";
         window.setTimeout(() => {
           s.attention.submit(Date.now());
+  recordUsage(s.wsId, s.id);
           void invoke("pty_write", { id: s.id, data: `${cmd}\r` });
         }, 350);
       }
@@ -656,6 +660,7 @@ export function typeIntoTerminal(id: Id, text: string): boolean {
   // Tira marcadores de colagem do próprio texto (senão ele "fecharia" a colagem antes da hora).
   const clean = text.split("\x1b[200~").join("").split("\x1b[201~").join("").replace(/\r?\n/g, "\r");
   s.attention.submit(Date.now());
+  recordUsage(s.wsId, s.id);
   scheduleQuiet(s);
   void invoke("pty_write", { id, data: `\x1b[200~${clean}\x1b[201~` }).then(() =>
     window.setTimeout(() => void invoke("pty_write", { id, data: "\r" }).catch(() => {}), 150),

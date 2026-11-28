@@ -105,6 +105,7 @@ export function migrateState(raw: unknown): AppStateFile {
     ...(Array.isArray(r.prompts) ? { prompts: r.prompts.filter((x) => x && typeof x.id === "string" && typeof x.text === "string") } : {}),
     ...(Array.isArray(r.routines) ? { routines: r.routines.filter((x) => x && typeof x.id === "string" && typeof x.node === "string") } : {}),
     ...(r.openWith && typeof r.openWith === "object" ? { openWith: r.openWith } : {}),
+    ...(Array.isArray(r.accounts) ? { accounts: r.accounts.filter((x) => x && typeof x.id === "string" && typeof x.dir === "string") } : {}),
   };
 }
 

@@ -82,7 +82,8 @@ export async function startPersistence(): Promise<void> {
       s.roles !== prev.roles ||
       s.prompts !== prev.prompts ||
       s.routines !== prev.routines ||
-      s.openWith !== prev.openWith
+      s.openWith !== prev.openWith ||
+      s.accounts !== prev.accounts
     )
       saveState();
   });
