@@ -114,6 +114,18 @@ function General() {
       <Row label={t("settings.minimap")}>
         <Toggle label={t("settings.minimap")} on={ui.minimapVisible} onChange={(v) => setUi({ minimapVisible: v })} />
       </Row>
+      <Row label={t("settings.editor")} hint={t("settings.editorHint")}>
+        <input className={inp} value={ui.editor ?? ""} placeholder="code" onChange={(e) => setUi({ editor: e.target.value })} aria-label={t("settings.editor")} />
+      </Row>
+      <Row label={t("settings.confirmClose")}>
+        <Toggle label={t("settings.confirmClose")} on={ui.confirmClose !== false} onChange={(v) => setUi({ confirmClose: v })} />
+      </Row>
+      <Row label={t("settings.autoBackup")}>
+        <Toggle label={t("settings.autoBackup")} on={ui.autoBackup !== false} onChange={(v) => setUi({ autoBackup: v })} />
+      </Row>
+      <Row label={t("settings.computerUse")} hint={t("settings.computerUseHint")}>
+        <Toggle label={t("settings.computerUse")} on={!!ui.computerUse} onChange={(v) => setUi({ computerUse: v })} />
+      </Row>
     </div>
   );
 }
@@ -278,6 +290,15 @@ export async function createBackup(): Promise<string> {
   const all = (await listDir(join(root, "backups"))).filter((e) => e.dir).sort((a, b) => a.name.localeCompare(b.name));
   for (const old of all.slice(0, Math.max(0, all.length - BACKUP_KEEP))) await fileOp("remove", old.path).catch(() => {});
   return dir;
+}
+
+/** Backup automático: um por hora enquanto o app está aberto (desligável em Geral). */
+export function startAutoBackup() {
+  if (!isTauri) return;
+  const id = window.setInterval(() => {
+    if (useApp.getState().ui.autoBackup !== false) void createBackup().catch(() => {});
+  }, 3600_000);
+  return () => window.clearInterval(id);
 }
 
 function Backup() {
