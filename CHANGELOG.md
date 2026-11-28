@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.1.0 (em andamento)
+- Portal com navegador real (Chrome/Edge headless via CDP): perfil isolado e persistente,
+  screenshot, inspetor, user-agent, Design Mode e automação pelo agente (`orch portal click/type/…`).
+- Dispositivos no portal: emulador Android, celular por USB (adb) e Simulador iOS (`orch device …`).
+- Computer Use (desligado por padrão): aprovação por agente e app, fila por app, Parar tudo e Esc 3×.
+- Árvore de arquivos: Quick Look (Espaço), ordenar/fixar/mover, busca fuzzy, varredura em segundo
+  plano, conflitos (nosso/deles), detalhes de commit, desfazer commit, citar bloco do diff.
+- Editor com multi-cursor. Rooms com copy-on-write, branch existente, renomear, provedores customizados
+  e "pedir ao agente para atender o review".
+- Chat com respostas clicáveis, cards de arquivo, badge de não lidas e `orch chat`. Composer cola
+  imagens e aceita arquivos. Blueprints da seleção, com busca, renomear e atualizar.
+- Command Bar com ações por tipo de nó e "Abrir no editor". Digest resume notas e escreve na nota Digest.
+- Trava de auto-scroll do terminal (Ctrl+Alt+L), Ctrl+Shift+clique abre link num portal.
+- Backup automático a cada hora, confirmação ao fechar e `orch presets|blueprint|debug`.
+
 ## 1.0.0
 Primeira versão completa, construída em 8 passos (ver `docs/ROADMAP.md`).
 

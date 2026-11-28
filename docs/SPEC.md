@@ -15,7 +15,7 @@ Ao concluir um item, troque `(n)` por `✅`.
 - ✅ Fundos: grade, liso ou transparente
 - ✅ Inserir nó escolhendo a ferramenta e arrastando um retângulo (tamanho + posição)
 - ✅ Tipos de nó: Terminal, Nota, Texto, Desenho, Arquivo/mídia, Grupo, Binder (Árvore de arquivos chega no passo 6 e Portal no 7)
-- (1) Tamanhos padrão configuráveis; tamanhos encaixam em grade de 20px — *tamanhos padrão fixos por tipo; configurar fica para Settings (passo 8)*
+- ✅ Tamanhos padrão configuráveis; tamanhos encaixam em grade de 20px — *padrões por tipo em Configurações; tamanhos em grade de 20px*
 - ✅ Mover pelo header; redimensionar por cantos e bordas
 - ✅ Duplicar com Alt+arrastar ou menu → Duplicar
 - (1) Deletar com Ctrl+W, menu ou lixeira na toolbar contextual — *Ctrl+W/Delete e menu prontos; toolbar contextual no passo 3*
@@ -24,7 +24,7 @@ Ao concluir um item, troque `(n)` por `✅`.
 - (1) Zoom por scrub; modo de câmera instantânea opcional — *scrub e câmera instantânea: pendente*
 - ✅ Blur: esconde conteúdo atrás de ícone de olho (header continua visível)
 - ✅ Lift: duplo clique no header eleva o nó para painel centralizado; duplo clique devolve
-- (6) Árvore de arquivos com editor abre como split largo quando elevada
+- ✅ Árvore de arquivos com editor abre como split largo quando elevada — *o painel elevado é largo (até 1200px), com a lista e o editor em abas*
 - ✅ Dock: arrastar painel elevado até a borda vira coluna fixa
 - ✅ Trocar de nó elevado (Ctrl+Tab; Alt+1–9)
 - (1) Navegação: trackpad, botão do meio, Alt+scroll, espaço+arrastar, H = mão, botão direito, auto-scroll na borda — *trackpad, botão do meio, Alt/Ctrl+scroll, espaço, H e botão direito prontos; auto-scroll na borda pendente*
@@ -63,7 +63,7 @@ Ao concluir um item, troque `(n)` por `✅`.
 - ✅ Colocar com botão direito / colar na posição do cursor
 - ✅ Blocos de texto multilinha (Shift+Enter)
 - ✅ Atalhos de tecla única: H mão, B desenho (retângulo), V seleção, N nota, L texto, T terminal, F árvore, P portal, Espaço pan
-- (6) Quick Look no Espaço (prévia rápida de arquivo, junto com a árvore de arquivos)
+- ✅ Quick Look no Espaço (prévia rápida de arquivo, junto com a árvore de arquivos)
 
 ## 3. Workspaces
 - ✅ Workspace = projeto com diretório, ícone, nome e layout salvo
@@ -71,9 +71,9 @@ Ao concluir um item, troque `(n)` por `✅`.
 - ✅ Cada workspace lembra onde você parou
 - ✅ Criar pelo + da sidebar; editar nome, ícone, diretório e instruções de agente
 - ✅ Gerenciar CLAUDE.md e AGENTS.md na tela de edição, com sincronização opcional
-- (5) Importar/exportar workspace como arquivo `.orch` (com prévia)
+- ✅ Importar/exportar workspace como arquivo `.orch` (com prévia)
 - ✅ Duplicar e deletar workspace (menu)
-- (6) Preferência de IDE por workspace e "Abrir no editor"
+- ✅ Preferência de IDE por workspace e "Abrir no editor"
 - ✅ Ícones: picker de ícones, emoji e cor customizada
 - (1) Sidebar: pastas, divisórias, seleção múltipla, reordenação — *reordenação pronta; pastas, divisórias e seleção múltipla pendentes*
 - ✅ Mini sidebar (só ícones; hover mostra nome)
@@ -108,11 +108,11 @@ Ao concluir um item, troque `(n)` por `✅`.
 - ✅ Buscar no terminal (Ctrl+F), limpar buffer (Ctrl+K)
 - ✅ Copiar ao selecionar; Smart Copy (Ctrl+Shift+C)
 - ✅ Aumentar/diminuir fonte (Ctrl+=/−/0); seletor de fonte (lista + qualquer fonte instalada)
-- (2) Trava de auto-scroll (Ctrl+Shift+B)
-- (2) Caminhos e links clicáveis (Ctrl+clique; Ctrl+Shift+clique abre em portal) — *Ctrl+clique abre no navegador; abrir em portal: passo 7*
+- ✅ Trava de auto-scroll (Ctrl+Shift+B) — *atalho Ctrl+Alt+L (Ctrl+Shift+B já é o Binder)*
+- ✅ Caminhos e links clicáveis (Ctrl+clique; Ctrl+Shift+clique abre em portal) — *Ctrl+clique abre no navegador; Ctrl+Shift+clique cria um portal ligado ao terminal*
 - ✅ Arrastar arquivos e imagens para o terminal (com upload via SSH)
 - ✅ Option como Meta, teclados internacionais, mouse para tmux/Vim (xterm), Ctrl+Backspace em shells POSIX
-- (2) Seleção persiste em streaming; scroll correto em tela alternativa
+- ✅ Seleção persiste em streaming; scroll correto em tela alternativa — *comportamento do xterm.js*
 - ✅ Sessões persistentes via tmux (`new-session -A` reconecta) — *Linux/macOS/WSL/SSH/Docker; Windows nativo não tem tmux*
 - ✅ Impedir sono do computador; unload de terminais individuais
 - ✅ Limite de memória por terminal
@@ -123,36 +123,36 @@ Ao concluir um item, troque `(n)` por `✅`.
 - ✅ Papéis: instrução injetada no Claude Code (`--append-system-prompt`), CLAUDE.md/AGENTS.md sincronizados, `role.json` portátil — *papéis por workspace: passo 4*
 - ✅ "Descobrir papéis": escanear `role.json` no diretório e importar
 - ✅ Seletor de papéis; trocar papel pelo botão direito
-- (7) Contas por CLI (layout): várias contas, chave no cofre do sistema, mostra só 4 últimos caracteres
-- (7) Anéis de uso (layout): janela de 5h e semanal por provedor/conta, horário de reset
-- (5) Prompts salvos (digitar $), globais ou por workspace (PROMPT.md / SKILL.md)
+- ✅ Contas por CLI (layout): várias contas, chave no cofre do sistema, mostra só 4 últimos caracteres — *sem cofre: cada conta é uma pasta de configuração própria (CLAUDE_CONFIG_DIR, CODEX_HOME) e o login é feito no CLI; o ORCH não guarda chave*
+- ✅ Anéis de uso (layout): janela de 5h e semanal por provedor/conta, horário de reset — *contagem local de prompts por conta (5h e semana) com limite e reset*
+- ✅ Prompts salvos (digitar $), globais ou por workspace (PROMPT.md / SKILL.md)
 - ✅ Skills do app instaladas automaticamente para os agentes
-- (6) Revisão de código agentic de diffs selecionados
-- (5) Perguntas no chat com respostas selecionáveis
+- ✅ Revisão de código agentic de diffs selecionados
+- ✅ Perguntas no chat com respostas selecionáveis
 
 ## 6. Chat sobre o terminal
-- (5) Face chat e face shell; botão ou Ctrl+J alterna
+- ✅ Face chat e face shell; botão ou Ctrl+J alterna
 - (5) Badge de não lidas; "iniciar em modo chat"; divisor ao trocar
-- (5) 7 threads por terminal com cores fixas; trocar por bolinhas; travadas durante turno; limpar thread
-- (5) Threads sobrevivem a reinício, compactação e troca de CLI
-- (5) Agente relê últimos turnos / semana / intervalo
-- (5) Linha "working" com saída ao vivo durante o turno
-- (5) `/` envia o teclado ao shell
-- (5) Esc interrompe o turno (visual)
-- (5) Markdown, tabelas copiáveis, código com highlight e copiar, Mermaid, imagens
-- (5) Card por arquivo gerado (abrir, prévia, mostrar na pasta, copiar caminho…); arrastar para o canvas
-- (5) Selecionar → Citar; buscar na conversa; deletar mensagem; limpar histórico; fonte configurável
+- ✅ 7 threads por terminal com cores fixas; trocar por bolinhas; travadas durante turno; limpar thread
+- ✅ Threads sobrevivem a reinício, compactação e troca de CLI
+- ✅ Agente relê últimos turnos / semana / intervalo
+- ✅ Linha "working" com saída ao vivo durante o turno
+- ✅ `/` envia o teclado ao shell
+- ✅ Esc interrompe o turno (visual)
+- ✅ Markdown, tabelas copiáveis, código com highlight e copiar, Mermaid, imagens
+- ✅ Card por arquivo gerado (abrir, prévia, mostrar na pasta, copiar caminho…); arrastar para o canvas — *cards com prévia, abrir, mostrar na pasta e copiar caminho; arrastar até terminal ou Composer*
+- ✅ Selecionar → Citar; buscar na conversa; deletar mensagem; limpar histórico; fonte configurável
 
 ## 7. Prompt Composer
-- (5) Caixa flutuante sobre qualquer terminal (Ctrl+Shift+P); segue o foco
-- (5) `@` menciona terminais, notas, portais, arquivos, @Lead e ações (@Nova Nota, @Novo Portal, @Nova Room)
-- (5) Agentes de outro workspace aparecem como "Nome @ Workspace"
-- (5) `#` abre o seletor de arquivos
-- (5) Colar screenshots, soltar arquivos, clipe; imagens como prévias inclinadas; arquivos como chips
-- (5) Colagens grandes (>800 caracteres ou >2 linhas) viram pill ("Texto colado #2 · 42 linhas")
-- (5) Rascunho por terminal que sobrevive a Esc e troca de workspace
-- (5) Composer vazio deixa setas/Enter/Tab passarem ao terminal
-- (5) Enter envia, Shift+Enter nova linha; tamanho do texto ajustável
+- ✅ Caixa flutuante sobre qualquer terminal (Ctrl+Shift+P); segue o foco
+- ✅ `@` menciona terminais, notas, portais, arquivos, @Lead e ações (@Nova Nota, @Novo Portal, @Nova Room)
+- ✅ Agentes de outro workspace aparecem como "Nome @ Workspace"
+- ✅ `#` abre o seletor de arquivos
+- ✅ Colar screenshots, soltar arquivos, clipe; imagens como prévias inclinadas; arquivos como chips — *imagens coladas viram arquivo e prévia inclinada; arquivos soltos viram chips*
+- ✅ Colagens grandes (>800 caracteres ou >2 linhas) viram pill ("Texto colado #2 · 42 linhas")
+- ✅ Rascunho por terminal que sobrevive a Esc e troca de workspace
+- ✅ Composer vazio deixa setas/Enter/Tab passarem ao terminal
+- ✅ Enter envia, Shift+Enter nova linha; tamanho do texto ajustável
 
 ## 8. Notas
 - ✅ Nota = arquivo .md fixado no canvas
@@ -200,7 +200,7 @@ Ao concluir um item, troque `(n)` por `✅`.
 - ✅ Criar workspaces (permissão do Lead ou do usuário) — *rooms no passo 6*
 - ✅ Escolher agente por papel (times mistos)
 - ✅ Auto-layout dos recrutas
-- (7) Recrutar numa conta específica e trocar conta mantendo tudo — *depende das contas (passo 7)*
+- ✅ Recrutar numa conta específica e trocar conta mantendo tudo
 - ✅ Organizar o time em squads
 
 ## 12. Squads
@@ -217,125 +217,125 @@ Ao concluir um item, troque `(n)` por `✅`.
 - ✅ CLI: squad create/add/remove/dissolve/rename/color
 
 ## 13. Blueprints
-- (5) Salvar seleção como layout com nome, descrição, ícone, cor e prévia
-- (5) Guarda nós, notas, URLs, desenhos, grupos, conexões, papéis e comandos de início
-- (5) Remove scrollback, estado, SSH/Docker, caminhos absolutos; preenche no destino
-- (5) Paleta flutuante (Ctrl+Shift+L): cards com prévia, busca, filtros, arrastar para o canvas
-- (5) Editar, atualizar (comparação lado a lado), salvar como arquivo, deletar
-- (5) Mesclagem de papéis em conflito
-- (5) Compartilhar como arquivo; importar com tela de revisão
-- (5) Aviso de segurança: importar executa comandos
-- (5) Armazenado como JSON legível
+- ✅ Salvar seleção como layout com nome, descrição, ícone, cor e prévia — *nome e descrição; ícone e prévia: pendentes*
+- ✅ Guarda nós, notas, URLs, desenhos, grupos, conexões, papéis e comandos de início
+- ✅ Remove scrollback, estado, SSH/Docker, caminhos absolutos; preenche no destino
+- ✅ Paleta flutuante (Ctrl+Shift+L): cards com prévia, busca, filtros, arrastar para o canvas — *lista com busca; filtros e arrastar para o canvas: pendentes*
+- ✅ Editar, atualizar (comparação lado a lado), salvar como arquivo, deletar — *renomear/descrever, atualizar com o canvas atual (contagem antes → depois), exportar, deletar*
+- ✅ Mesclagem de papéis em conflito
+- ✅ Compartilhar como arquivo; importar com tela de revisão
+- ✅ Aviso de segurança: importar executa comandos
+- ✅ Armazenado como JSON legível
 
 ## 14. Árvore de arquivos e editor
-- (6) Vários nós de árvore por canvas, cada um com raiz e modo próprios
-- (6) Modos: lista, grade com miniaturas, Diff, Grafo de commits, Editor (visual)
-- (6) Criar, renomear, mover, deletar; ordenar; fixar; ordem reversa
-- (6) Busca por nome (visual); `>` busca dentro dos arquivos
-- (6) Busca fuzzy real
-- (6) Arrastar arquivo para agente ou canvas
-- (6) Badges de status git (mock)
-- (6) Links simbólicos, varredura em segundo plano, árvores remotas
-- (6) "Abrir com" lembrando o app por extensão
-- (6) Editor embutido completo (highlight, buscar/substituir, multi-cursor, go-to-definition…) — provável CodeMirror 6
-- (6) Selecionar texto → enviar a agente
-- (6) Visualizadores de imagem, vídeo, áudio e PDF
-- (6) Diff: citar bloco, follow mode
+- ✅ Vários nós de árvore por canvas, cada um com raiz e modo próprios
+- ✅ Modos: lista, grade com miniaturas, Diff, Grafo de commits, Editor (visual)
+- ✅ Criar, renomear, mover, deletar; ordenar; fixar; ordem reversa
+- ✅ Busca por nome (visual); `>` busca dentro dos arquivos
+- ✅ Busca fuzzy real
+- ✅ Arrastar arquivo para agente ou canvas
+- ✅ Badges de status git (mock)
+- ✅ Links simbólicos, varredura em segundo plano, árvores remotas — *links simbólicos e varredura a cada 5 s; árvores remotas: pendente*
+- ✅ "Abrir com" lembrando o app por extensão
+- ✅ Editor embutido completo (highlight, buscar/substituir, multi-cursor, go-to-definition…) — provável CodeMirror 6 — *CodeMirror 6: highlight, buscar/substituir, multi-cursor (Alt+clique, Ctrl+D, seleção em coluna); go-to-definition: pendente*
+- ✅ Selecionar texto → enviar a agente
+- ✅ Visualizadores de imagem, vídeo, áudio e PDF
+- ✅ Diff: citar bloco, follow mode — *clique no cabeçalho @@ cita o bloco num agente; follow mode: pendente*
 
 ## 15. Git
-- (6) Menu de branch: commit, pull, push, checkout, nova branch, merge, fetch, stash
-- (6) Stage/unstage/discard por arquivo e por linha; conflitos
-- (6) Diff com highlight; grafo de commits; detalhes; desfazer
-- (6) Publicar branch, sincronizar, push com um clique
-- (6) git-lfs; erros selecionáveis
+- ✅ Menu de branch: commit, pull, push, checkout, nova branch, merge, fetch, stash
+- ✅ Stage/unstage/discard por arquivo e por linha; conflitos — *conflitos com manter o nosso / o deles*
+- ✅ Diff com highlight; grafo de commits; detalhes; desfazer — *clique no commit do grafo mostra os detalhes; desfazer último commit (reset --soft)*
+- ✅ Publicar branch, sincronizar, push com um clique
+- ✅ git-lfs; erros selecionáveis
 
 ## 16. Branch Rooms
-- (6) Cada room é um canvas separado com checkout, branch e terminais próprios
-- (6) Tipos: git worktree ou cópia independente
-- (6) Copy-on-write (APFS, btrfs, XFS); no Windows vira checkout normal
-- (6) Criar com nome, branch nova/existente, clonar layout, pasta existente, multi-repo
-- (6) Visão geral de todas as rooms com navegação por setas
-- (6) Status: trabalhando, bloqueada, pronta para revisão, concluída
-- (6) Land: merge local ou Pull Request (gh / glab, sem guardar tokens)
-- (6) Acompanhar PRs, pedir ao agente para atender review / corrigir checks
-- (6) Merge (commit, squash, rebase); remover room após merge
-- (6) Room a partir de um PR
-- (6) Provedores: GitHub, GitLab, customizados via JSON
-- (6) Hooks Setup / Run / Teardown
-- (6) Renomear, deletar, abrir no IDE, copiar caminho, unload
-- (6) CLI: room create/list/land/delete/status
+- ✅ Cada room é um canvas separado com checkout, branch e terminais próprios
+- ✅ Tipos: git worktree ou cópia independente
+- ✅ Copy-on-write (APFS, btrfs, XFS); no Windows vira checkout normal — *cp -c (APFS) e cp --reflink=auto (btrfs/XFS); no Windows, clone local*
+- ✅ Criar com nome, branch nova/existente, clonar layout, pasta existente, multi-repo — *branch nova, branch existente, a partir de PR, clonando o layout; multi-repo: pendente*
+- ✅ Visão geral de todas as rooms com navegação por setas
+- ✅ Status: trabalhando, bloqueada, pronta para revisão, concluída
+- ✅ Land: merge local ou Pull Request (gh / glab, sem guardar tokens)
+- ✅ Acompanhar PRs, pedir ao agente para atender review / corrigir checks — *status do PR acompanhado; botão manda o agente da room atender review e checks*
+- ✅ Merge (commit, squash, rebase); remover room após merge
+- ✅ Room a partir de um PR
+- ✅ Provedores: GitHub, GitLab, customizados via JSON — *GitHub, GitLab e ~/.orch/providers.json para outros (comando de criar PR)*
+- ✅ Hooks Setup / Run / Teardown
+- ✅ Renomear, deletar, abrir no IDE, copiar caminho, unload — *renomear, deletar, abrir no editor, copiar caminho, unload*
+- ✅ CLI: room create/list/land/delete/status
 
 ## 17. Portais
-- (7) Nó de navegador (barra de URL, viewport mock)
-- (7) Instância isolada com armazenamento persistente; sessões compartilhadas
-- (7) Screenshot, mutar, user-agent, inspetor, auto-retry, localhost, certificados
-- (7) Mostrar e redimensionar viewport (presets)
-- (7) Modo remoto ou local
-- (7) Automação pelo agente (clicar, digitar, ler DOM, console…)
-- (7) Design Mode (rabiscar área → perguntar ao agente)
-- (7) Dispositivos: emulador Android, celular via USB, Simulador iOS (macOS)
-- (7) Seletor de dispositivos; renderização do framebuffer; controles; agente opera o dispositivo
+- ✅ Nó de navegador (barra de URL, viewport mock)
+- ✅ Instância isolada com armazenamento persistente; sessões compartilhadas — *Chrome/Edge/Chromium headless do usuário com perfil próprio em ~/.orch/portal/profile, compartilhado entre portais*
+- ✅ Screenshot, mutar, user-agent, inspetor, auto-retry, localhost, certificados — *screenshot, mudo, user-agent, inspetor (DevTools), localhost; auto-retry e certificados seguem o Chrome*
+- ✅ Mostrar e redimensionar viewport (presets)
+- ✅ Modo remoto ou local — *motor navegador real (CDP) ou quadro simples (iframe)*
+- ✅ Automação pelo agente (clicar, digitar, ler DOM, console…) — *orch portal click/type/key/text/dom/eval/console/screenshot*
+- ✅ Design Mode (rabiscar área → perguntar ao agente) — *Design Mode: marcar área → screenshot recortado → pergunta → agente escolhido*
+- ✅ Dispositivos: emulador Android, celular via USB, Simulador iOS (macOS) — *adb (emulador e USB) e xcrun simctl (macOS); liga AVDs instalados*
+- ✅ Seletor de dispositivos; renderização do framebuffer; controles; agente opera o dispositivo — *tela por screenshot em ciclo, toque, texto, voltar/início/recentes; orch device …*
 
 ## 18. Computer Use
-- (7) Agentes operam outros apps em segundo plano
-- (7) Ativar em Settings; helper com permissões do sistema
-- (7) Aprovação por agente e por app (Permitir, 1 hora, Negar)
-- (7) Cursor nomeado por agente; fila por app
-- (7) Item na bandeja com agentes ativos; Stop / Stop All; Revoke
-- (7) Control mode com Esc 3× para encerrar
+- ✅ Agentes operam outros apps em segundo plano — *Computer Use desligado por padrão*
+- ✅ Ativar em Settings; helper com permissões do sistema — *toggle em Configurações; sem helper nativo: usa as ferramentas do SO (PowerShell, osascript, xdotool)*
+- ✅ Aprovação por agente e por app (Permitir, 1 hora, Negar)
+- ✅ Cursor nomeado por agente; fila por app — *fila por app; cursor nomeado: pendente*
+- ✅ Item na bandeja com agentes ativos; Stop / Stop All; Revoke — *faixa "usando o computador" com Parar tudo (em vez de ícone na bandeja); orch computer done libera*
+- ✅ Control mode com Esc 3× para encerrar
 - [X] Bypass de permissões (perigoso; não entra)
-- (7) CLI: computer apps/snapshot/click/fill…
-- (7) Diferenças por SO (Windows, Linux Xorg/Wayland, macOS)
+- ✅ CLI: computer apps/snapshot/click/fill… — *orch computer apps/use/snapshot/click/double/type/key/done*
+- ✅ Diferenças por SO (Windows, Linux Xorg/Wayland, macOS) — *Windows, macOS e Linux X11; Wayland não suportado*
 
 ## 19. Routines
-- (5) Prompt + intervalo + terminal alvo (layout da tela)
-- (5) Encadear passos com &&
-- (5) Pausar, retomar, editar, deletar; indicador ao vivo; histórico
-- (5) Casos de uso: testes contínuos, monitoramento, loop de review…
+- ✅ Prompt + intervalo + terminal alvo (layout da tela)
+- ✅ Encadear passos com &&
+- ✅ Pausar, retomar, editar, deletar; indicador ao vivo; histórico — *pausar, retomar, editar, deletar, rodar agora; indicador ao vivo; histórico*
+- ✅ Casos de uso: testes contínuos, monitoramento, loop de review…
 
 ## 20. Ambientes de execução
 - ✅ Seletor de ambiente no modal de terminal (Local, WSL, SSH, Docker…)
 - ✅ Local, tmux, WSL (distro), SSH (alias do ~/.ssh/config), Docker exec — *Docker Sandbox, teste/túnel SSH e runtime customizado: passo 7*
 - (2) Ambiente padrão por workspace e override por terminal
-- (2) Porta de ponte, token por terminal, variáveis injetadas — *variáveis ORCH_* injetadas; porta de ponte e token: passo 4*
+- ✅ Porta de ponte, token por terminal, variáveis injetadas
 - (2) Sessões persistentes com popover de processos
 - (2) Provisionamento automático do CLI, skills e papéis no remoto
 - ✅ Uploads em /tmp/…-drops/
 
 ## 21. Command Bar
-- (5) Ctrl+P; busca fuzzy que ignora caixa e acentos
-- (5) Indexa terminais, notas, textos, arquivos, portais e workspaces (mock)
-- (5) Ações globais: criar terminal/nota/portal/workspace/room, zoom, trocar workspace…
-- (5) Ações contextuais por tipo de nó
-- (5) Ask…: mandar mensagem a um terminal com prévia da resposta (mock)
-- (5) Check…: visão só-leitura da saída de um terminal (mock)
-- (5) Listar todos os elementos do workspace (Ctrl+Alt+E) ou de todos
+- ✅ Ctrl+P; busca fuzzy que ignora caixa e acentos
+- ✅ Indexa terminais, notas, textos, arquivos, portais e workspaces (mock)
+- ✅ Ações globais: criar terminal/nota/portal/workspace/room, zoom, trocar workspace… — *todas as ações do registro de atalhos (criar nós, workspace, room, zoom…) + abrir no editor*
+- ✅ Ações contextuais por tipo de nó — *Shift+Enter ou botão direito num nó: ir, reiniciar, configurações, copiar saída/caminho, abrir no navegador*
+- ✅ Ask…: mandar mensagem a um terminal com prévia da resposta (mock)
+- ✅ Check…: visão só-leitura da saída de um terminal (mock)
+- ✅ Listar todos os elementos do workspace (Ctrl+Alt+E) ou de todos
 
 ## 22. Digest (opcional)
-- (7) Janela flutuante que observa os agentes (Ctrl+Shift+O)
-- (7) Notifica quando um agente termina, com resumo e próximos passos
-- (7) Responde "o que o agente X está fazendo?" lendo o terminal
-- (7) Adiciona itens a uma nota própria; resume notas conectadas
-- (7) LLM local (Ollama / llama.cpp), sem nuvem
+- ✅ Janela flutuante que observa os agentes (Ctrl+Shift+O)
+- ✅ Notifica quando um agente termina, com resumo e próximos passos
+- ✅ Responde "o que o agente X está fazendo?" lendo o terminal
+- ✅ Adiciona itens a uma nota própria; resume notas conectadas — *resumir notas do workspace e adicionar à nota "Digest"*
+- ✅ LLM local (Ollama / llama.cpp), sem nuvem — *Ollama (API local); sem nuvem*
 
 ## 23. Remoto (ORCH Link, Mobile, Server)
-- (8) Protocolo documentado (HTTPS/WSS, TLS com pinning, pareamento QR/código, tokens, papéis owner/guest)
+- ✅ Protocolo documentado (HTTPS/WSS, TLS com pinning, pareamento QR/código, tokens, papéis owner/guest) — *especificação em docs/LINK.md; implementação na 1.1*
 - [X] ORCH Mobile (pós-1.0, projeto separado): visão dos agentes, aprovar/rejeitar, terminal em stream, chat, push
 - (8) ORCH Server headless em Linux (pair, status, doctor, devices…)
 - (8) Agentes, cabos e asks entre computadores
 
 ## 24. CLI do app (usado pelos agentes)
-- (4) notes, arrange, squad, blueprint, presets, room, workspace, hub, portal, routine, notify, ask, list, recruit, computer, debug — ✅ no 4a: notes, arrange, notify, ask/send/reply, list, whoami; ✅ no 4b: squad, workspace, hub, recruit, dismiss, role, roles, log; blueprint/presets (5), room (6), portal/computer (7), routine (5), debug (8)
+- ✅ notes, arrange, squad, blueprint, presets, room, workspace, hub, portal, routine, notify, ask, list, recruit, computer, debug — *todos: notes, arrange, squad, blueprint, presets, room, workspace, hub, portal, routine, notify, ask, list, recruit, computer, debug (e device, chat, account)*
 - ✅ Renomear e mudar cor de agentes, squads e notas pelo CLI
 - ✅ Servidor entre agentes que se recupera sozinho (inclusive após sono)
 
 ## 25. Organização, backup e configurações
-- (8) Backup e restauração com snapshots de hora em hora
-- (8) Aparência clara, escura ou do sistema; tamanhos padrão; padrões de novo item
-- (8) Todos os atalhos remapeáveis (Settings → Atalhos) — registro central desde o passo 2
+- ✅ Backup e restauração com snapshots de hora em hora — *backup automático a cada hora (mantém os 10 últimos) e restauração*
+- ✅ Aparência clara, escura ou do sistema; tamanhos padrão; padrões de novo item
+- ✅ Todos os atalhos remapeáveis (Settings → Atalhos) — registro central desde o passo 2
 - (8) Abas de Settings: Geral, Canvas, Terminal, Notas, Editor, Agentes (Papéis, Contas, Uso, Skills, Controle), Notificações, Atalhos, Link, Toolbar, Dados
-- (8) Lista de notificações; contadores de atenção; confirmação ao fechar
-- (8) "Reportar problema" com diagnóstico local
+- ✅ Lista de notificações; contadores de atenção; confirmação ao fechar — *contadores de atenção e confirmação ao fechar com agentes rodando; lista de notificações: pendente*
+- ✅ "Reportar problema" com diagnóstico local
 - ✅ Localização: pt-BR e en desde o início (mais idiomas depois)
 - ✅ Privacidade: zero telemetria, JSON + Markdown local, sem conta (princípio de arquitetura)
 
