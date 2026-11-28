@@ -14,7 +14,9 @@ import { Badge, cx } from "@/design/ui";
 import { KIND_META } from "./kinds";
 import { TerminalBody } from "@/terminals/TerminalBody";
 import { NoteBody, NoteHeaderActions } from "@/notes/NoteBody";
-import { FileBody, FolderBody, TextBody } from "./bodies";
+import { FileBody, TextBody } from "./bodies";
+import { FileTreeBody } from "@/code/FileTreeBody";
+import { RoutineBadge } from "@/features/Routines";
 import { BinderBody } from "./BinderBody";
 import { SquadBody } from "./SquadBody";
 import { DrawingView } from "./draw/DrawingView";
@@ -124,6 +126,7 @@ export const NodeView = memo(function NodeView({ wsId, id }: { wsId: Id; id: Id 
             {node.term.blur ? <EyeOff size={13} /> : <Eye size={13} />}
           </button>
         )}
+        {node.kind === "terminal" && <RoutineBadge node={node.id} />}
         {node.locked && <Lock size={13} className="text-fg-3 shrink-0" aria-hidden />}
         <Icon size={14} className="text-fg-3 shrink-0" aria-hidden />
       </header>
@@ -134,8 +137,8 @@ export const NodeView = memo(function NodeView({ wsId, id }: { wsId: Id; id: Id 
         <NoteBody node={node} wsId={wsId} />
       ) : node.kind === "file" && node.file ? (
         <FileBody node={node} />
-      ) : node.kind === "fileTree" && node.file ? (
-        <FolderBody node={node} />
+      ) : node.kind === "fileTree" ? (
+        <FileTreeBody node={node} wsId={wsId} />
       ) : node.kind === "binder" ? (
         <BinderBody node={node} wsId={wsId} color={color} />
       ) : node.kind === "squad" ? (

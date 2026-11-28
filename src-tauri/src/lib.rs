@@ -65,6 +65,21 @@ fn fs_write_text(path: String, contents: String) -> Result<(), String> {
 }
 
 #[tauri::command]
+async fn fs_list(dir: String) -> Result<Vec<files::Entry>, String> {
+    tauri::async_runtime::spawn_blocking(move || files::list_dir(&dir)).await.map_err(|e| e.to_string())?
+}
+
+#[tauri::command]
+fn fs_op(op: String, path: String, to: Option<String>) -> Result<(), String> {
+    files::file_op(&op, &path, to.as_deref())
+}
+
+#[tauri::command]
+async fn fs_search(root: String, query: String, content: bool) -> Result<Vec<(String, u32, String)>, String> {
+    tauri::async_runtime::spawn_blocking(move || files::search(&root, &query, content, 200)).await.map_err(|e| e.to_string())
+}
+
+#[tauri::command]
 fn fs_write_export(path: String, base64: String) -> Result<(), String> {
     files::write_export(&path, &files::decode_base64(&base64)?)
 }
@@ -146,6 +161,13 @@ fn keep_awake(state: State<'_, KeepAwake>, on: bool) -> Result<bool, String> {
 #[tauri::command]
 async fn proc_run(program: String, args: Vec<String>, cwd: Option<String>) -> Result<ProcOutput, String> {
     tauri::async_runtime::spawn_blocking(move || proc::run(&program, &args, cwd.as_deref()))
+        .await
+        .map_err(|e| e.to_string())?
+}
+
+#[tauri::command]
+async fn proc_run_stdin(program: String, args: Vec<String>, cwd: Option<String>, stdin: String) -> Result<ProcOutput, String> {
+    tauri::async_runtime::spawn_blocking(move || proc::run_stdin(&program, &args, cwd.as_deref(), Some(&stdin)))
         .await
         .map_err(|e| e.to_string())?
 }
@@ -292,6 +314,9 @@ pub fn run() {
             fs_read_text,
             fs_write_text,
             fs_write_export,
+            fs_list,
+            fs_op,
+            fs_search,
             asset_allow,
             pty_spawn,
             pty_write,
@@ -302,6 +327,7 @@ pub fn run() {
             default_shell,
             keep_awake,
             proc_run,
+            proc_run_stdin,
             project_sync_instructions,
             project_read_block,
             project_export_role,

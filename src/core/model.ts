@@ -48,6 +48,20 @@ export interface CanvasNode {
   binder?: BinderConfig;
   /** kind = "squad": terminais agrupados como chat. Os membros ficam em `nodes`, fora de `order`. */
   squad?: SquadConfig;
+  /** kind = "fileTree": modo e abas do editor (o caminho raiz fica em `file.path`). */
+  tree?: TreeConfig;
+}
+
+export type TreeMode = "list" | "grid" | "diff" | "graph" | "editor";
+
+export interface TreeConfig {
+  mode: TreeMode;
+  /** Arquivos abertos no editor (abas) e o ativo. */
+  tabs?: string[];
+  active?: string;
+  reverse?: boolean;
+  /** Arquivos/pastas fixados no topo. */
+  pinned?: string[];
 }
 
 export interface SquadConfig {
@@ -243,6 +257,44 @@ export interface Workspace {
   background: CanvasBackground;
   /** Mantém CLAUDE.md e AGENTS.md do diretório em dia com `agentInstructions`. */
   syncInstructions?: boolean;
+  /** Branch Room: este workspace é uma cópia isolada (worktree/clone) de outro. */
+  room?: RoomInfo;
+  /** Comando do IDE para "Abrir no editor" (ex.: code, cursor, zed). */
+  ide?: string;
+  /** Hooks das rooms criadas a partir deste workspace (rodam num terminal da room). */
+  hooks?: { setup?: string; run?: string; teardown?: string };
+}
+
+export interface RoomInfo {
+  parent: Id;
+  branch: string;
+  /** Branch de onde saiu (para o Land). */
+  base: string;
+  kind: "worktree" | "copy";
+  status?: "working" | "blocked" | "review" | "done";
+  /** URL do PR/MR aberto no Land. */
+  pr?: string;
+}
+
+/** Prompt salvo (digitar $ no Composer). Sem `wsId` = global. */
+export interface SavedPrompt {
+  id: Id;
+  name: string;
+  text: string;
+  wsId?: Id;
+}
+
+/** Rotina: manda prompts a um terminal a cada N minutos. Passos separados por && rodam em sequência. */
+export interface Routine {
+  id: Id;
+  wsId: Id;
+  node: Id;
+  name: string;
+  prompt: string;
+  everyMin: number;
+  paused?: boolean;
+  lastRun?: number;
+  history?: { at: number; ok: boolean; note?: string }[];
 }
 
 export type ThemePref = "dark" | "light" | "system";
@@ -280,6 +332,10 @@ export interface AppStateFile {
   roles: Role[];
   /** Ligações entre workspaces. */
   links?: CrossLink[];
+  prompts?: SavedPrompt[];
+  routines?: Routine[];
+  /** "Abrir com": app lembrado por extensão. */
+  openWith?: Record<string, string>;
 }
 
 /** Arquivo ~/.orch/workspaces/<id>/canvas.json */

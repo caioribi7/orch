@@ -102,6 +102,9 @@ export function migrateState(raw: unknown): AppStateFile {
     links: Array.isArray(r.links)
       ? r.links.filter((l) => l && typeof l.id === "string" && l.a?.ws && l.a?.node && l.b?.ws && l.b?.node)
       : [],
+    ...(Array.isArray(r.prompts) ? { prompts: r.prompts.filter((x) => x && typeof x.id === "string" && typeof x.text === "string") } : {}),
+    ...(Array.isArray(r.routines) ? { routines: r.routines.filter((x) => x && typeof x.id === "string" && typeof x.node === "string") } : {}),
+    ...(r.openWith && typeof r.openWith === "object" ? { openWith: r.openWith } : {}),
   };
 }
 

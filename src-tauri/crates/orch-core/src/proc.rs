@@ -13,6 +13,13 @@ pub struct ProcOutput {
 }
 
 pub fn run(program: &str, args: &[String], cwd: Option<&str>) -> Result<ProcOutput, String> {
+    run_stdin(program, args, cwd, None)
+}
+
+/// Igual a `run`, mas escreve `stdin` na entrada do processo (ex.: `git apply -`).
+pub fn run_stdin(program: &str, args: &[String], cwd: Option<&str>, stdin: Option<&str>) -> Result<ProcOutput, String> {
+    use std::io::Write;
+    use std::process::Stdio;
     let mut cmd = Command::new(program);
     cmd.args(args);
     if let Some(c) = cwd.filter(|c| !c.is_empty() && std::path::Path::new(c).is_dir()) {
@@ -24,7 +31,12 @@ pub fn run(program: &str, args: &[String], cwd: Option<&str>) -> Result<ProcOutp
         const CREATE_NO_WINDOW: u32 = 0x0800_0000; // sem piscar uma janela de console
         cmd.creation_flags(CREATE_NO_WINDOW);
     }
-    let out = cmd.output().map_err(|e| format!("{program}: {e}"))?;
+    cmd.stdin(if stdin.is_some() { Stdio::piped() } else { Stdio::null() }).stdout(Stdio::piped()).stderr(Stdio::piped());
+    let mut child = cmd.spawn().map_err(|e| format!("{program}: {e}"))?;
+    if let (Some(text), Some(mut pipe)) = (stdin, child.stdin.take()) {
+        pipe.write_all(text.as_bytes()).map_err(|e| e.to_string())?;
+    }
+    let out = child.wait_with_output().map_err(|e| format!("{program}: {e}"))?;
     Ok(ProcOutput {
         code: out.status.code(),
         stdout: String::from_utf8_lossy(&out.stdout).into_owned(),

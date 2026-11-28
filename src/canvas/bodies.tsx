@@ -1,10 +1,10 @@
 /** Corpos dos nós simples: Texto, Arquivo/mídia e Pasta (a árvore completa chega no passo 6). */
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { ExternalLink, File, FileAudio, FileVideo, Folder, ImageOff } from "lucide-react";
+import { ExternalLink, File, FileAudio, FileVideo, ImageOff } from "lucide-react";
 import type { CanvasNode, Id, TextConfig } from "@/core/model";
 import { useCanvas } from "@/state/canvasStore";
-import { Badge, Button } from "@/design/ui";
+import { Button } from "@/design/ui";
 import { allowAsset, fileUrl } from "@/notes/noteStore";
 import { updateNodes } from "./ops";
 
@@ -180,23 +180,3 @@ export function FileBody({ node }: { node: CanvasNode }) {
     </div>
   );
 }
-
-/** Pasta soltada no canvas: guarda o caminho; a árvore completa (navegar, editar, git) é do passo 6. */
-export function FolderBody({ node }: { node: CanvasNode }) {
-  const { t } = useTranslation();
-  const path = node.file?.path;
-  const open = () => path && void import("@tauri-apps/plugin-opener").then((m) => m.openPath(path)).catch(() => {});
-  return (
-    <div className="flex-1 flex flex-col items-center justify-center gap-3 p-4 text-center" onPointerDown={(e) => e.stopPropagation()}>
-      <Folder size={30} className="text-signal" aria-hidden />
-      {path ? <p className="text-xs text-fg-2 break-all max-w-80">{path}</p> : <p className="text-sm text-fg-2">{t("canvas.placeholder.fileTree")}</p>}
-      {path && (
-        <Button size="sm" onClick={open}>
-          <ExternalLink size={13} /> {t("canvas.file.openFolder")}
-        </Button>
-      )}
-      <Badge>{t("app.comingInStep", { step: 6 })}</Badge>
-    </div>
-  );
-}
-

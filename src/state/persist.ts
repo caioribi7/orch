@@ -79,7 +79,10 @@ export async function startPersistence(): Promise<void> {
       s.activeHubId !== prev.activeHubId ||
       s.activeWorkspaceId !== prev.activeWorkspaceId ||
       s.ui !== prev.ui ||
-      s.roles !== prev.roles
+      s.roles !== prev.roles ||
+      s.prompts !== prev.prompts ||
+      s.routines !== prev.routines ||
+      s.openWith !== prev.openWith
     )
       saveState();
   });

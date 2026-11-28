@@ -169,3 +169,142 @@ mod tests {
         assert!(write_text("relativo.md", "x").is_err());
     }
 }
+
+// ---------- árvore de arquivos (passo 6) ----------
+
+#[derive(Serialize, Debug, Clone)]
+pub struct Entry {
+    pub name: String,
+    pub path: String,
+    pub dir: bool,
+    pub size: u64,
+    /// segundos desde 1970
+    pub mtime: u64,
+    pub link: bool,
+}
+
+/// Conteúdo de uma pasta (só um nível), pastas primeiro e por nome.
+pub fn list_dir(dir: &str) -> Result<Vec<Entry>, String> {
+    let mut out: Vec<Entry> = fs::read_dir(dir)
+        .map_err(|e| e.to_string())?
+        .filter_map(|e| e.ok())
+        .map(|e| {
+            let path = e.path();
+            let link = e.file_type().map(|t| t.is_symlink()).unwrap_or(false);
+            let meta = fs::metadata(&path).ok();
+            Entry {
+                name: e.file_name().to_string_lossy().into_owned(),
+                path: path.to_string_lossy().into_owned(),
+                dir: meta.as_ref().map(|m| m.is_dir()).unwrap_or(false),
+                size: meta.as_ref().map(|m| m.len()).unwrap_or(0),
+                mtime: meta
+                    .and_then(|m| m.modified().ok())
+                    .and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok())
+                    .map(|d| d.as_secs())
+                    .unwrap_or(0),
+                link,
+            }
+        })
+        .collect();
+    out.sort_by(|a, b| b.dir.cmp(&a.dir).then_with(|| a.name.to_lowercase().cmp(&b.name.to_lowercase())));
+    Ok(out)
+}
+
+/// Operações de arquivo: "mkdir", "touch", "rename" (também move), "remove", "copy".
+pub fn file_op(op: &str, path: &str, to: Option<&str>) -> Result<(), String> {
+    let p = Path::new(path);
+    let r = match op {
+        "mkdir" => fs::create_dir_all(p),
+        "touch" => {
+            if p.exists() {
+                return Err("already exists".into());
+            }
+            fs::File::create(p).map(|_| ())
+        }
+        "rename" => {
+            let t = to.ok_or("missing target")?;
+            if Path::new(t).exists() {
+                return Err("target exists".into());
+            }
+            fs::rename(p, t)
+        }
+        "copy" => fs::copy(p, to.ok_or("missing target")?).map(|_| ()),
+        "remove" => {
+            if p.is_dir() {
+                fs::remove_dir_all(p)
+            } else {
+                fs::remove_file(p)
+            }
+        }
+        _ => return Err(format!("unknown op {op}")),
+    };
+    r.map_err(|e| e.to_string())
+}
+
+const SKIP: [&str; 6] = [".git", "node_modules", "target", "dist", ".next", ".venv"];
+
+/// Busca por nome (`content = false`) ou dentro dos arquivos de texto (`content = true`).
+/// Devolve no máximo `limit` resultados: (caminho, linha, trecho).
+pub fn search(root: &str, query: &str, content: bool, limit: usize) -> Vec<(String, u32, String)> {
+    let q = query.to_lowercase();
+    let mut out = Vec::new();
+    let mut stack = vec![PathBuf::from(root)];
+    while let Some(dir) = stack.pop() {
+        let Ok(rd) = fs::read_dir(&dir) else { continue };
+        for e in rd.filter_map(|e| e.ok()) {
+            if out.len() >= limit {
+                return out;
+            }
+            let path = e.path();
+            let name = e.file_name().to_string_lossy().into_owned();
+            let is_dir = e.file_type().map(|t| t.is_dir()).unwrap_or(false);
+            if is_dir {
+                if !SKIP.contains(&name.as_str()) {
+                    stack.push(path);
+                }
+                continue;
+            }
+            if !content {
+                if name.to_lowercase().contains(&q) {
+                    out.push((path.to_string_lossy().into_owned(), 0, name));
+                }
+                continue;
+            }
+            if e.metadata().map(|m| m.len() > 2_000_000).unwrap_or(true) {
+                continue;
+            }
+            let Ok(text) = fs::read_to_string(&path) else { continue };
+            for (i, line) in text.lines().enumerate() {
+                if line.to_lowercase().contains(&q) {
+                    out.push((path.to_string_lossy().into_owned(), i as u32 + 1, line.trim().chars().take(160).collect()));
+                    if out.len() >= limit {
+                        return out;
+                    }
+                }
+            }
+        }
+    }
+    out
+}
+
+#[cfg(test)]
+mod tree_tests {
+    use super::*;
+
+    #[test]
+    fn list_op_search() {
+        let d = std::env::temp_dir().join(format!("orch-tree-{}", std::process::id()));
+        let ds = d.to_string_lossy().into_owned();
+        file_op("mkdir", &format!("{ds}/sub"), None).unwrap();
+        file_op("touch", &format!("{ds}/b.txt"), None).unwrap();
+        fs::write(format!("{ds}/sub/a.md"), "hello\nAgulha aqui\n").unwrap();
+        let l = list_dir(&ds).unwrap();
+        assert_eq!(l.iter().map(|e| e.name.as_str()).collect::<Vec<_>>(), vec!["sub", "b.txt"]);
+        assert_eq!(search(&ds, "agulha", true, 10)[0].1, 2);
+        assert_eq!(search(&ds, "B.TX", false, 10).len(), 1);
+        file_op("rename", &format!("{ds}/b.txt"), Some(&format!("{ds}/c.txt"))).unwrap();
+        assert!(Path::new(&format!("{ds}/c.txt")).exists());
+        file_op("remove", &ds, None).unwrap();
+        assert!(!d.exists());
+    }
+}

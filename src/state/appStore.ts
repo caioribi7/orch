@@ -45,6 +45,9 @@ export function toStateFile(s: AppStateFile): AppStateFile {
     ui: s.ui,
     roles: s.roles,
     links: s.links ?? [],
+    prompts: s.prompts ?? [],
+    routines: s.routines ?? [],
+    openWith: s.openWith ?? {},
   };
 }
 
