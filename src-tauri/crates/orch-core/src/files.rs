@@ -266,7 +266,7 @@ pub fn search(root: &str, query: &str, content: bool, limit: usize) -> Vec<(Stri
                 continue;
             }
             if !content {
-                if name.to_lowercase().contains(&q) {
+                if fuzzy_match(&q, &name.to_lowercase()) {
                     out.push((path.to_string_lossy().into_owned(), 0, name));
                 }
                 continue;
@@ -327,4 +327,20 @@ fn copy_tree(from: &Path, to: &Path) -> std::io::Result<()> {
         }
     }
     Ok(())
+}
+
+/// Letras da busca em ordem dentro do nome ("ftb" acha "FileTreeBody"). Espaços são ignorados.
+pub fn fuzzy_match(q: &str, name: &str) -> bool {
+    let mut it = name.chars();
+    q.chars().filter(|c| !c.is_whitespace()).all(|c| it.any(|n| n == c))
+}
+
+#[cfg(test)]
+mod fuzzy_tests {
+    #[test]
+    fn letras_em_ordem() {
+        assert!(super::fuzzy_match("ftb", "filetreebody.tsx"));
+        assert!(super::fuzzy_match("tree", "filetreebody.tsx"));
+        assert!(!super::fuzzy_match("btf", "filetreebody.tsx"));
+    }
 }

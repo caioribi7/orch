@@ -8,7 +8,8 @@
  * ~/.orch/rooms/. "Land" leva o trabalho de volta (merge, squash, rebase ou PR/MR).
  */
 import type { Id, RoomInfo, Workspace } from "@/core/model";
-import { storageRoot } from "@/core/storage";
+import { readJson, storageRoot } from "@/core/storage";
+import { hostOs } from "@/portal/browser";
 import { useApp } from "@/state/appStore";
 import { useCanvas } from "@/state/canvasStore";
 import { copyCanvas, deleteCanvasFiles, loadCanvas } from "@/state/persist";
@@ -45,7 +46,7 @@ async function cloneCanvas(parent: Workspace, roomId: Id, dir: string) {
   useCanvas.getState().commit(roomId, doc);
 }
 
-export async function createRoom(parentId: Id, name: string, opts: { kind?: RoomInfo["kind"]; base?: string; fromPr?: number } = {}): Promise<Id> {
+export async function createRoom(parentId: Id, name: string, opts: { kind?: RoomInfo["kind"]; base?: string; fromPr?: number; branch?: string } = {}): Promise<Id> {
   const parent = ws(parentId);
   if (!parent?.dir) throw new Error("workspace has no folder");
   if (parent.room) throw new Error("create rooms from the original workspace, not from a room");
@@ -53,7 +54,8 @@ export async function createRoom(parentId: Id, name: string, opts: { kind?: Room
   const s = slug(name);
   const dir = join(join(await storageRoot(), "rooms"), `${slug(parent.name)}-${s}-${Date.now().toString(36).slice(-4)}`);
   const base = opts.base || (await git(parent.dir, "branch", "--show-current")).trim() || "HEAD";
-  let branch = `orch/${s}`;
+  let branch = opts.branch || `orch/${s}`;
+  const existing = !!opts.branch || !!opts.fromPr;
 
   if (opts.fromPr) {
     const remote = (await git(parent.dir, "remote", "get-url", "origin").catch(() => "")).trim();
@@ -63,10 +65,14 @@ export async function createRoom(parentId: Id, name: string, opts: { kind?: Room
   }
   await fileOp("mkdir", join(await storageRoot(), "rooms")).catch(() => {});
   if (kind === "worktree") {
-    await git(parent.dir, "worktree", "add", ...(opts.fromPr ? [dir, branch] : ["-b", branch, dir, base]));
+    await git(parent.dir, "worktree", "add", ...(existing ? [dir, branch] : ["-b", branch, dir, base]));
   } else {
-    await git(parent.dir, "clone", "--local", "--no-hardlinks", parent.dir, dir);
-    await git(dir, "switch", ...(opts.fromPr ? [branch] : ["-c", branch]));
+    // Cópia independente. Copy-on-write onde o sistema de arquivos suporta (APFS: cp -c; btrfs/XFS:
+    // --reflink=auto): instantâneo e sem ocupar disco até mudar. No Windows (ou se falhar), clone local.
+    const os = hostOs();
+    const cow = os === "mac" ? await run("cp", ["-c", "-R", parent.dir, dir]) : os === "linux" ? await run("cp", ["-R", "--reflink=auto", parent.dir, dir]) : null;
+    if (!cow || cow.code !== 0) await git(parent.dir, "clone", "--local", "--no-hardlinks", parent.dir, dir);
+    await git(dir, "switch", ...(existing ? [branch] : ["-c", branch]));
   }
   const prev = useApp.getState().activeWorkspaceId;
   const id = useApp.getState().createWorkspace({
@@ -103,8 +109,10 @@ export async function landRoom(id: Id, method: LandMethod): Promise<string> {
     await git(w.dir, "push", "-u", "origin", branch);
     const remote = (await git(w.dir, "remote", "get-url", "origin")).trim();
     const prov = providerOf(remote);
-    const r =
-      prov === "gitlab"
+    const custom = await customProvider(remote);
+    const r = custom
+      ? await run(custom[0]!, custom.slice(1).map((a) => a.replace("{branch}", branch).replace("{base}", base)), w.dir)
+      : prov === "gitlab"
         ? await run("glab", ["mr", "create", "--fill", "--yes", "--source-branch", branch, "--target-branch", base], w.dir)
         : await run("gh", ["pr", "create", "--fill", "--head", branch, "--base", base], w.dir);
     if (r.code !== 0) throw new Error((r.stderr || r.stdout).trim() || "gh/glab failed");
@@ -159,11 +167,36 @@ export async function deleteRoom(id: Id, opts: { keepBranch?: boolean } = {}) {
   await deleteCanvasFiles(id);
 }
 
+/**
+ * Provedores customizados em ~/.orch/providers.json:
+ * `[{ "match": "gitea.minhaempresa.com", "createPr": ["tea", "pr", "create", "--head", "{branch}", "--base", "{base}"] }]`
+ */
+export interface CustomProvider {
+  match: string;
+  createPr: string[];
+}
+export async function customProvider(remote: string): Promise<string[] | null> {
+  const list = (await readJson<CustomProvider[]>("providers.json").catch(() => null)) ?? [];
+  return (Array.isArray(list) ? list : []).find((p) => p.match && remote.includes(p.match) && p.createPr?.length)?.createPr ?? null;
+}
+
+export function renameRoom(id: Id, name: string) {
+  const w = ws(id);
+  const parent = w?.room && ws(w.room.parent);
+  if (w) useApp.getState().updateWorkspace(id, { name: parent ? `${parent.name} · ${name}` : name });
+}
+
+/** Texto para o agente da room atender o review e os checks do PR. */
+export function reviewPrompt(w: Workspace): string {
+  const pr = w.room?.pr?.replace("#", "") || w.room?.branch || "";
+  return `Address the review on PR ${pr}: read the comments with \`gh pr view ${pr} --comments\` and the failing checks with \`gh pr checks ${pr}\` (GitLab: glab mr view / glab ci status). Fix each point, commit, push, and summarize what you changed.`;
+}
+
 export async function openInIde(id: Id) {
   const w = ws(id);
   if (!w?.dir) return;
   const parent = w.room && ws(w.room.parent);
-  const ide = w.ide || parent?.ide || "code";
+  const ide = w.ide || parent?.ide || useApp.getState().ui.editor || "code";
   const r = await run(ide, [w.dir]);
   if (r.code !== 0) throw new Error(`${ide}: ${(r.stderr || "not found").trim()}`);
 }

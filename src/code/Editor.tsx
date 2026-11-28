@@ -5,9 +5,9 @@
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { EditorState, type Extension } from "@codemirror/state";
-import { EditorView, keymap, lineNumbers, highlightActiveLine, drawSelection } from "@codemirror/view";
+import { EditorView, keymap, lineNumbers, highlightActiveLine, drawSelection, rectangularSelection, crosshairCursor } from "@codemirror/view";
 import { defaultKeymap, history, historyKeymap, indentWithTab } from "@codemirror/commands";
-import { searchKeymap, highlightSelectionMatches } from "@codemirror/search";
+import { searchKeymap, highlightSelectionMatches, selectNextOccurrence } from "@codemirror/search";
 import { syntaxHighlighting, defaultHighlightStyle, bracketMatching } from "@codemirror/language";
 import { toast } from "@/design/ui/Toast";
 import { FileBody, extOf, mediaKind } from "@/canvas/bodies";
@@ -75,11 +75,15 @@ export function CodeEditor({ path, onDirty, onReady }: { path: string; onDirty: 
             lineNumbers(),
             history(),
             drawSelection(),
+            // Multi-cursor: Alt+clique adiciona cursor, Alt+arrastar seleciona em coluna, Mod+D próxima ocorrência.
+            EditorState.allowMultipleSelections.of(true),
+            rectangularSelection(),
+            crosshairCursor(),
             highlightActiveLine(),
             bracketMatching(),
             highlightSelectionMatches(),
             syntaxHighlighting(defaultHighlightStyle, { fallback: true }),
-            keymap.of([{ key: "Mod-s", run: save, preventDefault: true }, indentWithTab, ...defaultKeymap, ...historyKeymap, ...searchKeymap]),
+            keymap.of([{ key: "Mod-s", run: save, preventDefault: true }, { key: "Mod-d", run: selectNextOccurrence, preventDefault: true }, indentWithTab, ...defaultKeymap, ...historyKeymap, ...searchKeymap]),
             lang,
             theme,
             EditorView.updateListener.of((u) => u.docChanged && onDirty(u.state.doc.toString() !== saved)),

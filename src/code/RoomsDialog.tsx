@@ -11,7 +11,9 @@ import { Button, Dialog, cx, confirmDialog, openMenu, promptDialog } from "@/des
 import { toast } from "@/design/ui/Toast";
 import { useApp } from "@/state/appStore";
 import { hibernateWorkspace } from "@/terminals/sessions";
-import { type LandMethod, createRoom, deleteRoom, landRoom, openInIde, setRoomStatus, trackPr } from "./rooms";
+import { type LandMethod, createRoom, deleteRoom, landRoom, openInIde, renameRoom, reviewPrompt, setRoomStatus, trackPr } from "./rooms";
+import { typeIntoTerminal } from "@/terminals/sessions";
+import { useCanvas } from "@/state/canvasStore";
 
 export const useRoomsDialog = create<{ open: boolean }>()(() => ({ open: false }));
 export const openRooms = () => useRoomsDialog.setState({ open: true });
@@ -60,11 +62,23 @@ function RoomsDialog() {
         { label: t("rooms.newWorktree"), onSelect: () => void ask("worktree") },
         { label: t("rooms.newCopy"), onSelect: () => void ask("copy") },
         { label: t("rooms.fromPr"), onSelect: () => void fromPr() },
+        { label: t("rooms.fromBranch"), onSelect: () => void fromBranch() },
       ],
     });
   const ask = async (kind: RoomInfo["kind"]) => {
     const name = (await promptDialog(t("rooms.name")))?.trim();
     if (name && parentId) await task(() => createRoom(parentId, name, { kind }), t("rooms.created", { name }));
+  };
+  const fromBranch = async () => {
+    const branch = (await promptDialog(t("rooms.branchName")))?.trim();
+    if (branch && parentId) await task(() => createRoom(parentId, branch.replace(/^.*\//, ""), { branch }), t("rooms.created", { name: branch }));
+  };
+  const askReview = (id: Id) => {
+    const w = useApp.getState().workspaces.find((x) => x.id === id);
+    const term = Object.values(useCanvas.getState().canvases[id]?.doc.nodes ?? {}).find((n) => n.kind === "terminal");
+    if (!w || !term) return toast(t("rooms.noAgent"));
+    typeIntoTerminal(term.id, reviewPrompt(w));
+    toast(t("rooms.reviewSent", { name: term.title }));
   };
   const fromPr = async () => {
     const n = Number((await promptDialog(t("rooms.prNumber")))?.replace(/\D/g, ""));
@@ -146,6 +160,9 @@ function RoomsDialog() {
                     y: e.clientY,
                     items: [
                       { label: t("rooms.ide"), onSelect: () => void task(() => openInIde(r.id)) },
+                      { label: t("rooms.rename"), onSelect: () => void promptDialog(t("rooms.name"), r.name.split(" · ").pop()).then((n) => n?.trim() && renameRoom(r.id, n.trim())) },
+                      { label: t("rooms.copyPath"), onSelect: () => void navigator.clipboard.writeText(r.dir ?? "").then(() => toast(t("rooms.pathCopied"))) },
+                      ...(r.room?.pr ? [{ label: t("rooms.askReview"), onSelect: () => askReview(r.id) }] : []),
                       { label: t("rooms.unload"), onSelect: () => hibernateWorkspace(r.id) },
                       { type: "separator" },
                       { label: t("common.delete"), danger: true, onSelect: () => void remove(r.id, r.name) },

@@ -7,7 +7,8 @@
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { ChevronDown, ChevronRight, File, Folder, GitBranch, LayoutGrid, List, RefreshCw, Search, SquareCode, X, GitCompare, GitGraph, Bot, ArrowUp } from "lucide-react";
+import i18n from "@/core/i18n";
+import { ChevronDown, ChevronRight, File, Folder, GitBranch, LayoutGrid, List, RefreshCw, Search, SquareCode, X, GitCompare, GitGraph, Bot, ArrowUp, ArrowDownUp } from "lucide-react";
 import type { CanvasNode, Id, TreeConfig, TreeMode } from "@/core/model";
 import { useApp } from "@/state/appStore";
 import { useCanvas } from "@/state/canvasStore";
@@ -20,6 +21,7 @@ import { extOf } from "@/canvas/bodies";
 import { type DiffFile, type Entry, type StatusMap, basename, dirname, fileOp, folderState, git, join, listDir, parseDiff, parseStatus, rel, run, searchFiles, singleLinePatch } from "./git";
 import { CodeEditor, type EditorHandle } from "./Editor";
 import { gitMenu } from "./gitMenu";
+import { quickLook, showCommit } from "./QuickLook";
 
 const STATE_COLOR: Record<string, string> = { M: "text-attention", A: "text-signal", "?": "text-signal", D: "text-danger", R: "text-signal", U: "text-danger" };
 
@@ -104,7 +106,9 @@ export function FileTreeBody({ node, wsId }: { node: CanvasNode; wsId: Id }) {
   // Atualiza ao voltar o foco para a janela (o agente pode ter mexido nos arquivos).
   useEffect(() => {
     window.addEventListener("focus", refresh);
-    return () => window.removeEventListener("focus", refresh);
+    // Varredura em segundo plano: a cada 5 s com a janela visível.
+    const iv = window.setInterval(() => document.visibilityState === "visible" && document.hasFocus() && refresh(), 5000);
+    return () => (window.removeEventListener("focus", refresh), window.clearInterval(iv));
   }, [refresh]);
 
   const openTab = (path: string) => {
@@ -121,7 +125,7 @@ export function FileTreeBody({ node, wsId }: { node: CanvasNode; wsId: Id }) {
     { id: "graph", icon: GitGraph },
     { id: "editor", icon: SquareCode },
   ];
-  const ctx: Ctx = { root, wsId, status, refresh, openTab, t: (k, o) => t(k, o ?? {}) };
+  const ctx: Ctx = { root, wsId, status, refresh, openTab, t: (k, o) => t(k, o ?? {}), cfg, setCfg: (p) => setTree(wsId, node.id, p) };
 
   return (
     <div className="flex-1 min-h-0 flex flex-col text-sm" onPointerDown={(e) => e.stopPropagation()} onWheel={(e) => e.stopPropagation()}>
@@ -142,6 +146,9 @@ export function FileTreeBody({ node, wsId }: { node: CanvasNode; wsId: Id }) {
             <GitBranch size={13} className="shrink-0" /> <span className="truncate">{branch}</span>
           </button>
         )}
+        <IconButton size="sm" label={t("code.reverse")} active={!!cfg.reverse} onClick={() => setTree(wsId, node.id, { reverse: !cfg.reverse })}>
+          <ArrowDownUp size={13} />
+        </IconButton>
         <IconButton size="sm" label={t("code.refresh")} onClick={refresh}>
           <RefreshCw size={13} />
         </IconButton>
@@ -164,7 +171,7 @@ export function FileTreeBody({ node, wsId }: { node: CanvasNode; wsId: Id }) {
         ) : cfg.mode === "diff" ? (
           <Diff ctx={ctx} tick={tick} />
         ) : cfg.mode === "graph" ? (
-          <Graph root={root} tick={tick} />
+          <Graph root={root} tick={tick} onChange={refresh} />
         ) : (
           <Tabs ctx={ctx} cfg={cfg} node={node} />
         )}
@@ -173,7 +180,13 @@ export function FileTreeBody({ node, wsId }: { node: CanvasNode; wsId: Id }) {
   );
 }
 
-type Ctx = { root: string; wsId: Id; status: StatusMap; refresh: () => void; openTab: (p: string) => void; t: (k: string, o?: Record<string, unknown>) => string };
+type Ctx = { root: string; wsId: Id; status: StatusMap; refresh: () => void; openTab: (p: string) => void; t: (k: string, o?: Record<string, unknown>) => string; cfg: TreeConfig; setCfg: (p: Partial<TreeConfig>) => void };
+
+/** Pastas antes de arquivos; fixados no topo; ordem reversa opcional. */
+export function sortEntries(list: Entry[], pinned: string[] = [], reverse = false): Entry[] {
+  const pin = new Set(pinned);
+  return [...list].sort((a, b) => Number(pin.has(b.path)) - Number(pin.has(a.path)) || Number(b.dir) - Number(a.dir) || (reverse ? -1 : 1) * a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: "base" }));
+}
 
 function entryMenu(ctx: Ctx, e: Entry | { path: string; dir: true; name: string }, x: number, y: number) {
   const { t } = ctx;
@@ -192,6 +205,7 @@ function entryMenu(ctx: Ctx, e: Entry | { path: string; dir: true; name: string 
   if (!e.dir) {
     items.push(
       { label: t("code.openTab"), onSelect: () => ctx.openTab(e.path) },
+      { label: t("code.quickLook"), onSelect: () => quickLook(e.path) },
       { label: t("code.open"), onSelect: () => void openFile(e.path) },
       { label: t("code.openWith"), onSelect: () => void openWithPrompt(e.path, t("code.openWithPrompt", { ext: extOf(e.path) || "—" })) },
       { label: t("code.sendPath"), onSelect: () => pickTerminal(ctx.wsId, x, y, (id) => void dropPaths(id, [e.path])) },
@@ -203,6 +217,14 @@ function entryMenu(ctx: Ctx, e: Entry | { path: string; dir: true; name: string 
         const name = await promptDialog(t("code.rename"), e.name);
         if (name?.trim() && name.trim() !== e.name) await fileOp("rename", e.path, join(dirname(e.path), name.trim()));
       }) },
+      { label: t("code.move"), onSelect: act(async () => {
+        const to = await promptDialog(t("code.moveTo"), rel(ctx.root, dirname(e.path)) || ".");
+        if (to?.trim()) await fileOp("rename", e.path, join(join(ctx.root, to.trim() === "." ? "" : to.trim()), e.name));
+      }) },
+      { label: (ctx.cfg.pinned ?? []).includes(e.path) ? t("code.unpin") : t("code.pin"), onSelect: () => {
+        const p = ctx.cfg.pinned ?? [];
+        ctx.setCfg({ pinned: p.includes(e.path) ? p.filter((x) => x !== e.path) : [...p, e.path] });
+      } },
       { label: t("code.duplicate"), onSelect: act(() => fileOp("copy", e.path, join(dirname(e.path), `${e.name.replace(/(\.[^.]*)?$/, " copy$1")}`))) },
       { label: t("code.copyPath"), onSelect: () => void navigator.clipboard.writeText(e.path) },
       { type: "separator" },
@@ -229,6 +251,13 @@ function Row({ ctx, e, depth, open, onToggle }: { ctx: Ctx; e: Entry; depth: num
       type="button"
       {...dragProps(e.path)}
       onClick={() => (e.dir ? onToggle?.() : ctx.openTab(e.path))}
+      onKeyDown={(ev) => {
+        if (ev.key === " " && !e.dir) {
+          ev.preventDefault();
+          ev.stopPropagation();
+          quickLook(e.path);
+        }
+      }}
       onContextMenu={(ev) => {
         ev.preventDefault();
         ev.stopPropagation();
@@ -260,7 +289,8 @@ function useList(dir: string, tick: number) {
 }
 
 function Dir({ ctx, dir, depth, tick }: { ctx: Ctx; dir: string; depth: number; tick: number }) {
-  const list = useList(dir, tick);
+  const raw = useList(dir, tick);
+  const list = useMemo(() => raw && sortEntries(raw, ctx.cfg.pinned, ctx.cfg.reverse), [raw, ctx.cfg.pinned, ctx.cfg.reverse]);
   const [open, setOpen] = useState<Record<string, boolean>>({});
   if (!list) return <p className="px-3 text-2xs text-fg-3">…</p>;
   if (!list.length && depth === 0)
@@ -355,6 +385,15 @@ function Diff({ ctx, tick }: { ctx: Ctx; tick: number }) {
   }, [ctx.root, tick]);
   const untracked = useMemo(() => [...ctx.status].filter(([, s]) => s.state === "?").map(([p]) => p), [ctx.status]);
   const act = (...args: string[]) => void git(ctx.root, ...args).then(ctx.refresh).catch((e) => toast(String(e.message ?? e)));
+  const conflicts = useMemo(() => [...ctx.status].filter(([, s]) => s.state === "U").map(([p]) => p), [ctx.status]);
+  const resolve = (p: string, side: "ours" | "theirs") =>
+    void git(ctx.root, "checkout", `--${side}`, "--", p).then(() => git(ctx.root, "add", "--", p)).then(ctx.refresh).catch((e) => toast(String(e.message ?? e)));
+  /** Cita um bloco do diff (do cabeçalho @@ até o próximo) num terminal. */
+  const quoteHunk = (f: DiffFile, idx: number, x: number, y: number) => {
+    const end = f.lines.findIndex((l, j) => j > idx && l.kind === "hunk");
+    const body = f.lines.slice(idx, end < 0 ? undefined : end).map((l) => l.text).join("\n");
+    pickTerminal(ctx.wsId, x, y, (id) => typeIntoTerminal(id, `${f.path}:\n\`\`\`diff\n${body}\n\`\`\`\n`));
+  };
   const applyLine = async (f: DiffFile, idx: number, cached: boolean, reverse: boolean) => {
     // Acha o bloco da linha `idx`.
     let h = idx;
@@ -404,9 +443,12 @@ function Diff({ ctx, tick }: { ctx: Ctx; tick: number }) {
                 l.kind === "meta" ? null : (
                   <div
                     key={i}
-                    title={l.kind === "add" || l.kind === "del" ? t(staged ? "code.git.unstageLine" : "code.git.stageLine") : undefined}
-                    onClick={() => (l.kind === "add" || l.kind === "del") && void applyLine(f, i, true, staged)}
-                    className={cx("px-2 whitespace-pre", l.kind === "add" && "bg-[color-mix(in_srgb,var(--orch-signal)_14%,transparent)] cursor-pointer", l.kind === "del" && "bg-[color-mix(in_srgb,var(--orch-danger)_14%,transparent)] cursor-pointer", l.kind === "hunk" && "text-signal", l.kind === "ctx" && "text-fg-3")}
+                    title={l.kind === "add" || l.kind === "del" ? t(staged ? "code.git.unstageLine" : "code.git.stageLine") : l.kind === "hunk" ? t("code.git.quoteHunk") : undefined}
+                    onClick={(ev) => {
+                      if (l.kind === "add" || l.kind === "del") void applyLine(f, i, true, staged);
+                      else if (l.kind === "hunk") quoteHunk(f, i, ev.clientX, ev.clientY);
+                    }}
+                    className={cx("px-2 whitespace-pre", l.kind === "add" && "bg-[color-mix(in_srgb,var(--orch-signal)_14%,transparent)] cursor-pointer", l.kind === "del" && "bg-[color-mix(in_srgb,var(--orch-danger)_14%,transparent)] cursor-pointer", l.kind === "hunk" && "text-signal cursor-pointer hover:underline", l.kind === "ctx" && "text-fg-3")}
                   >
                     {l.text}
                   </div>
@@ -421,7 +463,19 @@ function Diff({ ctx, tick }: { ctx: Ctx; tick: number }) {
   return (
     <div className="flex-1 min-h-0 flex flex-col">
       <div className="flex-1 overflow-auto">
-        {nothing && <p className="p-3 text-xs text-fg-3">{t("code.git.clean")}</p>}
+        {nothing && !conflicts.length && <p className="p-3 text-xs text-fg-3">{t("code.git.clean")}</p>}
+        {conflicts.length > 0 && (
+          <section>
+            <h3 className="px-2 h-6 flex items-center bg-surface text-2xs uppercase tracking-wider text-danger">{t("code.git.conflicts")} · {conflicts.length}</h3>
+            {conflicts.map((p) => (
+              <div key={p} className="px-2 h-6 flex items-center gap-2 text-xs text-danger">
+                <button type="button" className="truncate flex-1 text-left hover:underline" onClick={() => ctx.openTab(join(ctx.root, p))}>{p}</button>
+                <button type="button" className="text-2xs text-fg-3 hover:text-fg" onClick={() => resolve(p, "ours")}>{t("code.git.ours")}</button>
+                <button type="button" className="text-2xs text-fg-3 hover:text-fg" onClick={() => resolve(p, "theirs")}>{t("code.git.theirs")}</button>
+              </div>
+            ))}
+          </section>
+        )}
         {section(t("code.git.staged"), files.staged, true)}
         {section(t("code.git.changes"), files.work, false)}
         {untracked.length > 0 && (
@@ -452,7 +506,7 @@ function Diff({ ctx, tick }: { ctx: Ctx; tick: number }) {
   );
 }
 
-function Graph({ root, tick }: { root: string; tick: number }) {
+function Graph({ root, tick, onChange }: { root: string; tick: number; onChange: () => void }) {
   const [out, setOut] = useState<string | null>(null);
   useEffect(() => {
     let alive = true;
@@ -463,7 +517,33 @@ function Graph({ root, tick }: { root: string; tick: number }) {
       alive = false;
     };
   }, [root, tick]);
-  return <pre className="flex-1 overflow-auto p-2 text-[11px] leading-4 font-mono text-fg-2 select-text">{out ?? "…"}</pre>;
+  const undo = async () => {
+    if (!(await confirmDialog(i18n.t("code.git.confirmUndo")))) return;
+    await git(root, "reset", "--soft", "HEAD~1").then(() => (toast(i18n.t("code.git.undone")), setOut(null), onChange()), (e) => toast(String(e.message ?? e)));
+  };
+  return (
+    <div className="flex-1 min-h-0 flex flex-col">
+      <pre className="flex-1 overflow-auto p-2 text-[11px] leading-4 font-mono text-fg-2 select-text">
+        {out === null
+          ? "…"
+          : out.split("\n").map((l, i) => {
+              const h = /^[*|\\/_ ]*?([0-9a-f]{7,40})\s/.exec(l)?.[1];
+              return h ? (
+                <div key={i} className="cursor-pointer hover:bg-surface-2" title={i18n.t("code.git.details")} onClick={() => showCommit(root, h)}>
+                  {l}
+                </div>
+              ) : (
+                <div key={i}>{l}</div>
+              );
+            })}
+      </pre>
+      <div className="flex justify-end p-1.5 border-t border-line shrink-0">
+        <button type="button" className="h-7 px-2 rounded-md text-xs text-fg-2 hover:bg-surface-2" onClick={() => void undo()}>
+          {i18n.t("code.git.undoCommit")}
+        </button>
+      </div>
+    </div>
+  );
 }
 
 function Tabs({ ctx, cfg, node }: { ctx: Ctx; cfg: TreeConfig; node: CanvasNode }) {
