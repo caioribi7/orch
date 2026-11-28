@@ -51,14 +51,14 @@ O esqueleto em que todo o resto encaixa.
 - Alinhar/distribuir, Tidy, colar no lugar certo preservando conexões, soltar arquivos/pastas,
   posicionamento inteligente, padrões de novo elemento, **exportar canvas como imagem**.
 
-## [~] Passo 4 — Conexões e orquestração (o coração do ORCH) (4a ✅, 4b pendente)
+## [x] Passo 4 — Conexões e orquestração (o coração do ORCH)
 - **Cabos**: física de corda (Verlet) e estilo circuito, desvio de nós, cortar, cable ties, popover,
   animação de mensagens, pular ao longo do cabo.
 - **ORCH Bridge**: servidor local (Rust, loopback + token por terminal) e **CLI `orch`** que os
   agentes usam: `ask`, `notes`, `list`, `notify`, `arrange`… com auto-recuperação após sono.
 - **Skills** instaladas automaticamente nos agentes conectados; agente só alcança quem está ligado.
 - Conexões terminal↔terminal, ↔nota, ↔binder, ↔squad; entre workspaces ("Nome @ Workspace").
-- **Lead**: recrutar, reatribuir papel, dispensar, times mistos, auto-layout, contas por recruta.
+- **Lead**: recrutar, reatribuir papel, dispensar, times mistos, auto-layout (contas por recruta: passo 7).
 - **Squads**: criar, lista lateral, Lead fixado, regras, CLI.
 
 ## [ ] Passo 5 — Conversa: Chat, Composer, Command Bar, Blueprints, Routines

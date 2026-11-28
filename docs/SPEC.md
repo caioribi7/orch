@@ -47,7 +47,7 @@ Ao concluir um item, troque `(n)` por `✅`.
 - ✅ Colar no local clicado / ao lado da última colagem, preservando conexões e grupos
 - ✅ Clicar em qualquer lugar para criar nota ou abrir seletor de terminal
 - ✅ Soltar pasta → árvore; soltar vídeo → player; soltar imagem no terminal → envia ao agente
-- (4) Posicionamento inteligente, em espaço livre, de nós criados por agentes
+- ✅ Posicionamento inteligente, em espaço livre, de nós criados por agentes
 - ✅ Padrões de novo elemento (adotar tamanho/fonte/tema/cor de um existente)
 - ✅ Undo/redo por workspace (Ctrl+Z / Ctrl+Shift+Z) — arquitetura de comandos preparada no passo 2
 - ✅ Exportar canvas como imagem
@@ -93,7 +93,7 @@ Ao concluir um item, troque `(n)` por `✅`.
 - ✅ Mover workspace entre Hubs ("Mover para", "Novo Hub…")
 - (8) Hub de outro computador (via ORCH Link), ícones apagados offline, reconexão
 - (8) Copiar/colar elementos entre computadores (até 2 GB, toast de progresso)
-- (4) CLI: hub list/create, workspace move --hub
+- ✅ CLI: hub list/create, workspace move --hub
 
 ## 5. Terminais e agentes
 - ✅ Criar terminal pela toolbar; modal com presets de agente
@@ -166,7 +166,7 @@ Ao concluir um item, troque `(n)` por `✅`.
 - ✅ Encadear notas (mapa mental): Ctrl+Alt+N cria nota ligada ao lado
 - ✅ Mover arquivo para caminho próprio; usar .md/.txt externos
 - ✅ Fontes customizadas
-- (4) Agentes registram progresso e decisões automaticamente
+- ✅ Agentes registram progresso e decisões automaticamente — *nota "Diário" + `orch log`*
 
 ## 9. Binders
 - ✅ Selecionar 2+ notas → "Colocar em Binder"
@@ -180,9 +180,9 @@ Ao concluir um item, troque `(n)` por `✅`.
 
 ## 10. Conexões (cabos)
 - ✅ Ligar dois terminais instala skill de conversa entre agentes
-- ✅ Ligar terminal a nota e binder (portal no passo 7, squad no 4b)
+- ✅ Ligar terminal a nota, binder e squad (portal no passo 7)
 - ✅ Criar pela ferramenta de conexão ou Ctrl+L; vários cabos por nó
-- (4) Conexão entre workspaces ("Nome @ Workspace")
+- ✅ Conexão entre workspaces ("Nome @ Workspace")
 - ✅ Agentes só alcançam pares conectados (regra)
 - ✅ Estilos: corda com física (padrão) ou circuito (ortogonal, máx. duas curvas)
 - ✅ Cordas desviam dos nós; clicar para cortar
@@ -191,30 +191,30 @@ Ao concluir um item, troque `(n)` por `✅`.
 - ✅ Animação pontilhada quando há troca de mensagens
 
 ## 11. Lead (modo gerente)
-- (4) Checkbox "Lead" ao criar/editar terminal
-- (4) Recrutar: cria terminal conectado com agente e papel adequados
-- (4) Conectar recrutas às notas do Lead
-- (4) Reatribuir papel e editar prompt (reinicia mantendo posição e conexões)
-- (4) Dispensar recruta
-- (4) Criar, editar e remover papéis pelo Lead
-- (4) Criar workspaces e rooms (permissão do Lead ou do usuário)
-- (4) Escolher agente por papel (times mistos)
-- (4) Auto-layout dos recrutas
-- (4) Recrutar numa conta específica e trocar conta mantendo tudo
-- (4) Organizar o time em squads
+- ✅ Checkbox "Lead" ao criar/editar terminal
+- ✅ Recrutar: cria terminal conectado com agente e papel adequados
+- ✅ Conectar recrutas às notas do Lead
+- ✅ Reatribuir papel e editar prompt (reinicia mantendo posição e conexões)
+- ✅ Dispensar recruta
+- ✅ Criar, editar e remover papéis pelo Lead
+- ✅ Criar workspaces (permissão do Lead ou do usuário) — *rooms no passo 6*
+- ✅ Escolher agente por papel (times mistos)
+- ✅ Auto-layout dos recrutas
+- (7) Recrutar numa conta específica e trocar conta mantendo tudo — *depende das contas (passo 7)*
+- ✅ Organizar o time em squads
 
 ## 12. Squads
-- (4) Selecionar 2+ terminais → Criar Squad; ocupa o lugar de um membro
-- (4) Adicionar arrastando, menu ou +
-- (4) Remover arrastando para o canvas
-- (4) Mover entre squads, reordenar, filtrar, pular por número
-- (4) Lista lateral: ponto de atenção / trabalhando; última mensagem e horário
-- (4) Lista redimensionável que dobra em coluna de avatares
-- (4) Lead fixado no topo como tile grande
-- (4) Membros conversam entre si; conectar a squad conecta todos
-- (4) Regras: um terminal por squad, mesma room, squad de 1 se dissolve
-- (4) Editar nome, ícone e cor; dissolver; deletar
-- (4) CLI: squad create/add/remove/dissolve…
+- ✅ Selecionar 2+ terminais → Criar Squad; ocupa o lugar de um membro
+- ✅ Adicionar arrastando, menu ou +
+- ✅ Remover arrastando para o canvas
+- ✅ Mover entre squads, reordenar, filtrar, pular por número
+- ✅ Lista lateral: ponto de atenção / trabalhando; última mensagem e horário
+- ✅ Lista redimensionável que dobra em coluna de avatares
+- ✅ Lead fixado no topo como tile grande
+- ✅ Membros conversam entre si; conectar a squad conecta todos
+- ✅ Regras: um terminal por squad, squad de 1 se dissolve — *"mesma room" entra com as rooms (passo 6)*
+- ✅ Editar nome e cor; dissolver; deletar — *ícone próprio: passo 8 (aparência)*
+- ✅ CLI: squad create/add/remove/dissolve/rename/color
 
 ## 13. Blueprints
 - (5) Salvar seleção como layout com nome, descrição, ícone, cor e prévia
@@ -325,8 +325,8 @@ Ao concluir um item, troque `(n)` por `✅`.
 - (8) Agentes, cabos e asks entre computadores
 
 ## 24. CLI do app (usado pelos agentes)
-- (4) notes, arrange, squad, blueprint, presets, room, workspace, hub, portal, routine, notify, ask, list, recruit, computer, debug — ✅ no 4a: notes, arrange, notify, ask/send/reply, list, whoami; resto no 4b e nos passos seguintes
-- ✅ Renomear, mudar ícone e cor de agentes, squads e notas pelo CLI (agentes e notas; squads no 4b)
+- (4) notes, arrange, squad, blueprint, presets, room, workspace, hub, portal, routine, notify, ask, list, recruit, computer, debug — ✅ no 4a: notes, arrange, notify, ask/send/reply, list, whoami; ✅ no 4b: squad, workspace, hub, recruit, dismiss, role, roles, log; blueprint/presets (5), room (6), portal/computer (7), routine (5), debug (8)
+- ✅ Renomear e mudar cor de agentes, squads e notas pelo CLI
 - ✅ Servidor entre agentes que se recupera sozinho (inclusive após sono)
 
 ## 25. Organização, backup e configurações

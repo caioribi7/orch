@@ -83,9 +83,82 @@ SPEC, o passo foi dividido em duas rodadas.
   contornamos. Resolve com assinatura de código no empacotamento (passo 8), junto com incluir o
   `orch-cli` no instalador (`externalBin`). Em Linux/macOS e em Windows sem SAC não há bloqueio.
 
-## 4b — próxima rodada
-- **Lead**: checkbox, recrutar, reatribuir papel, dispensar, papéis, times mistos, auto-layout,
-  contas, criar workspaces/rooms com permissão.
-- **Squads**: criar, lista lateral, Lead fixado, regras, CLI.
-- Conexão entre workspaces ("Nome @ Workspace"), `orch hub/workspace`, posicionamento inteligente
-  de nós criados por agentes, diário de progresso automático.
+## 4b — esta rodada
+Decisões:
+- **Squad = nó novo (`kind: "squad"`)**, no mesmo molde do binder: os terminais membros continuam
+  em `nodes`, mas saem de `order` (o canvas não os desenha soltos). O corpo da squad mostra a lista
+  de membros à esquerda e o terminal ativo à direita. Os processos continuam vivos fora do React,
+  então trocar de membro não reinicia nada.
+- **Regras da squad** (`canvas/squads.ts`, puro e testado): só terminais; um terminal por squad;
+  squad com 1 membro se dissolve (o membro volta ao canvas no lugar dela). Cabo num membro passa
+  para a squad. Ligar a squad a algo liga todos os membros, e membros da mesma squad se alcançam.
+- **Lead** = `term.lead`. Só o Lead pode `recruit`, `dismiss`, `role`, `roles`, `squad` e criar
+  workspaces. Um agente que não é Lead pode pedir para criar um workspace, mas aí o usuário confirma.
+  Recruta guarda `term.recruitedBy`, e o Lead só dispensa os próprios recrutas.
+- **Recrutar**: cria um terminal com papel e agente, ligado ao Lead e às notas do Lead, numa grade ao
+  lado dele (auto-layout). Agente por papel: `--agent`, senão o preferido do papel, senão o do Lead
+  (times mistos). A tarefa inicial (`--task`) vira o prompt inicial do CLI quando ele aceita
+  (Claude Code, Codex, Gemini).
+- **Conexão entre workspaces**: os cabos ficam no canvas, então uma ligação entre workspaces fica
+  em `state.json` (`links`). Ela aparece como "Nome @ Workspace" no popover e no `orch list` e
+  segue a mesma regra de alcance.
+- **Diário**: `orch log <texto>` anexa uma linha com hora e autor à nota "Diário" do workspace
+  (criada e ligada na primeira vez). Recrutar, dispensar e trocar papel entram sozinhos no diário
+  do Lead. A skill pede que os agentes registrem progresso e decisões.
+- **Fica para depois**: contas (passo 7, junto com o cofre) e rooms (passo 6). O CLI responde que
+  ainda não existem.
+
+Tarefas:
+1. [x] Modelo (squad, lead, links, agente por papel) + regras puras + testes.
+2. [x] Squad na interface: criar, lista lateral, Lead fixado, adicionar/remover arrastando, filtro,
+       números, renomear/cor/dissolver.
+3. [x] Lead: checkbox, recrutar, dispensar, papel, papéis, auto-layout, workspaces.
+4. [x] CLI: `squad`, `recruit`, `dismiss`, `role`, `roles`, `workspace`, `hub`, `log`; alcance
+       entre workspaces; posicionamento inteligente.
+5. [x] Testes, app, docs e commits.
+
+### Resultado do 4b (2026-11-28)
+- **Squads** (`canvas/squads.ts`, `SquadBody.tsx`, `squadActions.ts`):
+  - criar com 2+ terminais (Ctrl+Shift+S, barra de seleção ou menu do nó);
+  - adicionar soltando um terminal em cima da squad, pelo "+" ou pelo menu;
+  - tirar arrastando o membro para fora; mover para outra squad pelo menu do membro;
+  - reordenar arrastando; filtrar (com 5+ membros); 1–9 e setas com a lista em foco;
+  - a lista mostra estado (atenção / trabalhando), última mensagem e horário; a borda redimensiona
+    e, estreita, vira coluna de avatares; o Lead fica no topo como tile grande;
+  - dissolver (menu) devolve todos com os cabos; apagar a squad apaga os membros.
+- **Lead** (`term.lead`):
+  - checkbox no Quick Start e nas configurações do terminal (escolher o papel Lead já marca);
+  - "Instruções extras" por terminal, somadas às do papel; o Lead recebe ainda um anexo
+    explicando os comandos do time (`roles.ts` → `roleText`);
+  - agente preferido por papel no diálogo de papéis (times mistos).
+- **CLI novo**: `recruit`, `dismiss`, `role`, `roles` (list/new/edit/remove), `squad`
+  (list/create/add/remove/dissolve/rename/color), `workspace` (list/new/move), `hub` (list/new),
+  `log`. `room` e `account` respondem que chegam nos passos 6 e 7.
+  - Recruta: ligado ao Lead e às notas/binders dele, posto numa grade de 2 colunas ao lado do
+    Lead (ou no espaço livre mais perto). A tarefa vira o prompt inicial em Claude Code, Codex e
+    Gemini (só no primeiro início).
+  - Papéis prontos são achados pelo id em inglês (`tester`, `reviewer`…), porque os nomes são
+    traduzidos.
+  - Workspace pedido por quem não é Lead abre uma confirmação para o usuário. Criar workspace ou
+    hub pelo CLI não troca a tela do usuário.
+- **Entre workspaces** (`cables/links.tsx`): "Conectar a outro workspace…" no menu do nó. A
+  ligação aparece no selo e no popover ("Nome @ Workspace", ir até lá, ×) e no `orch list`; dá
+  para mandar mensagem, ler notas e renomear do outro lado. Apagar o nó remove a ligação.
+- **Posicionamento** (`placement.ts`): nó criado por agente vai para o lugar livre mais perto
+  (direita, embaixo, esquerda, em cima).
+- **Diário** (`bridge/diary.ts`): `orch log`, mais as entradas automáticas de recrutar, dispensar
+  e trocar papel. A skill pede que os agentes registrem progresso e decisões.
+- Testes: 92 no front (+ squads, alcance via squad, posicionamento, papel/agente por nome,
+  diário, ligações, tarefa inicial).
+- **Verificado no modo web** (workspaces temporários, apagados depois):
+  - recrutar com papel, agente, nome e tarefa; trocar papel;
+  - squad: criar pelo CLI, regra "só o Lead", alcance de quem está ligado à squad;
+  - squad na tela: trocar membro, arrastar para fora e de volta, avatares, tecla 2;
+  - ligação entre workspaces pelo diálogo; `list`, `rename` e `log` dos dois lados;
+  - confirmação ao recusar um workspace pedido por não-Lead;
+  - `dismiss` recusando quem não é recruta;
+  - Lead criando workspace sem trocar a tela;
+  - limpeza da ligação ao apagar o nó; opção Lead no Quick Start.
+- **Não verificado no app nativo**: um recruta abrindo de verdade um Claude Code/Codex com a
+  tarefa como prompt inicial. Isso gastaria a conta do usuário; a montagem do comando está
+  coberta por teste (`withTask`).
