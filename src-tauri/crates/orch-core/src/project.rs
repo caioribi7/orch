@@ -106,12 +106,11 @@ fn walk(dir: &Path, depth: usize, out: &mut Vec<(String, String)>) {
                 continue;
             }
             walk(&p, depth + 1, out);
-        } else if name == "role.json" || name.ends_with(".role.json") {
-            if let Ok(text) = fs::read_to_string(&p) {
-                if text.len() < 200_000 {
-                    out.push((p.display().to_string(), text));
-                }
-            }
+        } else if (name == "role.json" || name.ends_with(".role.json"))
+            && let Ok(text) = fs::read_to_string(&p)
+            && text.len() < 200_000
+        {
+            out.push((p.display().to_string(), text));
         }
     }
 }
