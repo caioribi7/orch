@@ -73,6 +73,22 @@ orch workspace new "Docs site" --dir ../docs
 \`\`\`
 Give each recruit one clear task and check on them with \`orch ask\`.
 
+## Branch Rooms (isolated copies)
+A room is a git worktree (or clone) of the workspace, on its own branch, with its own canvas.
+\`\`\`
+orch room list
+orch room create "fix-login"            # Lead: new room on branch orch/fix-login
+orch room status review                 # inside a room: tell the user where you are
+orch room land merge                    # inside a room: bring the work back (merge|squash|rebase|pr)
+\`\`\`
+Commit your work before landing. Keep the status current (working, blocked, review, done).
+
+## Routines (scheduled prompts)
+\`\`\`
+orch routine add Tester --every 60 "Run the test suite and report failures"
+orch routine list
+\`\`\`
+
 ## Other
 \`\`\`
 orch notify "Build finished"        # desktop notification + attention dot

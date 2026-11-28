@@ -196,13 +196,20 @@
       "app": {
         "toggleSidebar": "Mostrar/recolher barra lateral",
         "toggleTheme": "Alternar tema claro/escuro",
-        "designSystem": "Abrir design system"
+        "designSystem": "Abrir design system",
+        "commandBar": "Command Bar (buscar e rodar)",
+        "elements": "Elementos deste workspace",
+        "blueprints": "Blueprints",
+        "routines": "Rotinas",
+        "rooms": "Branch Rooms"
       },
       "workspace": {
         "new": "Novo workspace",
         "next": "Próximo workspace",
         "prev": "Workspace anterior",
-        "gotoN": "Ir para o workspace {{n}}"
+        "gotoN": "Ir para o workspace {{n}}",
+        "export": "Exportar workspace (.orch)",
+        "import": "Importar workspace (.orch)"
       },
       "canvas": {
         "undo": "Desfazer",
@@ -253,7 +260,9 @@
         "attentionList": "Lista de terminais pedindo atenção",
         "liftNext": "Próximo terminal (no Lift) / próximo nó",
         "liftPrev": "Terminal anterior (no Lift) / nó anterior",
-        "jumpN": "Ir para o terminal {{n}} (segure Alt para ver os números)"
+        "jumpN": "Ir para o terminal {{n}} (segure Alt para ver os números)",
+        "composer": "Prompt Composer",
+        "chat": "Modo chat do terminal"
       },
       "draw": {
         "thinner": "Traço mais fino",
@@ -545,5 +554,173 @@
   },
   "diary": {
     "title": "Diário"
+  },
+  "code": {
+    "mode": {
+      "list": "Lista",
+      "grid": "Grade",
+      "diff": "Mudanças (git)",
+      "graph": "Histórico (git)",
+      "editor": "Editor"
+    },
+    "refresh": "Atualizar",
+    "search": "Buscar arquivo (> busca no conteúdo)",
+    "newFile": "Novo arquivo",
+    "newFolder": "Nova pasta",
+    "openTab": "Abrir no editor",
+    "open": "Abrir",
+    "openWith": "Abrir com…",
+    "openWithPrompt": "Programa para abrir arquivos .{{ext}} (vazio = padrão do sistema)",
+    "sendPath": "Mandar caminho para um terminal",
+    "rename": "Renomear",
+    "duplicate": "Duplicar",
+    "copyPath": "Copiar caminho",
+    "confirmDelete": "Apagar \"{{name}}\"? Não dá para desfazer.",
+    "empty": "Pasta vazia. Clique com o botão direito para criar.",
+    "up": "Subir",
+    "noResults": "Nada encontrado.",
+    "reviewPrompt": "Revise este diff: aponte bugs, riscos e o que falta testar. Seja direto.",
+    "review": "Revisar com agente",
+    "unsaved": "\"{{name}}\" tem mudanças não salvas. Fechar mesmo assim?",
+    "noTabs": "Nenhum arquivo aberto. Clique num arquivo na lista.",
+    "sendSelection": "Mandar seleção para um agente",
+    "saved": "Salvo",
+    "git": {
+      "menu": "Menu do branch",
+      "stage": "Preparar",
+      "unstage": "Tirar",
+      "discard": "Descartar",
+      "confirmDiscard": "Descartar as mudanças em \"{{name}}\"?",
+      "clean": "Nada mudou desde o último commit.",
+      "staged": "Preparado",
+      "changes": "Mudanças",
+      "untracked": "Novos",
+      "committed": "Commit feito",
+      "message": "Mensagem do commit",
+      "commit": "Commit",
+      "stageLine": "Clique para preparar só esta linha",
+      "unstageLine": "Clique para tirar só esta linha",
+      "commitAll": "Commit de tudo…",
+      "pull": "Pull",
+      "push": "Push",
+      "publish": "Publicar branch",
+      "fetch": "Fetch",
+      "newBranch": "Novo branch…",
+      "merge": "Merge de…",
+      "mergePrompt": "Branch para juntar neste",
+      "stash": "Guardar mudanças (stash)",
+      "stashPop": "Recuperar stash",
+      "lfsPull": "LFS pull",
+      "checkout": "Trocar para",
+      "dirtyCheckout": "Há mudanças não salvas no git. Trocar de branch mesmo assim?"
+    }
+  },
+  "rooms": {
+    "title": "Branch Rooms de {{name}}",
+    "new": "Nova room",
+    "newWorktree": "Nova room (worktree, rápida)",
+    "newCopy": "Nova room (cópia completa)",
+    "fromPr": "Room a partir de um PR/MR…",
+    "name": "Nome da room",
+    "created": "Room \"{{name}}\" criada",
+    "prNumber": "Número do PR/MR",
+    "confirmDelete": "Apagar a room \"{{name}}\"? A pasta e o branch somem.",
+    "deleted": "Room apagada",
+    "noDir": "Este workspace não tem pasta: defina uma para criar rooms.",
+    "empty": "Nenhuma room ainda. Uma room é uma cópia isolada (outro branch) para um agente trabalhar sem mexer no original.",
+    "status": "Status",
+    "landBtn": "Land",
+    "ide": "Abrir no editor (IDE)",
+    "unload": "Descarregar terminais",
+    "kind": {
+      "worktree": "worktree",
+      "copy": "cópia"
+    },
+    "st": {
+      "working": "Trabalhando",
+      "blocked": "Travada",
+      "review": "Em revisão",
+      "done": "Pronta"
+    },
+    "land": {
+      "merge": "Merge no branch base",
+      "squash": "Squash (um commit só)",
+      "rebase": "Rebase e avançar",
+      "pr": "Abrir PR/MR (gh/glab)"
+    }
+  },
+  "commandBar": {
+    "title": "Command Bar",
+    "placeholder": "Buscar nós, workspaces e ações (> só ações)",
+    "elements": "Buscar neste workspace",
+    "none": "Nada encontrado.",
+    "workspace": "workspace",
+    "termHint": "Tab perguntar · Alt+Enter espiar",
+    "askTo": "Para {{name}}:",
+    "askPlaceholder": "Mensagem (Enter manda)",
+    "notRunning": "O terminal não está rodando."
+  },
+  "composer": {
+    "title": "Composer → {{name}}",
+    "hint": "@ nós · # arquivos · $ prompts · Enter manda",
+    "placeholder": "Escreva o prompt…",
+    "noTerminal": "Selecione um terminal primeiro",
+    "saveName": "Nome do prompt salvo",
+    "saved": "Prompt \"{{name}}\" salvo",
+    "pills": "{{n}} colagem(ns) grande(s)",
+    "save": "Salvar prompt",
+    "send": "Mandar"
+  },
+  "chat": {
+    "title": "Chat com {{name}}",
+    "newThread": "Nova conversa",
+    "clear": "Limpar conversa",
+    "confirmClear": "Apagar as mensagens desta conversa?",
+    "search": "Buscar na conversa",
+    "empty": "Mande uma mensagem. Esc interrompe o agente; / vai direto ao terminal.",
+    "quote": "Citar",
+    "working": "trabalhando…",
+    "placeholder": "Mensagem (Enter manda, Shift+Enter quebra linha)"
+  },
+  "bp": {
+    "title": "Blueprints",
+    "invalid": "Arquivo não é um Blueprint/workspace do ORCH.",
+    "applied": "Blueprint \"{{name}}\" aplicado",
+    "dirPrompt": "Pasta do projeto para o novo workspace (pode deixar vazio)",
+    "imported": "Workspace \"{{name}}\" importado",
+    "exported": "Salvo em {{path}}",
+    "saved": "Blueprint \"{{name}}\" salvo",
+    "import": "Importar",
+    "warning": "Confira antes de importar: os terminais abaixo rodam estes comandos ao abrir. Só importe arquivos de quem você confia.",
+    "emptyPack": "vazio",
+    "commands": "Comandos dos terminais",
+    "roles": "Papéis",
+    "name": "Nome do Blueprint",
+    "importFile": "Importar arquivo…",
+    "saveCurrent": "Salvar este workspace",
+    "empty": "Nenhum Blueprint ainda. Salve o layout deste workspace para reusar depois.",
+    "nodes": "{{n}} nó(s)",
+    "export": "Exportar",
+    "confirmDelete": "Apagar o Blueprint \"{{name}}\"?",
+    "reviewWorkspace": "Importar workspace \"{{name}}\"",
+    "reviewBlueprint": "Importar Blueprint \"{{name}}\""
+  },
+  "routines": {
+    "title": "Rotinas deste workspace",
+    "badge": "{{n}} rotina(s)",
+    "empty": "Nenhuma rotina. Uma rotina manda um prompt a um terminal de tempos em tempos.",
+    "every": "a cada {{n}} min",
+    "runNow": "Rodar agora",
+    "pause": "Pausar",
+    "resume": "Retomar",
+    "confirmDelete": "Apagar a rotina \"{{name}}\"?",
+    "new": "Nova rotina",
+    "noTerminals": "Crie um terminal antes.",
+    "terminal": "Terminal",
+    "everyLabel": "A cada (minutos)",
+    "name": "Nome",
+    "prompt": "Prompt",
+    "chainHint": "Use && para passos: o próximo vai quando o agente terminar o anterior.",
+    "add": "Adicionar rotina"
   }
 }

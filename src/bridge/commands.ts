@@ -65,6 +65,9 @@ export const HELP = `orch — talk to the nodes wired to you on the ORCH canvas
   orch squad [list]                 squads in this workspace
   orch workspace list | orch hub list
   orch roles                        list roles
+  orch room list                    Branch Rooms (isolated copies) of this workspace
+  orch room status <working|blocked|review|done> [room]
+  orch routine list                 scheduled prompts of this workspace
 
 Lead only (tick "Lead" on the terminal):
   orch recruit <role> [--agent A] [--name N] [--task T] [--squad S]
@@ -77,13 +80,16 @@ Lead only (tick "Lead" on the terminal):
   orch squad remove <agent>   orch squad dissolve <squad>   orch squad rename <squad> <name>
   orch workspace new <name> [--dir path]   (non-Leads: the user is asked first)
   orch workspace move <workspace> --hub <hub>   orch hub new <name>
+  orch room create <name> [--copy] [--pr N]     (also allowed inside a room)
+  orch room land [room] [merge|squash|rebase|pr]   orch room delete <room>
+  orch routine add <agent> --every <min> <prompt|->   orch routine pause|resume|remove <name>
 
   --json                            machine-readable output
 Peers: name (case-insensitive, unique prefix ok) or the number from "orch list".`;
 
 // ---------- parte pura ----------
 
-const VALUE_OPTS = new Set(["agent", "name", "task", "prompt", "color", "dir", "squad", "hub"]);
+const VALUE_OPTS = new Set(["agent", "name", "task", "prompt", "color", "dir", "squad", "hub", "pr", "every"]);
 
 /** Separa `--flag valor` dos argumentos posicionais. */
 export function parseArgs(argv: string[]): { pos: string[]; wait?: number; force: boolean; opt: Record<string, string> } {
@@ -453,7 +459,11 @@ export async function runCommand(me: Id, argv: string[], stdin?: string): Promis
 
     case "room":
     case "rooms":
-      return fail("Branch Rooms are not in this ORCH version yet (planned for step 6)");
+      return roomCmd(wsId, me, isLead, rest, opt);
+
+    case "routine":
+    case "routines":
+      return routineCmd(wsId, isLead, peers, rest, opt, stdin);
 
     case "account":
     case "accounts":
@@ -793,4 +803,104 @@ async function workspaceCmd(wsId: Id, self: CanvasNode, isLead: boolean, rest: s
   // Criar não muda a tela do usuário.
   if (prev) useApp.getState().setActiveWorkspace(prev);
   return ok(`created workspace "${title}"`, { id });
+}
+
+// ---------- Branch Rooms ----------
+
+async function roomCmd(wsId: Id, me: Id, isLead: boolean, rest: string[], opt: Record<string, string>): Promise<Reply> {
+  const rooms = await import("@/code/rooms");
+  const [sub = "list", ...args] = rest;
+  const app = useApp.getState();
+  const here = app.workspaces.find((w) => w.id === wsId);
+  const parentId = here?.room?.parent ?? wsId;
+  const list = rooms.roomsOf(parentId);
+  const pick = (q?: string) => {
+    if (!q || q === "me" || q === "this") return here?.room ? here : undefined;
+    const lower = q.toLocaleLowerCase();
+    return list.find((w) => w.room!.branch.toLocaleLowerCase() === lower || w.name.toLocaleLowerCase().endsWith(lower)) ?? list.find((w) => w.name.toLocaleLowerCase().includes(lower));
+  };
+  try {
+    if (sub === "list" || sub === "ls")
+      return ok(
+        list.map((w, i) => `${i + 1}. ${w.name} — ${w.room!.branch} → ${w.room!.base} [${w.room!.status ?? "working"}]${w.room!.pr ? ` ${w.room!.pr}` : ""}${w.id === wsId ? " — yours" : ""}`).join("\n") || "no rooms",
+        list.map((w) => ({ id: w.id, name: w.name, dir: w.dir, ...w.room })),
+      );
+    if (sub === "status") {
+      const st = args.find((a) => ["working", "blocked", "review", "done"].includes(a));
+      const w = pick(args.find((a) => a !== st));
+      if (!w || !st) return fail("usage: orch room status <working|blocked|review|done> [room]  (inside a room, the room is yours)");
+      rooms.setRoomStatus(w.id, st as "working");
+      return ok(`${w.name}: ${st}`);
+    }
+    if (!isLead && !here?.room) return fail('only a Lead (or an agent inside a room) can create, land or delete rooms');
+    if (sub === "create" || sub === "new") {
+      const name = args.join(" ").trim();
+      if (!name) return fail("usage: orch room create <name> [--copy] [--pr N]");
+      const kind = rest.includes("--copy") ? "copy" : "worktree";
+      const pr = Number(opt.pr || 0) || undefined;
+      const id = await rooms.createRoom(parentId, name.replace(/--copy/g, "").trim(), { kind, fromPr: pr });
+      const w = useApp.getState().workspaces.find((x) => x.id === id)!;
+      void appendDiary(wsId, me, `created room "${w.name}"`);
+      return ok(`created room "${w.name}" at ${w.dir} on branch ${w.room!.branch}`, { id, dir: w.dir, branch: w.room!.branch });
+    }
+    if (sub === "land") {
+      const method = (["merge", "squash", "rebase", "pr"].find((m) => args.includes(m)) ?? "merge") as "merge";
+      const w = pick(args.find((a) => a !== method));
+      if (!w) return fail("usage: orch room land [room] [merge|squash|rebase|pr]");
+      const r = await rooms.landRoom(w.id, method);
+      void appendDiary(wsId, me, `landed room "${w.name}" (${method})`);
+      return ok(r);
+    }
+    if (sub === "delete" || sub === "rm") {
+      const w = pick(args[0]);
+      if (!w) return fail("usage: orch room delete <room>");
+      if (w.id === wsId) return fail("you cannot delete the room you are running in");
+      await rooms.deleteRoom(w.id, { keepBranch: rest.includes("--keep-branch") });
+      return ok(`deleted room "${w.name}"`);
+    }
+  } catch (e) {
+    return fail(String((e as Error).message ?? e));
+  }
+  return fail("usage: orch room list | create <name> [--copy] [--pr N] | status <s> [room] | land [room] [merge|squash|rebase|pr] | delete <room>");
+}
+
+// ---------- rotinas ----------
+
+async function routineCmd(wsId: Id, isLead: boolean, peers: Peer[], rest: string[], opt: Record<string, string>, stdin?: string): Promise<Reply> {
+  const r = await import("@/features/Routines");
+  const [sub = "list", ...args] = rest;
+  const mine = (useApp.getState().routines ?? []).filter((x) => x.wsId === wsId);
+  const title = (id: Id) => useCanvas.getState().canvases[wsId]?.doc.nodes[id]?.title ?? "?";
+  if (sub === "list" || sub === "ls")
+    return ok(
+      mine.map((x, i) => `${i + 1}. ${x.name} → ${title(x.node)} every ${x.everyMin} min${x.paused ? " (paused)" : ""}`).join("\n") || "no routines",
+      mine.map(({ history: _h, ...x }) => x),
+    );
+  if (!isLead) return fail('only a Lead can change routines');
+  if (sub === "add") {
+    const [who, ...words] = args;
+    const every = Number(opt.every);
+    const prompt = (words.join(" ") === "-" ? stdin ?? "" : words.join(" ")).trim();
+    if (!who || !prompt || !(every > 0)) return fail("usage: orch routine add <agent> --every <minutes> [--name N] <prompt|->");
+    const target = findPeer(peers.filter((p) => p.kind === "terminal" && !p.ws), who);
+    if (typeof target === "string") return fail(target);
+    r.addRoutine({ wsId, node: target.id, name: opt.name || prompt.slice(0, 30), prompt, everyMin: every });
+    return ok(`routine added: "${prompt.slice(0, 60)}" to ${target.title} every ${every} min`);
+  }
+  const lower = args.join(" ").toLocaleLowerCase();
+  const found = mine.find((x) => x.name.toLocaleLowerCase() === lower) ?? mine.find((x) => x.name.toLocaleLowerCase().startsWith(lower)) ?? mine[Number(lower) - 1];
+  if (!found) return fail(`no routine "${args.join(" ")}". Run: orch routine list`);
+  if (sub === "pause" || sub === "resume") {
+    r.setPaused(found.id, sub === "pause");
+    return ok(`${found.name}: ${sub === "pause" ? "paused" : "resumed"}`);
+  }
+  if (sub === "remove" || sub === "rm") {
+    r.removeRoutine(found.id);
+    return ok(`removed ${found.name}`);
+  }
+  if (sub === "run") {
+    void r.runRoutine(found.id);
+    return ok(`running ${found.name}`);
+  }
+  return fail("usage: orch routine list | add | pause | resume | run | remove");
 }

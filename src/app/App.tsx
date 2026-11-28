@@ -9,7 +9,13 @@ const i18nT = (k: string) => i18n.t(k);
 import { useApp, useActiveWorkspace } from "@/state/appStore";
 import { useCanvas } from "@/state/canvasStore";
 import { setLocale } from "@/core/i18n";
-import { type ShortcutHandlers, dispatchShortcut } from "@/core/shortcuts";
+import { type ShortcutHandlers, dispatchShortcut, setActionHandlers } from "@/core/shortcuts";
+import { CommandBarHost, openCommandBar } from "@/features/CommandBar";
+import { ComposerHost, toggleComposer } from "@/features/Composer";
+import { ChatHost, toggleChat } from "@/features/Chat";
+import { BlueprintsHost, exportWorkspace, openBlueprints, startImportWorkspace } from "@/features/Blueprints";
+import { RoutinesHost, openRoutines, startRoutines } from "@/features/Routines";
+import { RoomsDialogHost, openRooms } from "@/code/RoomsDialog";
 import { ConfirmHost, MenuHost, PromptHost, ToastHost, Button, useMenu } from "@/design/ui";
 import { CanvasView } from "@/canvas/CanvasView";
 import { squadSelection } from "@/canvas/squadActions";
@@ -78,6 +84,15 @@ function useGlobalShortcuts(toggleDesign: () => void, theme: "dark" | "light") {
       "app.toggleSidebar": () => app().setUi({ sidebarCollapsed: !app().ui.sidebarCollapsed }),
       "app.toggleTheme": () => app().setUi({ theme: theme === "dark" ? "light" : "dark" }),
       "app.designSystem": toggleDesign,
+      "app.commandBar": () => openCommandBar(false),
+      "app.elements": () => openCommandBar(true),
+      "app.blueprints": openBlueprints,
+      "app.routines": openRoutines,
+      "app.rooms": openRooms,
+      "workspace.export": () => void exportWorkspace(),
+      "workspace.import": () => void startImportWorkspace(),
+      "terminal.composer": toggleComposer,
+      "terminal.chat": toggleChat,
       "workspace.new": () => openWorkspaceDialog(),
       "workspace.next": () => app().cycleWorkspace(1),
       "workspace.prev": () => app().cycleWorkspace(-1),
@@ -126,6 +141,7 @@ function useGlobalShortcuts(toggleDesign: () => void, theme: "dark" | "light") {
       ...Object.fromEntries(TOOLS.map((tl) => [tl.shortcut, () => useCanvas.getState().setTool(tl.id)])),
     };
 
+    setActionHandlers(handlers);
     const onKey = (e: KeyboardEvent) => {
       // Diálogos e menus cuidam do próprio teclado.
       if (document.querySelector("[role=dialog]") || useMenu.getState().menu) return;
@@ -161,6 +177,7 @@ export default function App() {
 
   const [toggleDesign] = useState(() => () => setPage((p) => (p === "design" ? "canvas" : "design")));
   useGlobalShortcuts(toggleDesign, theme);
+  useEffect(() => startRoutines(), []);
   useTerminalSystem(goToTerminal);
 
   if (!hydrated) {
@@ -209,6 +226,12 @@ export default function App() {
       <PromptHost />
       <ConfirmHost />
       <LinkDialogHost />
+      <CommandBarHost />
+      <ComposerHost />
+      <ChatHost />
+      <BlueprintsHost />
+      <RoutinesHost />
+      <RoomsDialogHost />
       <ToastHost />
     </div>
   );

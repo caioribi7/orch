@@ -23,6 +23,13 @@ export const SHORTCUTS = [
   { id: "app.toggleSidebar", group: "app", keys: ["Mod+B"] },
   { id: "app.toggleTheme", group: "app", keys: ["Mod+Shift+L"] },
   { id: "app.designSystem", group: "app", keys: ["Mod+Alt+D"] },
+  { id: "app.commandBar", group: "app", keys: ["Mod+P", "Mod+K"], whileTyping: true },
+  { id: "app.elements", group: "app", keys: ["Mod+Alt+E"], whileTyping: true },
+  { id: "app.blueprints", group: "app", keys: ["Mod+Alt+B"] },
+  { id: "app.routines", group: "app", keys: ["Mod+Alt+O"] },
+  { id: "app.rooms", group: "app", keys: ["Mod+Alt+R"] },
+  { id: "workspace.export", group: "workspace", keys: ["Mod+Alt+X"] },
+  { id: "workspace.import", group: "workspace", keys: ["Mod+Alt+I"] },
   // Workspaces
   { id: "workspace.new", group: "workspace", keys: ["Mod+Shift+N"] },
   { id: "workspace.next", group: "workspace", keys: ["Mod+ArrowDown", "Mod+]"] },
@@ -67,6 +74,8 @@ export const SHORTCUTS = [
   // Terminais (funcionam com o foco dentro do terminal)
   { id: "terminal.nextAttention", group: "terminal", keys: ["Mod+Shift+A"], whileTyping: true },
   { id: "terminal.attentionList", group: "terminal", keys: ["Mod+Alt+A"], whileTyping: true },
+  { id: "terminal.composer", group: "terminal", keys: ["Mod+Shift+P"], whileTyping: true },
+  { id: "terminal.chat", group: "terminal", keys: ["Mod+J"], whileTyping: true },
   { id: "terminal.liftNext", group: "terminal", keys: ["Mod+Tab", "Ctrl+Tab"], whileTyping: true },
   { id: "terminal.liftPrev", group: "terminal", keys: ["Mod+Shift+Tab", "Ctrl+Shift+Tab"], whileTyping: true },
   ...Array.from({ length: 9 }, (_, i) => ({
@@ -181,4 +190,16 @@ export function dispatchShortcut(e: KeyboardEvent, handlers: ShortcutHandlers): 
     return true;
   }
   return false;
+}
+
+// ---------- ações (Command Bar) ----------
+// O App registra aqui os mesmos handlers dos atalhos, e a Command Bar roda qualquer um pelo id.
+
+let actionHandlers: ShortcutHandlers = {};
+export const setActionHandlers = (h: ShortcutHandlers) => {
+  actionHandlers = h;
+};
+export const actionIds = () => (Object.keys(actionHandlers) as ShortcutId[]).filter((id) => !/\.(goto|jump)\d|nudge|^tool\.|^draw\./.test(id));
+export function runAction(id: ShortcutId) {
+  actionHandlers[id]?.(new KeyboardEvent("keydown"));
 }

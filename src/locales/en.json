@@ -196,13 +196,20 @@
       "app": {
         "toggleSidebar": "Show/collapse sidebar",
         "toggleTheme": "Toggle light/dark theme",
-        "designSystem": "Open design system"
+        "designSystem": "Open design system",
+        "commandBar": "Command Bar (search and run)",
+        "elements": "Elements in this workspace",
+        "blueprints": "Blueprints",
+        "routines": "Routines",
+        "rooms": "Branch Rooms"
       },
       "workspace": {
         "new": "New workspace",
         "next": "Next workspace",
         "prev": "Previous workspace",
-        "gotoN": "Go to workspace {{n}}"
+        "gotoN": "Go to workspace {{n}}",
+        "export": "Export workspace (.orch)",
+        "import": "Import workspace (.orch)"
       },
       "canvas": {
         "undo": "Undo",
@@ -253,7 +260,9 @@
         "attentionList": "List terminals needing attention",
         "liftNext": "Next terminal (in Lift) / next node",
         "liftPrev": "Previous terminal (in Lift) / previous node",
-        "jumpN": "Go to terminal {{n}} (hold Alt to see the numbers)"
+        "jumpN": "Go to terminal {{n}} (hold Alt to see the numbers)",
+        "composer": "Prompt Composer",
+        "chat": "Terminal chat mode"
       },
       "draw": {
         "thinner": "Thinner stroke",
@@ -545,5 +554,173 @@
   },
   "diary": {
     "title": "Diary"
+  },
+  "code": {
+    "mode": {
+      "list": "List",
+      "grid": "Grid",
+      "diff": "Changes (git)",
+      "graph": "History (git)",
+      "editor": "Editor"
+    },
+    "refresh": "Refresh",
+    "search": "Find file (> searches content)",
+    "newFile": "New file",
+    "newFolder": "New folder",
+    "openTab": "Open in editor",
+    "open": "Open",
+    "openWith": "Open with…",
+    "openWithPrompt": "Program to open .{{ext}} files (empty = system default)",
+    "sendPath": "Send path to a terminal",
+    "rename": "Rename",
+    "duplicate": "Duplicate",
+    "copyPath": "Copy path",
+    "confirmDelete": "Delete \"{{name}}\"? This cannot be undone.",
+    "empty": "Empty folder. Right-click to create.",
+    "up": "Up",
+    "noResults": "Nothing found.",
+    "reviewPrompt": "Review this diff: point out bugs, risks and missing tests. Be direct.",
+    "review": "Review with agent",
+    "unsaved": "\"{{name}}\" has unsaved changes. Close anyway?",
+    "noTabs": "No file open. Click a file in the list.",
+    "sendSelection": "Send selection to an agent",
+    "saved": "Saved",
+    "git": {
+      "menu": "Branch menu",
+      "stage": "Stage",
+      "unstage": "Unstage",
+      "discard": "Discard",
+      "confirmDiscard": "Discard the changes in \"{{name}}\"?",
+      "clean": "Nothing changed since the last commit.",
+      "staged": "Staged",
+      "changes": "Changes",
+      "untracked": "New",
+      "committed": "Committed",
+      "message": "Commit message",
+      "commit": "Commit",
+      "stageLine": "Click to stage only this line",
+      "unstageLine": "Click to unstage only this line",
+      "commitAll": "Commit everything…",
+      "pull": "Pull",
+      "push": "Push",
+      "publish": "Publish branch",
+      "fetch": "Fetch",
+      "newBranch": "New branch…",
+      "merge": "Merge from…",
+      "mergePrompt": "Branch to merge into this one",
+      "stash": "Stash changes",
+      "stashPop": "Pop stash",
+      "lfsPull": "LFS pull",
+      "checkout": "Switch to",
+      "dirtyCheckout": "There are uncommitted changes. Switch branch anyway?"
+    }
+  },
+  "rooms": {
+    "title": "Branch Rooms of {{name}}",
+    "new": "New room",
+    "newWorktree": "New room (worktree, fast)",
+    "newCopy": "New room (full copy)",
+    "fromPr": "Room from a PR/MR…",
+    "name": "Room name",
+    "created": "Room \"{{name}}\" created",
+    "prNumber": "PR/MR number",
+    "confirmDelete": "Delete room \"{{name}}\"? Its folder and branch are removed.",
+    "deleted": "Room deleted",
+    "noDir": "This workspace has no folder: set one to create rooms.",
+    "empty": "No rooms yet. A room is an isolated copy (another branch) where an agent works without touching the original.",
+    "status": "Status",
+    "landBtn": "Land",
+    "ide": "Open in editor (IDE)",
+    "unload": "Unload terminals",
+    "kind": {
+      "worktree": "worktree",
+      "copy": "copy"
+    },
+    "st": {
+      "working": "Working",
+      "blocked": "Blocked",
+      "review": "In review",
+      "done": "Done"
+    },
+    "land": {
+      "merge": "Merge into base branch",
+      "squash": "Squash (single commit)",
+      "rebase": "Rebase and fast-forward",
+      "pr": "Open PR/MR (gh/glab)"
+    }
+  },
+  "commandBar": {
+    "title": "Command Bar",
+    "placeholder": "Search nodes, workspaces and actions (> actions only)",
+    "elements": "Search this workspace",
+    "none": "Nothing found.",
+    "workspace": "workspace",
+    "termHint": "Tab ask · Alt+Enter peek",
+    "askTo": "To {{name}}:",
+    "askPlaceholder": "Message (Enter sends)",
+    "notRunning": "The terminal is not running."
+  },
+  "composer": {
+    "title": "Composer → {{name}}",
+    "hint": "@ nodes · # files · $ prompts · Enter sends",
+    "placeholder": "Write the prompt…",
+    "noTerminal": "Select a terminal first",
+    "saveName": "Saved prompt name",
+    "saved": "Prompt \"{{name}}\" saved",
+    "pills": "{{n}} large paste(s)",
+    "save": "Save prompt",
+    "send": "Send"
+  },
+  "chat": {
+    "title": "Chat with {{name}}",
+    "newThread": "New conversation",
+    "clear": "Clear conversation",
+    "confirmClear": "Delete the messages of this conversation?",
+    "search": "Search the conversation",
+    "empty": "Send a message. Esc interrupts the agent; / goes straight to the terminal.",
+    "quote": "Quote",
+    "working": "working…",
+    "placeholder": "Message (Enter sends, Shift+Enter new line)"
+  },
+  "bp": {
+    "title": "Blueprints",
+    "invalid": "Not an ORCH Blueprint/workspace file.",
+    "applied": "Blueprint \"{{name}}\" applied",
+    "dirPrompt": "Project folder for the new workspace (may be empty)",
+    "imported": "Workspace \"{{name}}\" imported",
+    "exported": "Saved to {{path}}",
+    "saved": "Blueprint \"{{name}}\" saved",
+    "import": "Import",
+    "warning": "Check before importing: the terminals below run these commands when opened. Only import files from people you trust.",
+    "emptyPack": "empty",
+    "commands": "Terminal commands",
+    "roles": "Roles",
+    "name": "Blueprint name",
+    "importFile": "Import file…",
+    "saveCurrent": "Save this workspace",
+    "empty": "No Blueprints yet. Save this workspace's layout to reuse it later.",
+    "nodes": "{{n}} node(s)",
+    "export": "Export",
+    "confirmDelete": "Delete Blueprint \"{{name}}\"?",
+    "reviewWorkspace": "Import workspace \"{{name}}\"",
+    "reviewBlueprint": "Import Blueprint \"{{name}}\""
+  },
+  "routines": {
+    "title": "Routines in this workspace",
+    "badge": "{{n}} routine(s)",
+    "empty": "No routines. A routine sends a prompt to a terminal every so often.",
+    "every": "every {{n}} min",
+    "runNow": "Run now",
+    "pause": "Pause",
+    "resume": "Resume",
+    "confirmDelete": "Delete routine \"{{name}}\"?",
+    "new": "New routine",
+    "noTerminals": "Create a terminal first.",
+    "terminal": "Terminal",
+    "everyLabel": "Every (minutes)",
+    "name": "Name",
+    "prompt": "Prompt",
+    "chainHint": "Use && for steps: the next one goes when the agent finishes the previous.",
+    "add": "Add routine"
   }
 }
