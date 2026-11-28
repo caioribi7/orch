@@ -54,6 +54,9 @@ jobs:
           cargo build --release -p orch-cli --manifest-path src-tauri/Cargo.toml --target aarch64-apple-darwin
           cargo build --release -p orch-cli --manifest-path src-tauri/Cargo.toml --target x86_64-apple-darwin
           mkdir -p src-tauri/binaries
+          # O build universal compila cada arquitetura separado: cada uma pede o sidecar do seu triple.
+          cp src-tauri/target/aarch64-apple-darwin/release/orch-cli src-tauri/binaries/orch-cli-aarch64-apple-darwin
+          cp src-tauri/target/x86_64-apple-darwin/release/orch-cli src-tauri/binaries/orch-cli-x86_64-apple-darwin
           lipo -create -output src-tauri/binaries/orch-cli-universal-apple-darwin \
             src-tauri/target/aarch64-apple-darwin/release/orch-cli src-tauri/target/x86_64-apple-darwin/release/orch-cli
 
