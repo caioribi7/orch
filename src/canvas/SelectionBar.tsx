@@ -19,6 +19,7 @@ import {
   LockOpen,
   Trash2,
   Ungroup,
+  UsersRound,
 } from "lucide-react";
 import type { Camera, Id } from "@/core/model";
 import { useCanvas } from "@/state/canvasStore";
@@ -26,6 +27,7 @@ import { shortcutLabel } from "@/core/shortcuts";
 import { IconButton } from "@/design/ui";
 import { boundsOf } from "./camera";
 import * as ctl from "./controller";
+import { squadSelection } from "./squadActions";
 
 export function SelectionBar({ wsId, camera, hidden }: { wsId: Id; camera: Camera; hidden: boolean }) {
   const { t } = useTranslation();
@@ -74,6 +76,7 @@ export function SelectionBar({ wsId, camera, hidden }: { wsId: Id; camera: Camer
           {btn(t("canvas.group"), <Group size={15} />, ctl.groupSelection, shortcutLabel("canvas.group"))}
         </>
       )}
+      {nodes.filter((n) => n.kind === "terminal").length >= 2 && btn(t("squad.create"), <UsersRound size={15} />, squadSelection, shortcutLabel("canvas.squad"))}
       {nodes.filter((n) => n.kind === "note").length >= 2 && btn(t("binder.putIn"), <BookMarked size={15} />, ctl.binderSelection, shortcutLabel("canvas.binder"))}
       {hasGroup && btn(t("canvas.ungroup"), <Ungroup size={15} />, ctl.ungroupSelection, shortcutLabel("canvas.ungroup"))}
       {btn(locked ? t("canvas.menu.unlock") : t("canvas.menu.lock"), locked ? <LockOpen size={15} /> : <Lock size={15} />, () => ctl.toggleLock())}

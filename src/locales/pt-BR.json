@@ -106,7 +106,8 @@
       "portal": "Portal",
       "file": "Arquivo",
       "group": "Grupo",
-      "binder": "Binder"
+      "binder": "Binder",
+      "squad": "Squad"
     },
     "placeholder": {
       "terminal": "Terminal de verdade (PTY + xterm) e agentes",
@@ -233,7 +234,8 @@
         "connect": "Ligar nós selecionados",
         "nextLinked": "Próximo nó pelo cabo",
         "prevLinked": "Nó anterior pelo cabo",
-        "chainNote": "Nova nota encadeada"
+        "chainNote": "Nova nota encadeada",
+        "squad": "Criar Squad com os terminais selecionados"
       },
       "tool": {
         "select": "Selecionar",
@@ -396,7 +398,10 @@
     "discovered_one": "{{count}} papel importado do projeto",
     "discovered_other": "{{count}} papéis importados do projeto",
     "discoveredNone": "Nenhum papel novo ({{count}} arquivo(s) role.json encontrados)",
-    "needsDir": "O workspace ativo não tem diretório de projeto"
+    "needsDir": "O workspace ativo não tem diretório de projeto",
+    "agent": "Agente preferido",
+    "agentAny": "Qualquer (o do Lead)",
+    "agentHint": "Ao recrutar com este papel, o Lead usa este CLI (times mistos)."
   },
   "notes": {
     "external": "Arquivo .md externo",
@@ -502,5 +507,43 @@
     "chain": "Nova nota encadeada",
     "connectTo": "Conectar…",
     "skills": "Instalar a skill do ORCH nos agentes"
+  },
+  "squad": {
+    "create": "Criar Squad",
+    "needTwo": "Selecione 2 ou mais terminais para criar uma squad",
+    "members": "Membros da squad",
+    "filter": "Filtrar membros",
+    "add": "Adicionar",
+    "newMember": "Novo terminal",
+    "addExisting": "Terminais do canvas",
+    "takeOut": "Tirar da squad",
+    "moveTo": "Mover para {{name}}",
+    "dropOutside": "Solte fora da squad para devolver o terminal ao canvas",
+    "resizeList": "Redimensionar lista",
+    "dissolve": "Dissolver squad",
+    "working": "trabalhando",
+    "exited": "encerrado",
+    "idle": "parado",
+    "now": "agora",
+    "minutes": "há {{n}} min"
+  },
+  "lead": {
+    "checkbox": "Lead (modo gerente)",
+    "hint": "Pode recrutar, dispensar e organizar outros agentes pelo CLI orch.",
+    "hintShort": "recruta e organiza o time",
+    "prompt": "Instruções extras deste terminal",
+    "promptPlaceholder": "Somadas às do papel. Ex.: foque nos testes do módulo de login.",
+    "askWorkspace": "O agente “{{agent}}” quer criar o workspace “{{name}}”. Permitir?"
+  },
+  "links": {
+    "menu": "Conectar a outro workspace…",
+    "title": "Conectar “{{name}}” a outro workspace",
+    "search": "Buscar por nome ou workspace",
+    "noOthers": "Crie outro workspace para conectar entre eles.",
+    "empty": "Nada para conectar aqui.",
+    "made": "Conectado a {{name}}"
+  },
+  "diary": {
+    "title": "Diário"
   }
 }

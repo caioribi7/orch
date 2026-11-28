@@ -31,6 +31,7 @@ import { GesturesContext, type NodeGestures, NodeLayer } from "./NodeView";
 import { terminalMenuItems } from "@/terminals/menu";
 import { canvasMenuItems, addMenuItems, nodeExtraItems } from "./menus";
 import { addToBinder, binderAt, expandGroups } from "./organize";
+import { addToSquad, squadAt } from "./squads";
 import { DrawPalette } from "./draw/DrawPalette";
 import { DrawShape } from "./draw/DrawShape";
 import { buildDrawing } from "./draw/build";
@@ -418,7 +419,11 @@ export function CanvasView({ ws }: { ws: Workspace }) {
         }
         useCanvas.getState().setDoc(wsId, ops.moveFrom(c.doc, g.origin, g.ids, dx, dy, !magnetic));
         // Arrastando notas por cima de um binder: destaca o binder (soltar = vira página).
-        const target = g.ids.some((id) => g.origin.nodes[id]?.kind === "note") ? binderAt(c.doc, w, g.ids) : undefined;
+        const target = g.ids.some((id) => g.origin.nodes[id]?.kind === "note")
+          ? binderAt(c.doc, w, g.ids)
+          : g.ids.some((id) => g.origin.nodes[id]?.kind === "terminal")
+            ? squadAt(c.doc, w, g.ids)
+            : undefined;
         setOverlay({ ...(guides.length ? { guides } : {}), ...(target ? { dropBinder: ops.nodeRect(target) } : {}) });
         return;
       }
@@ -505,6 +510,14 @@ export function CanvasView({ ws }: { ws: Workspace }) {
         if (target) {
           useCanvas.getState().commit(wsId, addToBinder(c.doc, target.id, notes), g.before);
           useCanvas.getState().setSelection(wsId, [target.id]);
+          return;
+        }
+        // Terminais soltos em cima de uma squad viram membros.
+        const terms = g.ids.filter((id) => c.doc.nodes[id]?.kind === "terminal");
+        const squad = terms.length ? squadAt(c.doc, w, g.ids) : undefined;
+        if (squad) {
+          useCanvas.getState().commit(wsId, addToSquad(c.doc, squad.id, terms), g.before);
+          useCanvas.getState().setSelection(wsId, [squad.id]);
           return;
         }
         useCanvas.getState().commit(wsId, c.doc, g.before);

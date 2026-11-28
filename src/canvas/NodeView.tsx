@@ -7,7 +7,7 @@
 import { CableBadge } from "./cables/ConnectionsPopover";
 import { createContext, memo, useContext, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Eye, EyeOff, Lock } from "lucide-react";
+import { Crown, Eye, EyeOff, Lock } from "lucide-react";
 import type { Id } from "@/core/model";
 import { useCanvas } from "@/state/canvasStore";
 import { Badge, cx } from "@/design/ui";
@@ -16,6 +16,7 @@ import { TerminalBody } from "@/terminals/TerminalBody";
 import { NoteBody, NoteHeaderActions } from "@/notes/NoteBody";
 import { FileBody, FolderBody, TextBody } from "./bodies";
 import { BinderBody } from "./BinderBody";
+import { SquadBody } from "./SquadBody";
 import { DrawingView } from "./draw/DrawingView";
 import type { CanvasNode } from "@/core/model";
 import { setBlur, terminalOrder, useTerminals } from "@/terminals/sessions";
@@ -91,6 +92,8 @@ export const NodeView = memo(function NodeView({ wsId, id }: { wsId: Id; id: Id 
         )}
         <span className="font-bold text-sm text-fg truncate">{node.title}</span>
         {node.kind === "binder" && <span className="text-xs text-fg-3 tabular-nums shrink-0">{node.binder?.pages.length ?? 0}</span>}
+        {node.kind === "squad" && <span className="text-xs text-fg-3 tabular-nums shrink-0">{node.squad?.members.length ?? 0}</span>}
+        {node.term?.lead && <Crown size={13} className="text-attention shrink-0" aria-label="Lead" />}
         {role && (
           <span
             className="shrink-0 text-2xs font-semibold px-1.5 h-5 inline-flex items-center rounded-full border"
@@ -135,6 +138,8 @@ export const NodeView = memo(function NodeView({ wsId, id }: { wsId: Id; id: Id 
         <FolderBody node={node} />
       ) : node.kind === "binder" ? (
         <BinderBody node={node} wsId={wsId} color={color} />
+      ) : node.kind === "squad" ? (
+        <SquadBody node={node} wsId={wsId} color={color} />
       ) : (
         <div className="flex-1 min-h-0 overflow-hidden flex flex-col items-center justify-center gap-3 p-4 text-center">
           <Icon size={28} style={{ color }} aria-hidden />

@@ -1,11 +1,12 @@
 /** Ações de cabos chamadas por atalhos, menus e pela ponte (CLI). */
 import { create } from "zustand";
 import i18n from "@/core/i18n";
-import { type CanvasDoc, type CanvasNode, GRID, type Id } from "@/core/model";
+import type { CanvasNode, Id } from "@/core/model";
 import { toast } from "@/design/ui/Toast";
 import { useApp } from "@/state/appStore";
 import { useCanvas } from "@/state/canvasStore";
-import { type Rect, intersects } from "../camera";
+import { spotNear } from "../placement";
+import { squadOf } from "../squads";
 import * as ops from "../ops";
 import { applyDefaults } from "../defaults";
 import { defaultTitle, focusNode } from "../controller";
@@ -90,26 +91,14 @@ export function jumpLinked(dir: 1 | -1) {
 
 // ---------- posição livre e encadear notas ----------
 
-/** Desloca `r` (para a direita, depois para baixo) até não cobrir nenhum nó. */
-export function freeSpot(doc: CanvasDoc, r: Rect, skip: Id[] = []): Rect {
-  const others = doc.order.filter((id) => !skip.includes(id)).map((id) => ops.nodeRect(doc.nodes[id]!));
-  const gap = GRID * 2;
-  const cur = { ...r };
-  for (let i = 0; i < 60; i++) {
-    const hit = others.find((o) => intersects({ x: cur.x - gap / 2, y: cur.y - gap / 2, w: cur.w + gap, h: cur.h + gap }, o));
-    if (!hit) return cur;
-    cur.y = hit.y + hit.h + gap;
-  }
-  return cur;
-}
-
 /** Cria um nó do tipo `kind` ao lado de `from`, em espaço livre, ligado por cabo. */
 export function addLinkedNode(wsId: Id, from: Id, kind: CanvasNode["kind"], title?: string): CanvasNode | null {
   const c = useCanvas.getState().canvases[wsId];
   const src = c?.doc.nodes[from];
   if (!c || !src) return null;
   const base = applyDefaults(ops.makeNode(kind, { x: 0, y: 0 }, title || defaultTitle(kind, c.doc)));
-  const spot = freeSpot(c.doc, { x: src.x + src.w + GRID * 4, y: src.y, w: base.w, h: base.h });
+  // Membro de squad: o lugar livre é procurado em volta da squad (ele está escondido dentro dela).
+  const spot = spotNear(c.doc, ops.nodeRect(squadOf(c.doc, from) ?? src), base);
   const node: CanvasNode = { ...base, x: spot.x, y: spot.y };
   const added = ops.addNode(c.doc, node);
   const r = connect(added, from, [node.id]);

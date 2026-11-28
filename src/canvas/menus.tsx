@@ -1,6 +1,9 @@
 /** Itens de menu do canvas (botão direito / duplo clique no vazio) e extras por tipo de nó. */
 import { useApp } from "@/state/appStore";
-import { Cable, GitFork } from "lucide-react";
+import { Cable, GitFork, UsersRound, Unlink } from "lucide-react";
+import { dissolve, squadSelection } from "./squadActions";
+import { LINKABLE, openLinkDialog } from "./cables/links";
+import { Globe2 } from "lucide-react";
 import * as cables from "./cables/actions";
 import { BookMarked, ClipboardPaste, Copy, FilePlus, FolderPlus, FolderOpen, Group, ImageDown, Plus, RotateCcw, Save, Stamp, Type, Ungroup } from "lucide-react";
 import type { DrawConfig } from "@/core/model";
@@ -100,11 +103,16 @@ export function nodeExtraItems(wsId: Id, node: CanvasNode, selection: Id[]): Men
     const multi = selection.filter((id) => doc?.nodes[id]?.kind !== "group").length >= 2;
     items.push({ label: t(multi ? "shortcuts.desc.canvas.connect" : "cables.connectTo"), icon: <Cable size={14} />, shortcut: shortcutLabel("canvas.connect"), onSelect: cables.connectSelection });
   }
+  if (LINKABLE.includes(node.kind) && useApp.getState().workspaces.length > 1)
+    items.push({ label: t("links.menu"), icon: <Globe2 size={14} />, onSelect: () => openLinkDialog(wsId, node.id) });
   if (node.kind === "note" || node.kind === "text")
     items.push({ label: t("cables.chain"), icon: <GitFork size={14} />, shortcut: shortcutLabel("canvas.chainNote"), onSelect: cables.chainNote });
   const inGroup = !!doc && Object.values(doc.nodes).some((g) => g.group?.members.includes(node.id));
   if (selection.filter((id) => doc?.nodes[id]?.kind === "note").length >= 1 && node.kind === "note")
     items.push({ label: t("binder.putIn"), icon: <BookMarked size={14} />, shortcut: shortcutLabel("canvas.binder"), onSelect: ctl.binderSelection });
+  if (node.kind === "terminal" && selection.filter((id) => doc?.nodes[id]?.kind === "terminal").length >= 2)
+    items.push({ label: t("squad.create"), icon: <UsersRound size={14} />, shortcut: shortcutLabel("canvas.squad"), onSelect: squadSelection });
+  if (node.kind === "squad") items.push({ label: t("squad.dissolve"), icon: <Unlink size={14} />, onSelect: () => dissolve(wsId, node.id) });
   if (selection.filter((id) => doc?.nodes[id]?.kind !== "group").length >= 2)
     items.push({ label: t("canvas.group"), icon: <Group size={14} />, shortcut: shortcutLabel("canvas.group"), onSelect: ctl.groupSelection });
   if (node.kind === "group" || inGroup)

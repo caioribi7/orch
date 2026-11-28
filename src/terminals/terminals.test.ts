@@ -47,7 +47,7 @@ describe("presets", () => {
 
 // ---------- passo 2b ----------
 import type { TerminalConfig } from "@/core/model";
-import { buildLaunch, buildTmuxKill, formatDroppedPaths, posixQuote, pwshQuote, tmuxName, toWslPath } from "./launch";
+import { buildLaunch, buildTmuxKill, formatDroppedPaths, posixQuote, pwshQuote, tmuxName, toWslPath, withTask } from "./launch";
 import { BUILTIN_SCHEMES, isDarkColor, parseGhostty, parseItermColors, parseThemeFile } from "./themes";
 import { parseRoleJson } from "./roles";
 
@@ -176,3 +176,14 @@ describe("role.json", () => {
     expect(parseRoleJson("não é json")).toBeNull();
   });
 });
+
+describe("tarefa inicial do recruta", () => {
+  it("vira prompt inicial em Claude/Codex/Gemini e é ignorada nos outros", () => {
+    expect(withTask("claude", "faça X", true)).toBe("claude 'faça X'");
+    expect(withTask("codex", "it's", false)).toBe("codex 'it''s'");
+    expect(withTask("gemini", "oi", true)).toBe("gemini -i 'oi'");
+    expect(withTask("opencode", "oi", true)).toBe("opencode");
+    expect(withTask("claude", "  ", true)).toBe("claude");
+  });
+});
+

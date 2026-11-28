@@ -12,6 +12,8 @@ import { setLocale } from "@/core/i18n";
 import { type ShortcutHandlers, dispatchShortcut } from "@/core/shortcuts";
 import { ConfirmHost, MenuHost, PromptHost, ToastHost, Button, useMenu } from "@/design/ui";
 import { CanvasView } from "@/canvas/CanvasView";
+import { squadSelection } from "@/canvas/squadActions";
+import { LinkDialogHost } from "@/canvas/cables/links";
 import * as ctl from "@/canvas/controller";
 import { TOOLS } from "@/canvas/kinds";
 import { Sidebar } from "@/features/workspaces/Sidebar";
@@ -89,6 +91,7 @@ function useGlobalShortcuts(toggleDesign: () => void, theme: "dark" | "light") {
       "canvas.ungroup": ctl.ungroupSelection,
       "canvas.tidy": ctl.tidySelection,
       "canvas.binder": ctl.binderSelection,
+      "canvas.squad": squadSelection,
       "canvas.exportImage": () => void exportCanvasImage("file"),
       "canvas.connect": cables.connectSelection,
       "canvas.nextLinked": () => cables.jumpLinked(1),
@@ -205,6 +208,7 @@ export default function App() {
       <MenuHost />
       <PromptHost />
       <ConfirmHost />
+      <LinkDialogHost />
       <ToastHost />
     </div>
   );

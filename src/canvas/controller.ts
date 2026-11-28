@@ -44,7 +44,9 @@ export function redo() {
 export function deleteSelection() {
   const a = active();
   if (!a || a.c.selection.length === 0) return;
-  store().commit(a.wsId, ops.removeNodes(a.c.doc, a.c.selection));
+  // Apagar a squad apaga os membros (dissolver é que devolve os terminais ao canvas).
+  const ids = a.c.selection.flatMap((id) => [id, ...(a.c.doc.nodes[id]?.squad?.members ?? [])]);
+  store().commit(a.wsId, ops.removeNodes(a.c.doc, ids));
 }
 
 export function duplicateSelection() {

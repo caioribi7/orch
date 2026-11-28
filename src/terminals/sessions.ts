@@ -25,7 +25,7 @@ import { AttentionTracker, QUIET_MS } from "./attention";
 import { DROP_DIR, buildLaunch, buildTmuxKill, formatDroppedPaths, isPwsh, posixQuote } from "./launch";
 import { notifyAttention } from "./notify";
 import { defaultShell } from "./presets";
-import { findRole } from "./roles";
+import { findRole, roleText } from "./roles";
 import { smartCopy } from "./text";
 import { bridgeEnv } from "@/bridge/listen";
 import { resolveScheme } from "./themeStore";
@@ -280,6 +280,12 @@ export function applyAppearance(id: Id) {
   refit(s);
 }
 
+function clearTask(s: Session) {
+  const c = useCanvas.getState().canvases[s.wsId];
+  const n = c?.doc.nodes[s.id];
+  if (c && n?.term?.task) useCanvas.getState().setDoc(s.wsId, { ...c.doc, nodes: { ...c.doc.nodes, [s.id]: { ...n, term: { ...n.term, task: undefined } } } });
+}
+
 async function spawnOptions(s: Session, cfg: TerminalConfig) {
   const ws = useApp.getState().workspaces.find((w) => w.id === s.wsId);
   const cwd = cfg.cwd || ws?.dir || "";
@@ -291,12 +297,15 @@ async function spawnOptions(s: Session, cfg: TerminalConfig) {
   if (cfg.env.kind === "local") env.push(...(await bridgeEnv(s.id)));
   const role = findRole(cfg.roleId);
   let roleFile: string | undefined;
-  if (role) {
-    const rel = `roles/${role.id}.md`;
-    await writeText(rel, `# ${role.name}\n\n${role.instructions}\n`);
+  const text = roleText(role, cfg);
+  if (text) {
+    // Só o papel: um arquivo por papel. Com prompt próprio ou Lead: um arquivo por terminal.
+    const rel = role && !cfg.prompt?.trim() && !cfg.lead ? `roles/${role.id}.md` : `roles/term-${s.id}.md`;
+    await writeText(rel, text);
     roleFile = `${await storageRoot()}/${rel}`.replace(/\\/g, "/");
-    env.push(["ORCH_ROLE", role.name], ["ORCH_ROLE_FILE", roleFile]);
+    env.push(["ORCH_ROLE", role?.name ?? (cfg.lead ? "Lead" : "")], ["ORCH_ROLE_FILE", roleFile]);
   }
+  if (cfg.lead) env.push(["ORCH_LEAD", "1"]);
   const shell = await defaultShell();
   s.posix = cfg.env.kind !== "local" || !isPwsh(shell);
   const l = buildLaunch(cfg, { id: s.id, shell, isWindows: isWindowsHost, cwd, roleFile });
@@ -345,6 +354,8 @@ async function spawn(s: Session, cfg: TerminalConfig) {
     await ptyReady;
     const { opts, typeCommand } = await spawnOptions(s, cfg);
     s.pendingCommand = typeCommand;
+    // A tarefa inicial vale só no primeiro início (reiniciar não repete a tarefa).
+    if (cfg.task) clearTask(s);
     await invoke("pty_spawn", { id: s.id, opts, onData, onExit });
   } catch (e) {
     s.spawned = false;

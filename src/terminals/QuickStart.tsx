@@ -12,7 +12,7 @@ import { useCanvas } from "@/state/canvasStore";
 import { Button, cx } from "@/design/ui";
 import { updateNodes } from "@/canvas/ops";
 import { PRESETS, detectAgents, executableOf, presetById } from "./presets";
-import { allRoles } from "./roles";
+import { allRoles, roleAgent } from "./roles";
 import { openRolesDialog } from "./RolesDialog";
 
 const ENVS: EnvKind[] = ["local", "wsl", "ssh", "docker"];
@@ -28,6 +28,7 @@ export function QuickStart({ node, wsId }: { node: CanvasNode; wsId: Id }) {
   const [env, setEnv] = useState<EnvKind>("local");
   const [target, setTarget] = useState("");
   const [roleId, setRoleId] = useState<string>("");
+  const [lead, setLead] = useState(false);
 
   useEffect(() => {
     void detectAgents().then(setFound);
@@ -47,6 +48,7 @@ export function QuickStart({ node, wsId }: { node: CanvasNode; wsId: Id }) {
       cwd: cwd.trim(),
       env: { kind: env, target: target.trim() },
       roleId: roleId || undefined,
+      ...(lead ? { lead: true } : {}),
       fontSize: 13,
       ...terminalDefaults(),
     };
@@ -165,7 +167,12 @@ export function QuickStart({ node, wsId }: { node: CanvasNode; wsId: Id }) {
               type="button"
               role="radio"
               aria-checked={roleId === r.id}
-              onClick={() => setRoleId(r.id)}
+              onClick={() => {
+                setRoleId(r.id);
+                const a = roleAgent(r.id);
+                if (a) setPreset(a);
+                if (r.id === "lead") setLead(true);
+              }}
               className={cx(
                 "h-7 px-2.5 rounded-full border text-xs inline-flex items-center gap-1.5",
                 roleId === r.id ? "border-current font-semibold" : "border-line text-fg-2 hover:border-fg-3",
@@ -178,6 +185,12 @@ export function QuickStart({ node, wsId }: { node: CanvasNode; wsId: Id }) {
           ))}
         </div>
       </div>
+
+      <label className="flex items-center gap-2 text-sm">
+        <input type="checkbox" className="accent-[var(--orch-accent)]" checked={lead} onChange={(e) => setLead(e.target.checked)} />
+        <span>{t("lead.checkbox")}</span>
+        <span className="text-xs text-fg-3">· {t("lead.hintShort")}</span>
+      </label>
 
       <div className="mt-auto flex justify-end">
         <Button variant="primary" onClick={start} disabled={!canStart}>

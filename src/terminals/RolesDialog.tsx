@@ -10,7 +10,8 @@ import { isTauri } from "@/core/storage";
 import { useApp } from "@/state/appStore";
 import { Button, Dialog, Field, Input, Textarea, cx, toast } from "@/design/ui";
 import { ColorPicker } from "@/features/workspaces/IconColorPicker";
-import { allRoles, isBuiltinRole, parseRoleJson } from "./roles";
+import { allRoles, isBuiltinRole, parseRoleJson, roleAgent, setRoleAgent } from "./roles";
+import { PRESETS } from "./presets";
 
 const useRolesDialog = create<{ open: boolean }>()(() => ({ open: false }));
 export const openRolesDialog = () => useRolesDialog.setState({ open: true });
@@ -155,6 +156,20 @@ function RolesDialog() {
               />
             )}
           </Field>
+          <label className="flex flex-col gap-1.5">
+            <span className="text-2xs uppercase tracking-wider text-fg-3">{t("roles.agent")}</span>
+            <select
+              value={roleAgent(sel.id) ?? ""}
+              onChange={(e) => setRoleAgent(sel.id, e.target.value || undefined)}
+              className="h-9 px-2.5 rounded-md bg-bg border border-line text-sm focus:border-signal focus:outline-none"
+            >
+              <option value="">{t("roles.agentAny")}</option>
+              {PRESETS.filter((p) => p.command).map((p) => (
+                <option key={p.id} value={p.id}>{p.label}</option>
+              ))}
+            </select>
+            <span className="text-xs text-fg-3">{t("roles.agentHint")}</span>
+          </label>
           <div className="flex gap-2">
             {isTauri && (
               <Button size="sm" onClick={() => void exportRole(sel)}>

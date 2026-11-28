@@ -49,6 +49,30 @@ orch notes new "Decisions" "text"   # create a note next to you, already wired
 \`\`\`
 Read-only notes cannot be written. Use notes for plans, decisions and progress the user should see.
 
+## Diary: log progress and decisions
+\`\`\`
+orch log "Finished the login form; chose JWT in cookies over localStorage (XSS)"
+\`\`\`
+Add one line to the workspace diary whenever you finish a step or make a decision worth
+remembering. Keep it to one sentence. The diary is shared by everyone in the workspace.
+
+## Squads and other workspaces
+Agents in the same squad reach each other and everything wired to the squad.
+Peers from other workspaces appear as "Name @ Workspace" in \`orch list\` and work the same way.
+
+## If you are the Lead
+When \`orch whoami\` says "Lead", you can build and manage a team:
+\`\`\`
+orch roles                                          # available roles
+orch recruit Reviewer --task "Review every PR in src/api"    # new agent wired to you and your notes
+orch recruit Tester --agent codex --name "QA"       # mixed teams: pick the CLI per agent
+orch role QA Builder --prompt "Focus on the CLI"    # reassign (restarts in place)
+orch squad create "Backend" me Reviewer QA          # group agents as a squad
+orch dismiss QA                                     # remove a recruit you created
+orch workspace new "Docs site" --dir ../docs
+\`\`\`
+Give each recruit one clear task and check on them with \`orch ask\`.
+
 ## Other
 \`\`\`
 orch notify "Build finished"        # desktop notification + attention dot

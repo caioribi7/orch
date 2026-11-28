@@ -106,7 +106,8 @@
       "portal": "Portal",
       "file": "File",
       "group": "Group",
-      "binder": "Binder"
+      "binder": "Binder",
+      "squad": "Squad"
     },
     "placeholder": {
       "terminal": "Real terminal (PTY + xterm) and agents",
@@ -233,7 +234,8 @@
         "connect": "Connect selected nodes",
         "nextLinked": "Next node along the cable",
         "prevLinked": "Previous node along the cable",
-        "chainNote": "New chained note"
+        "chainNote": "New chained note",
+        "squad": "Create a Squad from the selected terminals"
       },
       "tool": {
         "select": "Select",
@@ -396,7 +398,10 @@
     "discovered_one": "{{count}} role imported from the project",
     "discovered_other": "{{count}} roles imported from the project",
     "discoveredNone": "No new roles ({{count}} role.json file(s) found)",
-    "needsDir": "The active workspace has no project directory"
+    "needsDir": "The active workspace has no project directory",
+    "agent": "Preferred agent",
+    "agentAny": "Any (the Lead's)",
+    "agentHint": "When recruiting with this role, the Lead uses this CLI (mixed teams)."
   },
   "notes": {
     "external": "External .md file",
@@ -502,5 +507,43 @@
     "chain": "New chained note",
     "connectTo": "Connect…",
     "skills": "Install the ORCH skill in agents"
+  },
+  "squad": {
+    "create": "Create Squad",
+    "needTwo": "Select 2 or more terminals to create a squad",
+    "members": "Squad members",
+    "filter": "Filter members",
+    "add": "Add",
+    "newMember": "New terminal",
+    "addExisting": "Terminals on the canvas",
+    "takeOut": "Take out of squad",
+    "moveTo": "Move to {{name}}",
+    "dropOutside": "Drop outside the squad to return the terminal to the canvas",
+    "resizeList": "Resize list",
+    "dissolve": "Dissolve squad",
+    "working": "working",
+    "exited": "exited",
+    "idle": "idle",
+    "now": "now",
+    "minutes": "{{n}} min ago"
+  },
+  "lead": {
+    "checkbox": "Lead (manager mode)",
+    "hint": "Can recruit, dismiss and organize other agents with the orch CLI.",
+    "hintShort": "recruits and organizes the team",
+    "prompt": "Extra instructions for this terminal",
+    "promptPlaceholder": "Added to the role's. E.g.: focus on the login module tests.",
+    "askWorkspace": "The agent “{{agent}}” wants to create the workspace “{{name}}”. Allow?"
+  },
+  "links": {
+    "menu": "Connect to another workspace…",
+    "title": "Connect “{{name}}” to another workspace",
+    "search": "Search by name or workspace",
+    "noOthers": "Create another workspace to connect across them.",
+    "empty": "Nothing to connect here.",
+    "made": "Connected to {{name}}"
+  },
+  "diary": {
+    "title": "Diary"
   }
 }

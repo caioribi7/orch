@@ -30,7 +30,7 @@ export function TerminalSettingsHost() {
 const ENVS: EnvKind[] = ["local", "wsl", "ssh", "docker"];
 const FONTS = ["JetBrains Mono", "Cascadia Code", "Cascadia Mono", "Fira Code", "Consolas", "Menlo", "SF Mono", "Hack", "Iosevka", "Source Code Pro", "Ubuntu Mono"];
 /** Campos que só valem num processo novo. */
-const PROCESS_KEYS: (keyof TerminalConfig)[] = ["command", "cwd", "env", "persist", "roleId"];
+const PROCESS_KEYS: (keyof TerminalConfig)[] = ["command", "cwd", "env", "persist", "roleId", "lead", "prompt"];
 
 const inputCls = "h-8 px-2.5 bg-bg border border-line rounded-md text-xs focus:border-signal focus:outline-none";
 
@@ -260,6 +260,23 @@ function TerminalSettings({ wsId, id }: { wsId: Id; id: Id }) {
               <span className="text-sm">{t("terminal.settings.persist")}</span>
               <span className="text-xs text-fg-3">{tmuxBlocked ? t("terminal.notice.tmuxWindows") : t("terminal.settings.persistHint")}</span>
             </span>
+          </label>
+          <label className="flex items-start gap-2.5">
+            <input type="checkbox" className="mt-0.5 accent-[var(--orch-accent)]" checked={!!cfg.lead} onChange={(e) => set({ lead: e.target.checked || undefined })} />
+            <span className="flex flex-col gap-0.5">
+              <span className="text-sm">{t("lead.checkbox")}</span>
+              <span className="text-xs text-fg-3">{t("lead.hint")}</span>
+            </span>
+          </label>
+          <label className="flex flex-col gap-1.5">
+            <span className="text-2xs uppercase tracking-wider text-fg-3">{t("lead.prompt")}</span>
+            <textarea
+              value={cfg.prompt ?? ""}
+              rows={3}
+              placeholder={t("lead.promptPlaceholder")}
+              onChange={(e) => set({ prompt: e.target.value || undefined })}
+              className={cx(inputCls, "h-auto py-1.5 font-mono text-xs resize-y")}
+            />
           </label>
           {needsRestart && <p className="text-xs text-attention">{t("terminal.settings.restartHint")}</p>}
         </section>

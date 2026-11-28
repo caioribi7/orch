@@ -42,6 +42,7 @@ export const SHORTCUTS = [
   { id: "canvas.ungroup", group: "canvas", keys: ["Mod+Shift+G"] },
   { id: "canvas.tidy", group: "canvas", keys: ["Mod+Shift+T"] },
   { id: "canvas.binder", group: "canvas", keys: ["Mod+Shift+B"] },
+  { id: "canvas.squad", group: "canvas", keys: ["Mod+Shift+S"] },
   { id: "canvas.exportImage", group: "canvas", keys: ["Mod+Shift+E"] },
   { id: "canvas.connect", group: "canvas", keys: ["Mod+L"] },
   { id: "canvas.nextLinked", group: "canvas", keys: ["Mod+Alt+ArrowRight"] },
