@@ -61,7 +61,7 @@ O esqueleto em que todo o resto encaixa.
 - **Lead**: recrutar, reatribuir papel, dispensar, times mistos, auto-layout (contas por recruta: passo 7).
 - **Squads**: criar, lista lateral, Lead fixado, regras, CLI.
 
-## [ ] Passo 5 — Conversa: Chat, Composer, Command Bar, Blueprints, Routines
+## [x] Passo 5 — Conversa: Chat, Composer, Command Bar, Blueprints, Routines
 - **Face chat** do terminal: 7 threads, Markdown/tabelas/código/Mermaid, cards de arquivo, linha
   "working", Esc interrompe, `/` para o shell, busca, citar, histórico persistente.
 - **Prompt Composer**: @menções, # arquivos, pills de colagem, anexos/screenshots, rascunho por
@@ -70,7 +70,7 @@ O esqueleto em que todo o resto encaixa.
 - **Blueprints**: salvar/aplicar/importar/exportar layouts, revisão e aviso de segurança.
 - **Routines**: agendamentos com encadeamento, pausa, histórico.
 
-## [ ] Passo 6 — Código: árvore de arquivos, editor, Git e Branch Rooms
+## [x] Passo 6 — Código: árvore de arquivos, editor, Git e Branch Rooms
 - **Árvore de arquivos**: modos lista/grade/diff/grafo/editor, CRUD, busca por nome e conteúdo,
   status git, watcher em segundo plano, "Abrir com", árvores remotas (SSH).
 - **Editor** (CodeMirror 6): highlight, buscar/substituir, multi-cursor, abas, ir para linha,
