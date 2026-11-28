@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.1.0 (em andamento)
+## 1.1.0
 - Portal com navegador real (Chrome/Edge headless via CDP): perfil isolado e persistente,
   screenshot, inspetor, user-agent, Design Mode e automação pelo agente (`orch portal click/type/…`).
 - Dispositivos no portal: emulador Android, celular por USB (adb) e Simulador iOS (`orch device …`).

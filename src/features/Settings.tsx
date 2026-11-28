@@ -18,7 +18,7 @@ import { ACCOUNT_ENV, createAccount, removeAccount, updateAccount, usageCounts }
 import { DIGEST_DEFAULT, llm } from "./Digest";
 
 type Tab = "general" | "shortcuts" | "accounts" | "digest" | "backup" | "about";
-export const APP_VERSION = "1.0.0";
+export const APP_VERSION = "1.1.0";
 export const REPO_URL = "https://github.com/caioribi7/orch";
 
 export const useSettings = create<{ tab: Tab | null }>()(() => ({ tab: null }));
