@@ -48,6 +48,8 @@ jobs:
       - name: Testes do núcleo Rust
         working-directory: src-tauri
         run: cargo test -p orch-core
+      # O app empacota o CLI como sidecar (binaries/ fica fora do git): gerar antes de compilar.
+      - run: pnpm cli:build
       - name: Clippy
         working-directory: src-tauri
         run: cargo clippy --workspace -- -D warnings
