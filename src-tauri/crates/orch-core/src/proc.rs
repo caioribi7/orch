@@ -44,6 +44,22 @@ pub fn run_stdin(program: &str, args: &[String], cwd: Option<&str>, stdin: Optio
     })
 }
 
+/// Inicia um processo em segundo plano e não espera (navegador headless, emulador). Devolve o PID.
+pub fn spawn_detached(program: &str, args: &[String], cwd: Option<&str>) -> Result<u32, String> {
+    use std::process::Stdio;
+    let mut cmd = Command::new(program);
+    cmd.args(args).stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null());
+    if let Some(c) = cwd.filter(|c| !c.is_empty() && std::path::Path::new(c).is_dir()) {
+        cmd.current_dir(c);
+    }
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        cmd.creation_flags(0x0800_0000);
+    }
+    cmd.spawn().map(|c| c.id()).map_err(|e| format!("{program}: {e}"))
+}
+
 #[cfg(test)]
 mod tests {
     #[test]

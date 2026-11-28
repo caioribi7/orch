@@ -172,6 +172,11 @@ async fn proc_run_stdin(program: String, args: Vec<String>, cwd: Option<String>,
         .map_err(|e| e.to_string())?
 }
 
+#[tauri::command]
+fn proc_spawn(program: String, args: Vec<String>, cwd: Option<String>) -> Result<u32, String> {
+    proc::spawn_detached(&program, &args, cwd.as_deref())
+}
+
 // ---------- arquivos do projeto ----------
 
 #[tauri::command]
@@ -328,6 +333,7 @@ pub fn run() {
             keep_awake,
             proc_run,
             proc_run_stdin,
+            proc_spawn,
             project_sync_instructions,
             project_read_block,
             project_export_role,

@@ -326,6 +326,14 @@ export interface UiPrefs {
   shortcuts?: Record<string, string[]>;
   /** Digest: assistente com LLM local (Ollama). */
   digest?: { enabled: boolean; url: string; model: string; notifyOnFinish?: boolean };
+  /** Computer Use: agentes podem operar outros apps (sempre com aprovação). Padrão: desligado. */
+  computerUse?: boolean;
+  /** Perguntar antes de fechar o app com agentes rodando (padrão: sim). */
+  confirmClose?: boolean;
+  /** Backup automático a cada hora (padrão: sim). */
+  autoBackup?: boolean;
+  /** Editor externo para "Abrir no editor" (ex.: code, cursor, zed). */
+  editor?: string;
 }
 
 /**
@@ -348,6 +356,11 @@ export interface Account {
 export interface PortalConfig {
   url: string;
   viewport?: "full" | "desktop" | "tablet" | "mobile";
+  /** "browser" = Chrome/Edge headless via CDP (padrão); "frame" = iframe simples; "device" = Android/iOS. */
+  engine?: "browser" | "frame" | "device";
+  /** engine "device": id do aparelho (adb serial ou UDID do simulador) e tipo. */
+  device?: { id: string; kind: "android" | "ios"; name: string };
+  userAgent?: string;
 }
 
 /** Arquivo ~/.orch/state.json */
