@@ -16,6 +16,8 @@ import { ChatHost, toggleChat } from "@/features/Chat";
 import { BlueprintsHost, exportWorkspace, openBlueprints, startImportWorkspace } from "@/features/Blueprints";
 import { RoutinesHost, openRoutines, startRoutines } from "@/features/Routines";
 import { RoomsDialogHost, openRooms } from "@/code/RoomsDialog";
+import { SettingsHost, applyShortcutPrefs, openSettings } from "@/features/Settings";
+import { DigestHost, startDigestWatcher, toggleDigest } from "@/features/Digest";
 import { ConfirmHost, MenuHost, PromptHost, ToastHost, Button, useMenu } from "@/design/ui";
 import { CanvasView } from "@/canvas/CanvasView";
 import { squadSelection } from "@/canvas/squadActions";
@@ -89,6 +91,8 @@ function useGlobalShortcuts(toggleDesign: () => void, theme: "dark" | "light") {
       "app.blueprints": openBlueprints,
       "app.routines": openRoutines,
       "app.rooms": openRooms,
+      "app.settings": () => openSettings(),
+      "app.digest": toggleDigest,
       "workspace.export": () => void exportWorkspace(),
       "workspace.import": () => void startImportWorkspace(),
       "terminal.composer": toggleComposer,
@@ -178,6 +182,8 @@ export default function App() {
   const [toggleDesign] = useState(() => () => setPage((p) => (p === "design" ? "canvas" : "design")));
   useGlobalShortcuts(toggleDesign, theme);
   useEffect(() => startRoutines(), []);
+  useEffect(() => startDigestWatcher(), []);
+  useEffect(() => applyShortcutPrefs(), []);
   useTerminalSystem(goToTerminal);
 
   if (!hydrated) {
@@ -232,6 +238,8 @@ export default function App() {
       <BlueprintsHost />
       <RoutinesHost />
       <RoomsDialogHost />
+      <SettingsHost />
+      <DigestHost />
       <ToastHost />
     </div>
   );

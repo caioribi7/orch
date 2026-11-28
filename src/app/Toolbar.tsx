@@ -1,5 +1,7 @@
 /** Barra superior: ferramentas do canvas, desfazer/refazer, tema e atalhos para telas futuras. */
 import { useTranslation } from "react-i18next";
+import { openCommandBar } from "@/features/CommandBar";
+import { openSettings } from "@/features/Settings";
 import { Bell, BellOff, Coffee, Command, Moon, Palette, Redo2, Settings, Sun, Undo2 } from "lucide-react";
 import { useApp, useActiveWorkspace } from "@/state/appStore";
 import { useCanvas } from "@/state/canvasStore";
@@ -69,7 +71,7 @@ export function Toolbar({ onDesignSystem }: { onDesignSystem: () => void }) {
         >
           {notifications ? <Bell size={16} /> : <BellOff size={16} />}
         </IconButton>
-        <IconButton label={`${t("toolbar.commandBar")} · ${t("app.comingInStep", { step: 5 })}`} disabled>
+        <IconButton label={t("toolbar.commandBar")} shortcut={shortcutLabel("app.commandBar")} onClick={() => openCommandBar(false)}>
           <Command size={16} />
         </IconButton>
         <IconButton label={t("toolbar.designSystem")} shortcut={shortcutLabel("app.designSystem")} onClick={onDesignSystem}>
@@ -78,7 +80,7 @@ export function Toolbar({ onDesignSystem }: { onDesignSystem: () => void }) {
         <IconButton label={t("toolbar.theme")} shortcut={shortcutLabel("app.toggleTheme")} onClick={toggleTheme}>
           {theme === "dark" ? <Sun size={16} /> : <Moon size={16} />}
         </IconButton>
-        <IconButton label={`${t("toolbar.settings")} · ${t("app.comingInStep", { step: 8 })}`} tooltipSide="left" disabled>
+        <IconButton label={t("toolbar.settings")} shortcut={shortcutLabel("app.settings")} tooltipSide="left" onClick={() => openSettings()}>
           <Settings size={16} />
         </IconButton>
       </div>

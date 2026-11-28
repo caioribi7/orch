@@ -54,3 +54,22 @@ describe("passo 5: funções puras", () => {
     expect(r.nodes.g!.file!.path).toBe("/home/u/q");
   });
 });
+
+describe("passo 7: contas e portal", async () => {
+  const { usageCounts } = await import("./accounts");
+  const { normalizeUrl } = await import("./PortalBody");
+  it("conta uso nas janelas de 5 h e 7 dias", () => {
+    const now = 10 * 24 * 3600_000;
+    const u = usageCounts([now - 1000, now - 6 * 3600_000, now - 8 * 24 * 3600_000], now);
+    expect(u.h5).toBe(1);
+    expect(u.week).toBe(2);
+    expect(u.reset5h).toBe(now - 1000 + 5 * 3600_000);
+    expect(usageCounts([], now).reset5h).toBeNull();
+  });
+  it("normaliza endereço do portal", () => {
+    expect(normalizeUrl("localhost:3000")).toBe("http://localhost:3000");
+    expect(normalizeUrl("example.com/x")).toBe("https://example.com/x");
+    expect(normalizeUrl("https://a.b")).toBe("https://a.b");
+    expect(normalizeUrl("como fazer bolo")).toMatch(/^https:\/\/duckduckgo\.com\/\?q=como/);
+  });
+});

@@ -228,6 +228,7 @@ pub fn file_op(op: &str, path: &str, to: Option<&str>) -> Result<(), String> {
             }
             fs::rename(p, t)
         }
+        "copy" if p.is_dir() => copy_tree(p, Path::new(to.ok_or("missing target")?)),
         "copy" => fs::copy(p, to.ok_or("missing target")?).map(|_| ()),
         "remove" => {
             if p.is_dir() {
@@ -307,4 +308,23 @@ mod tree_tests {
         file_op("remove", &ds, None).unwrap();
         assert!(!d.exists());
     }
+}
+
+/// Copia uma pasta inteira (backup). Pula `backups` e `rooms` (cópias e worktrees grandes).
+fn copy_tree(from: &Path, to: &Path) -> std::io::Result<()> {
+    fs::create_dir_all(to)?;
+    for e in fs::read_dir(from)? {
+        let e = e?;
+        let name = e.file_name();
+        if name == "backups" || name == "rooms" {
+            continue;
+        }
+        let target = to.join(&name);
+        if e.file_type()?.is_dir() {
+            copy_tree(&e.path(), &target)?;
+        } else {
+            fs::copy(e.path(), target)?;
+        }
+    }
+    Ok(())
 }

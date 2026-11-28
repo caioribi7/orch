@@ -28,6 +28,8 @@ export const SHORTCUTS = [
   { id: "app.blueprints", group: "app", keys: ["Mod+Alt+B"] },
   { id: "app.routines", group: "app", keys: ["Mod+Alt+O"] },
   { id: "app.rooms", group: "app", keys: ["Mod+Alt+R"] },
+  { id: "app.settings", group: "app", keys: ["Mod+,"] },
+  { id: "app.digest", group: "app", keys: ["Mod+Shift+O"], whileTyping: true },
   { id: "workspace.export", group: "workspace", keys: ["Mod+Alt+X"] },
   { id: "workspace.import", group: "workspace", keys: ["Mod+Alt+I"] },
   // Workspaces

@@ -201,7 +201,9 @@
         "elements": "Elementos deste workspace",
         "blueprints": "Blueprints",
         "routines": "Rotinas",
-        "rooms": "Branch Rooms"
+        "rooms": "Branch Rooms",
+        "settings": "Configurações",
+        "digest": "Digest (resumos com LLM local)"
       },
       "workspace": {
         "new": "Novo workspace",
@@ -722,5 +724,89 @@
     "prompt": "Prompt",
     "chainHint": "Use && para passos: o próximo vai quando o agente terminar o anterior.",
     "add": "Adicionar rotina"
+  },
+  "settings": {
+    "title": "Configurações",
+    "tab": {
+      "general": "Geral",
+      "shortcuts": "Atalhos",
+      "accounts": "Contas",
+      "digest": "Digest",
+      "backup": "Backup",
+      "about": "Sobre"
+    },
+    "theme": "Tema",
+    "themes": {
+      "dark": "Escuro",
+      "light": "Claro",
+      "system": "Sistema"
+    },
+    "language": "Idioma",
+    "notifications": "Notificações",
+    "notificationsHint": "Avisar quando um agente pede atenção.",
+    "keepAwake": "Manter o computador acordado",
+    "keepAwakeHint": "Enquanto houver agentes trabalhando.",
+    "installSkills": "Instalar a skill orch nos agentes",
+    "installSkillsHint": "Ensina os agentes ligados por cabo a usar o CLI orch.",
+    "cables": "Estilo dos cabos",
+    "rope": "Corda",
+    "circuit": "Circuito",
+    "minimap": "Minimapa",
+    "clash": "Atenção: essa tecla também é de \"{{name}}\".",
+    "searchShortcut": "Buscar atalho",
+    "remap": "Trocar atalho de {{name}}",
+    "pressKeys": "Aperte as teclas…",
+    "resetShortcut": "Voltar ao padrão",
+    "accountsHint": "Cada conta é uma pasta de configuração separada do CLI. Escolha a conta no terminal e faça o login no próprio CLI: o ORCH nunca vê senha nem chave. Os anéis contam os prompts enviados pelo ORCH (estimativa local).",
+    "reset5h": "janela de 5 h libera às {{time}}",
+    "limit5h": "limite 5 h",
+    "limitWeek": "limite semana",
+    "week": "semana",
+    "confirmAccount": "Remover a conta \"{{name}}\" do ORCH? A pasta fica no disco.",
+    "agent": "Agente",
+    "accountName": "Nome da conta (ex.: trabalho)",
+    "addAccount": "Adicionar conta",
+    "account": "Conta",
+    "defaultAccount": "Padrão do sistema",
+    "digestHint": "O Digest usa um LLM rodando no seu computador (Ollama ou compatível). Nada vai para a nuvem. Instale o Ollama e baixe um modelo (ex.: ollama pull llama3.2).",
+    "digestOn": "Ligar o Digest",
+    "digestUrl": "Endereço do servidor",
+    "digestModel": "Modelo",
+    "digestNotify": "Avisar com resumo quando um agente terminar",
+    "digestTest": "Testar conexão",
+    "backupHint": "Um backup copia ~/.orch (estado, canvases, notas, papéis) para ~/.orch/backups. Ficam os últimos {{n}}.",
+    "backupNow": "Fazer backup agora",
+    "backupDone": "Backup feito",
+    "restore": "Restaurar",
+    "confirmRestore": "Restaurar o backup {{name}}? Um backup do estado atual é feito antes.",
+    "restored": "Restaurado. Recarregando…",
+    "aboutText": "orquestra agentes de IA numa tela infinita. Código aberto (MIT), gratuito.",
+    "privacy": "Zero telemetria: nada sai do seu computador. O diagnóstico abaixo só é copiado quando você pede.",
+    "report": "Reportar problema",
+    "reportCopied": "Diagnóstico copiado: cole na issue que vai abrir.",
+    "whatHappened": "O que aconteceu"
+  },
+  "digest": {
+    "title": "Digest",
+    "off": "O Digest está desligado. Ele resume o que os agentes fazem usando um LLM local.",
+    "setup": "Configurar",
+    "ask": "Pergunte: o que o Reviewer está fazendo?",
+    "askBtn": "Perguntar",
+    "thinking": "pensando…",
+    "hint": "Clique num terminal para resumir ou faça uma pergunta.",
+    "error": "Não consegui falar com o LLM local. O Ollama está rodando?"
+  },
+  "portal": {
+    "reload": "Recarregar",
+    "placeholder": "Endereço ou busca (ex.: localhost:3000)",
+    "address": "Endereço",
+    "external": "Abrir no navegador",
+    "empty": "Digite um endereço acima. Sites que bloqueiam ser embutidos abrem em branco: use \"Abrir no navegador\".",
+    "view": {
+      "full": "Tela cheia",
+      "desktop": "Desktop (1280)",
+      "tablet": "Tablet (768)",
+      "mobile": "Celular (390)"
+    }
   }
 }

@@ -80,7 +80,7 @@ O esqueleto em que todo o resto encaixa.
   PR (gh/glab), acompanhar PRs, room a partir de PR, abrir no IDE.
 - Revisão de código agentic de diffs selecionados.
 
-## [ ] Passo 7 — Portais, Computer Use, Digest e contas
+## [x] Passo 7 — Portais, Computer Use, Digest e contas
 - **Portal**: webview isolada com perfil persistente, viewport redimensionável, user-agent, inspetor,
   **automação pelo agente** (CDP: clicar, digitar, DOM, console, screenshot), Design Mode.
 - **Dispositivos**: emulador Android e celular por USB (adb + scrcpy); Simulador iOS só no macOS.
@@ -89,7 +89,7 @@ O esqueleto em que todo o resto encaixa.
 - **Digest**: assistente opcional com LLM local (Ollama / llama.cpp).
 - **Contas por CLI** (cofre do sistema) e **anéis de uso** por provedor.
 
-## [ ] Passo 8 — Remoto, configurações e lançamento 1.0
+## [x] Passo 8 — Remoto, configurações e lançamento 1.0
 - **ORCH Link**: protocolo documentado (WSS + TLS com pinning, pareamento QR/código, owner/guest),
   Hubs de outro computador, copiar/colar entre máquinas.
 - **ORCH Server**: binário headless para Linux (pair, status, doctor…).
@@ -100,6 +100,11 @@ O esqueleto em que todo o resto encaixa.
   assinatura, site/README, documentação e guia de contribuição. **Release 1.0.**
 
 ---
+
+## Depois da 1.0 (1.1)
+Do passo 7: automação do portal (CDP), dispositivos e Computer Use. Do passo 8: implementação do
+ORCH Link e do ORCH Server (protocolo em `docs/LINK.md`), auto-update assinado e testes E2E.
+Detalhes em `docs/passos/PASSO-7.md` e `PASSO-8.md`.
 
 ## Fora destes 8 passos
 - **ORCH Mobile** (app de celular): projeto separado depois da 1.0, usando o ORCH Link do passo 8.

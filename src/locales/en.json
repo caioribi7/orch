@@ -201,7 +201,9 @@
         "elements": "Elements in this workspace",
         "blueprints": "Blueprints",
         "routines": "Routines",
-        "rooms": "Branch Rooms"
+        "rooms": "Branch Rooms",
+        "settings": "Settings",
+        "digest": "Digest (local LLM summaries)"
       },
       "workspace": {
         "new": "New workspace",
@@ -722,5 +724,89 @@
     "prompt": "Prompt",
     "chainHint": "Use && for steps: the next one goes when the agent finishes the previous.",
     "add": "Add routine"
+  },
+  "settings": {
+    "title": "Settings",
+    "tab": {
+      "general": "General",
+      "shortcuts": "Shortcuts",
+      "accounts": "Accounts",
+      "digest": "Digest",
+      "backup": "Backup",
+      "about": "About"
+    },
+    "theme": "Theme",
+    "themes": {
+      "dark": "Dark",
+      "light": "Light",
+      "system": "System"
+    },
+    "language": "Language",
+    "notifications": "Notifications",
+    "notificationsHint": "Notify when an agent needs attention.",
+    "keepAwake": "Keep the computer awake",
+    "keepAwakeHint": "While agents are working.",
+    "installSkills": "Install the orch skill in agents",
+    "installSkillsHint": "Teaches wired agents to use the orch CLI.",
+    "cables": "Cable style",
+    "rope": "Rope",
+    "circuit": "Circuit",
+    "minimap": "Minimap",
+    "clash": "Heads up: this key is also used by \"{{name}}\".",
+    "searchShortcut": "Search shortcut",
+    "remap": "Change shortcut for {{name}}",
+    "pressKeys": "Press keys…",
+    "resetShortcut": "Reset to default",
+    "accountsHint": "Each account is a separate CLI config folder. Pick the account in the terminal and log in inside the CLI itself: ORCH never sees a password or key. Rings count prompts sent through ORCH (local estimate).",
+    "reset5h": "5 h window frees at {{time}}",
+    "limit5h": "5 h limit",
+    "limitWeek": "weekly limit",
+    "week": "week",
+    "confirmAccount": "Remove account \"{{name}}\" from ORCH? Its folder stays on disk.",
+    "agent": "Agent",
+    "accountName": "Account name (e.g. work)",
+    "addAccount": "Add account",
+    "account": "Account",
+    "defaultAccount": "System default",
+    "digestHint": "Digest uses an LLM running on your computer (Ollama or compatible). Nothing goes to the cloud. Install Ollama and pull a model (e.g. ollama pull llama3.2).",
+    "digestOn": "Turn on Digest",
+    "digestUrl": "Server address",
+    "digestModel": "Model",
+    "digestNotify": "Notify with a summary when an agent finishes",
+    "digestTest": "Test connection",
+    "backupHint": "A backup copies ~/.orch (state, canvases, notes, roles) to ~/.orch/backups. The last {{n}} are kept.",
+    "backupNow": "Back up now",
+    "backupDone": "Backup done",
+    "restore": "Restore",
+    "confirmRestore": "Restore backup {{name}}? The current state is backed up first.",
+    "restored": "Restored. Reloading…",
+    "aboutText": "orchestrates AI agents on an infinite canvas. Open source (MIT), free.",
+    "privacy": "Zero telemetry: nothing leaves your computer. The diagnostics below are only copied when you ask.",
+    "report": "Report a problem",
+    "reportCopied": "Diagnostics copied: paste them into the issue that opens.",
+    "whatHappened": "What happened"
+  },
+  "digest": {
+    "title": "Digest",
+    "off": "Digest is off. It summarizes what agents are doing using a local LLM.",
+    "setup": "Set up",
+    "ask": "Ask: what is Reviewer doing?",
+    "askBtn": "Ask",
+    "thinking": "thinking…",
+    "hint": "Click a terminal to summarize it, or ask a question.",
+    "error": "Could not reach the local LLM. Is Ollama running?"
+  },
+  "portal": {
+    "reload": "Reload",
+    "placeholder": "Address or search (e.g. localhost:3000)",
+    "address": "Address",
+    "external": "Open in browser",
+    "empty": "Type an address above. Sites that refuse to be embedded show blank: use \"Open in browser\".",
+    "view": {
+      "full": "Full",
+      "desktop": "Desktop (1280)",
+      "tablet": "Tablet (768)",
+      "mobile": "Phone (390)"
+    }
   }
 }
