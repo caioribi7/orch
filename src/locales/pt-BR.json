@@ -132,7 +132,9 @@
       "terminalChoose": "Terminal (escolher agente)…",
       "addFile": "Arquivo ou mídia…",
       "addFolder": "Pasta…",
-      "paste": "Colar"
+      "paste": "Colar",
+      "copy": "Copiar",
+      "cut": "Recortar"
     },
     "zoom": {
       "in": "Aproximar",
@@ -844,7 +846,28 @@
     "confirmClose": "Perguntar antes de fechar com agentes rodando",
     "autoBackup": "Backup automático a cada hora",
     "computerUse": "Computer Use",
-    "computerUseHint": "Deixa agentes operarem outros apps. Cada app pede sua aprovação."
+    "computerUseHint": "Deixa agentes operarem outros apps. Cada app pede sua aprovação.",
+    "material": "Material dos nós",
+    "opaque": "Opaco",
+    "glass": "Vidro translúcido",
+    "materialHint": "O desfoque usa mais GPU; com muitos nós, prefira Opaco.",
+    "selection": "Estilo da seleção",
+    "sel": {
+      "dashed": "Tracejada",
+      "solid": "Sólida",
+      "glow": "Com brilho"
+    },
+    "zoomMod": "Zoom com a roda do mouse",
+    "zoom": {
+      "any": "Ctrl, ⌘ ou Alt + roda",
+      "ctrl": "Só Ctrl/⌘ + roda",
+      "alt": "Só Alt + roda",
+      "none": "Roda sozinha (Alt + roda move)"
+    },
+    "zoomConflict": {
+      "alt": "A pinça do trackpad (que chega como Ctrl + roda) deixa de dar zoom.",
+      "none": "Rolar dentro de notas e terminais passa a dar zoom no canvas; use Alt + roda para mover."
+    }
   },
   "digest": {
     "title": "Digest",

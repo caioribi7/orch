@@ -18,7 +18,7 @@ Ao concluir um item, troque `(n)` por `✅`.
 - ✅ Tamanhos padrão configuráveis; tamanhos encaixam em grade de 20px — *padrões por tipo em Configurações; tamanhos em grade de 20px*
 - ✅ Mover pelo header; redimensionar por cantos e bordas
 - ✅ Duplicar com Alt+arrastar ou menu → Duplicar
-- (1) Deletar com Ctrl+W, menu ou lixeira na toolbar contextual — *Ctrl+W/Delete e menu prontos; toolbar contextual no passo 3*
+- ✅ Deletar com Ctrl+W, menu ou lixeira na toolbar contextual — *Ctrl+W/Delete, menu e barra contextual sobre a seleção (alinhar, agrupar, travar, lixeira)*
 - ✅ Focar nó na viewport
 - ✅ Zoom para seleção e zoom para caber tudo
 - (1) Zoom por scrub; modo de câmera instantânea opcional — *scrub e câmera instantânea: pendente*
@@ -27,8 +27,8 @@ Ao concluir um item, troque `(n)` por `✅`.
 - ✅ Árvore de arquivos com editor abre como split largo quando elevada — *o painel elevado é largo (até 1200px), com a lista e o editor em abas*
 - ✅ Dock: arrastar painel elevado até a borda vira coluna fixa
 - ✅ Trocar de nó elevado (Ctrl+Tab; Alt+1–9)
-- (1) Navegação: trackpad, botão do meio, Alt+scroll, espaço+arrastar, H = mão, botão direito, auto-scroll na borda — *trackpad, botão do meio, Alt/Ctrl+scroll, espaço, H e botão direito prontos; auto-scroll na borda pendente*
-- (8) Modificador de zoom configurável, com detecção de conflito de gestos
+- ✅ Navegação: trackpad, botão do meio, Alt+scroll, espaço+arrastar, H = mão, botão direito, auto-scroll na borda — *trackpad, botão do meio, Alt/Ctrl+scroll, espaço, H, botão direito e auto-scroll na borda ao arrastar nós ou a caixa de seleção*
+- ✅ Modificador de zoom configurável, com detecção de conflito de gestos — *Configurações → Geral: Ctrl/⌘/Alt, só Ctrl, só Alt ou roda sozinha, com aviso de conflito (pinça do trackpad, rolar dentro dos nós)*
 - ✅ Pular para próximo/anterior nó conectado pelo cabo (Ctrl+Alt+→/←)
 - ✅ Ciclar entre nós (Ctrl+Tab / Ctrl+Shift+Tab)
 - ✅ Pular para terminal por número (segurar modificador mostra badges)
@@ -39,7 +39,7 @@ Ao concluir um item, troque `(n)` por `✅`.
 - ✅ Snap magnético (Ctrl ao arrastar) nas bordas dos vizinhos
 - ✅ Seleção tracejada; clique no vazio desseleciona; Shift+clique soma; caixa de seleção
 - ✅ Reordenar elementos (frente/trás)
-- (2) Material do nó: vidro translúcido ou opaco; estilos de seleção
+- ✅ Material do nó: vidro translúcido ou opaco; estilos de seleção — *opaco ou vidro translúcido; seleção tracejada, sólida ou com brilho*
 - (8) Foco ao passar o mouse (opcional), "Reset Focus"
 - (8) Feedback háptico (toggle) — depende de hardware
 - (8) Suporte a toque no canvas
@@ -51,7 +51,7 @@ Ao concluir um item, troque `(n)` por `✅`.
 - ✅ Padrões de novo elemento (adotar tamanho/fonte/tema/cor de um existente)
 - ✅ Undo/redo por workspace (Ctrl+Z / Ctrl+Shift+Z) — arquitetura de comandos preparada no passo 2
 - ✅ Exportar canvas como imagem
-- (1) Copiar e colar pelo menu Editar — *pendente (vai junto com o menu Editar)*
+- ✅ Copiar e colar pelo menu Editar — *Ctrl+C/X/V de nós e Copiar/Recortar/Colar nos menus de contexto (não há barra de menus)*
 
 ## 2. Desenho e formas
 - ✅ Ferramentas de esboço: setas, fluxos, formas à mão livre

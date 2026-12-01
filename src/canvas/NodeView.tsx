@@ -69,14 +69,14 @@ export const NodeView = memo(function NodeView({ wsId, id }: { wsId: Id; id: Id 
       onPointerDown={(e) => e.button === 0 && g.selectOnly(e, id)}
       style={{ transform: `translate(${node.x}px, ${node.y}px)`, width: node.w, height: node.h }}
       className={cx(
-        "absolute left-0 top-0 flex flex-col rounded-lg bg-node border shadow-sm",
+        "orch-node absolute left-0 top-0 flex flex-col rounded-lg bg-node border shadow-sm",
         "focus-visible:outline-offset-4",
         selected ? "border-transparent" : "border-line",
       )}
     >
       {/* Seleção: borda tracejada ciano por fora do nó */}
       {selected && (
-        <div className="pointer-events-none absolute -inset-[5px] rounded-[18px] border-[1.5px] border-dashed border-signal" />
+        <div className="orch-sel pointer-events-none absolute -inset-[5px] rounded-[18px] border-[1.5px] border-dashed border-signal" />
       )}
 
       <header

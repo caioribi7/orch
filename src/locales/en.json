@@ -132,7 +132,9 @@
       "terminalChoose": "Terminal (choose agent)…",
       "addFile": "File or media…",
       "addFolder": "Folder…",
-      "paste": "Paste"
+      "paste": "Paste",
+      "copy": "Copy",
+      "cut": "Cut"
     },
     "zoom": {
       "in": "Zoom in",
@@ -844,7 +846,28 @@
     "confirmClose": "Ask before closing with agents running",
     "autoBackup": "Automatic hourly backup",
     "computerUse": "Computer Use",
-    "computerUseHint": "Lets agents operate other apps. Each app asks for your approval."
+    "computerUseHint": "Lets agents operate other apps. Each app asks for your approval.",
+    "material": "Node material",
+    "opaque": "Opaque",
+    "glass": "Translucent glass",
+    "materialHint": "Blur uses more GPU; with many nodes, prefer Opaque.",
+    "selection": "Selection style",
+    "sel": {
+      "dashed": "Dashed",
+      "solid": "Solid",
+      "glow": "Glow"
+    },
+    "zoomMod": "Mouse wheel zoom",
+    "zoom": {
+      "any": "Ctrl, ⌘ or Alt + wheel",
+      "ctrl": "Ctrl/⌘ + wheel only",
+      "alt": "Alt + wheel only",
+      "none": "Plain wheel (Alt + wheel pans)"
+    },
+    "zoomConflict": {
+      "alt": "Trackpad pinch (sent as Ctrl + wheel) stops zooming.",
+      "none": "Scrolling inside notes and terminals zooms the canvas instead; use Alt + wheel to pan."
+    }
   },
   "digest": {
     "title": "Digest",

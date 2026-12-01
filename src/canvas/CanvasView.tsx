@@ -17,8 +17,10 @@
  */
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { ArrowDownToLine, ArrowUpToLine, Copy, Lock, PencilLine, Trash2 } from "lucide-react";
+import { ArrowDownToLine, ArrowUpToLine, ClipboardCopy, Copy, Lock, PencilLine, Scissors, Trash2 } from "lucide-react";
 import type { CanvasDoc, CanvasNode, Id, Workspace } from "@/core/model";
+import { edgeSpeed, isZoomWheel } from "./wheel";
+import { useApp } from "@/state/appStore";
 import { useCanvas } from "@/state/canvasStore";
 import { loadCanvas } from "@/state/persist";
 import { openMenu, type MenuItem } from "@/design/ui";
@@ -48,6 +50,12 @@ import { cablePolylines } from "./cables/cableStore";
 import { tieEdges } from "./cables/edges";
 import { anchorOn, crossing } from "./cables/physics";
 
+/** Copiar/Recortar pelo menu: mesmo formato do Ctrl+C (JSON de nós do ORCH). */
+function copyToClipboard(cut: boolean) {
+  const json = ctl.copySelection(cut);
+  if (json) void navigator.clipboard.writeText(json).catch(() => {});
+}
+
 type Gesture =
   | { kind: "pan"; start: Point; cam0: { x: number; y: number }; moved: boolean; button: number }
   | { kind: "box"; start: Point; base: Id[] }
@@ -67,6 +75,8 @@ export function CanvasView({ ws }: { ws: Workspace }) {
   const tool = useCanvas((s) => s.tool);
   const viewportRef = useRef<HTMLDivElement>(null);
   const gesture = useRef<Gesture | null>(null);
+  const lastMove = useRef<React.PointerEvent | PointerEvent | null>(null);
+  const moveRef = useRef<(e: React.PointerEvent | PointerEvent) => void>(() => {});
   const spaceDown = useRef(false);
   const [spaceHeld, setSpaceHeld] = useState(false);
   const [panning, setPanning] = useState(false);
@@ -173,14 +183,15 @@ export function CanvasView({ ws }: { ws: Workspace }) {
     const onWheel = (e: WheelEvent) => {
       // Rolar dentro de conteúdo rolável de um nó (passos futuros) não move o canvas.
       // Ctrl/⌘/Alt+roda continua dando zoom no canvas.
-      if (!(e.ctrlKey || e.metaKey || e.altKey) && (e.target as HTMLElement).closest("[data-scrollable]")) return;
+      const zoomKey = isZoomWheel(e, useApp.getState().ui.zoomModifier);
+      if (!zoomKey && (e.target as HTMLElement).closest("[data-scrollable]")) return;
       e.preventDefault();
       const c = get();
       if (!c) return;
       const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 400 : 1;
       const dx = e.deltaX * unit;
       const dy = e.deltaY * unit;
-      if (e.ctrlKey || e.metaKey || e.altKey) {
+      if (zoomKey) {
         // Pinça no trackpad chega como ctrl+wheel com deltas pequenos: sensibilidade maior.
         const k = e.ctrlKey && Math.abs(dy) < 40 ? 0.012 : 0.0018;
         useCanvas.getState().setCamera(wsId, zoomAt(c.camera, local(e), c.camera.zoom * Math.exp(-dy * k)));
@@ -266,6 +277,8 @@ export function CanvasView({ ws }: { ws: Workspace }) {
           ...(node ? nodeExtraItems(wsId, node, useCanvas.getState().canvases[wsId]?.selection ?? []) : []),
           { label: t("common.rename"), icon: <PencilLine size={14} />, shortcut: shortcutLabel("canvas.rename"), onSelect: () => void ctl.renameNode(id) },
           { label: t("common.duplicate"), icon: <Copy size={14} />, shortcut: shortcutLabel("canvas.duplicate"), onSelect: ctl.duplicateSelection },
+          { label: t("canvas.menu.copy"), icon: <ClipboardCopy size={14} />, shortcut: "Ctrl+C", onSelect: () => copyToClipboard(false) },
+          { label: t("canvas.menu.cut"), icon: <Scissors size={14} />, shortcut: "Ctrl+X", onSelect: () => copyToClipboard(true) },
           { type: "separator" },
           { label: t("canvas.menu.bringToFront"), icon: <ArrowUpToLine size={14} />, shortcut: shortcutLabel("canvas.bringToFront"), onSelect: ctl.bringToFront },
           { label: t("canvas.menu.sendToBack"), icon: <ArrowDownToLine size={14} />, shortcut: shortcutLabel("canvas.sendToBack"), onSelect: ctl.sendToBack },
@@ -333,7 +346,8 @@ export function CanvasView({ ws }: { ws: Workspace }) {
     }
   };
 
-  const onPointerMove = (e: React.PointerEvent) => {
+  const onPointerMove = (e: React.PointerEvent | PointerEvent) => {
+    lastMove.current = e;
     const p = local(e);
     ctl.pointer.x = p.x;
     ctl.pointer.y = p.y;
@@ -381,8 +395,9 @@ export function CanvasView({ ws }: { ws: Workspace }) {
         const shape = useDraw.getState().shape;
         const pen = e.pointerType === "pen";
         if (shape === "pen") {
-          const evs = e.nativeEvent.getCoalescedEvents?.() ?? [];
-          const list = evs.length ? evs : [e.nativeEvent];
+          const native = "nativeEvent" in e ? e.nativeEvent : e;
+          const evs = native.getCoalescedEvents?.() ?? [];
+          const list = evs.length ? evs : [native];
           for (const ev of list) {
             const q = screenToWorld(c.camera, local(ev));
             const last = g.points[g.points.length - 1]!;
@@ -435,6 +450,31 @@ export function CanvasView({ ws }: { ws: Workspace }) {
       }
     }
   };
+
+  useEffect(() => {
+    moveRef.current = onPointerMove;
+  });
+
+  // Auto-scroll: arrastando nós (ou a caixa de seleção) perto da borda, a câmera anda sozinha.
+  useEffect(() => {
+    let raf = 0;
+    const tick = () => {
+      raf = requestAnimationFrame(tick);
+      const g = gesture.current;
+      const e = lastMove.current;
+      const el = viewportRef.current;
+      const c = get();
+      if (!g || (g.kind !== "move" && g.kind !== "box") || !e || !el || !c) return;
+      const r = el.getBoundingClientRect();
+      const vx = edgeSpeed(e.clientX - r.left, r.width);
+      const vy = edgeSpeed(e.clientY - r.top, r.height);
+      if (!vx && !vy) return;
+      useCanvas.getState().setCamera(wsId, panBy(c.camera, vx, vy));
+      moveRef.current(e);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [wsId, get]);
 
   const onPointerUp = (e: React.PointerEvent) => {
     const g = gesture.current;

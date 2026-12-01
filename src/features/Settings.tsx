@@ -76,6 +76,13 @@ function SettingsDialog({ tab }: { tab: Tab }) {
   );
 }
 
+/** Avisa quando a tecla de zoom escolhida conflita com gestos (pinça do trackpad, rolar dentro dos nós). */
+export function zoomConflict(mod: UiPrefs["zoomModifier"], t: (k: string) => string): string | undefined {
+  if (mod === "alt") return t("settings.zoomConflict.alt");
+  if (mod === "none") return t("settings.zoomConflict.none");
+  return undefined;
+}
+
 function General() {
   const { t } = useTranslation();
   const ui = useApp((s) => s.ui);
@@ -109,6 +116,30 @@ function General() {
         <select className={sel} value={ui.cableStyle ?? "rope"} onChange={(e) => setUi({ cableStyle: e.target.value as "rope" })} aria-label={t("settings.cables")}>
           <option value="rope">{t("settings.rope")}</option>
           <option value="circuit">{t("settings.circuit")}</option>
+        </select>
+      </Row>
+      <Row label={t("settings.material")} hint={ui.nodeMaterial === "glass" ? t("settings.materialHint") : undefined}>
+        <select className={sel} value={ui.nodeMaterial ?? "opaque"} onChange={(e) => setUi({ nodeMaterial: e.target.value as "opaque" | "glass" })} aria-label={t("settings.material")}>
+          <option value="opaque">{t("settings.opaque")}</option>
+          <option value="glass">{t("settings.glass")}</option>
+        </select>
+      </Row>
+      <Row label={t("settings.selection")}>
+        <select className={sel} value={ui.selectionStyle ?? "dashed"} onChange={(e) => setUi({ selectionStyle: e.target.value as "dashed" | "solid" | "glow" })} aria-label={t("settings.selection")}>
+          {(["dashed", "solid", "glow"] as const).map((v) => (
+            <option key={v} value={v}>
+              {t(`settings.sel.${v}`)}
+            </option>
+          ))}
+        </select>
+      </Row>
+      <Row label={t("settings.zoomMod")} hint={zoomConflict(ui.zoomModifier, t)}>
+        <select className={sel} value={ui.zoomModifier ?? "any"} onChange={(e) => setUi({ zoomModifier: e.target.value as NonNullable<UiPrefs["zoomModifier"]> })} aria-label={t("settings.zoomMod")}>
+          {(["any", "ctrl", "alt", "none"] as const).map((v) => (
+            <option key={v} value={v}>
+              {t(`settings.zoom.${v}`)}
+            </option>
+          ))}
         </select>
       </Row>
       <Row label={t("settings.minimap")}>

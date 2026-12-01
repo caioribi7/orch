@@ -307,3 +307,21 @@ describe("posicionamento", () => {
   });
 });
 
+
+describe("canvas: zoom e auto-scroll", async () => {
+  const { edgeSpeed, isZoomWheel } = await import("./wheel");
+  const k = (ctrl: boolean, alt: boolean) => ({ ctrlKey: ctrl, metaKey: false, altKey: alt });
+  it("respeita a tecla de zoom escolhida", () => {
+    expect(isZoomWheel(k(true, false))).toBe(true);
+    expect(isZoomWheel(k(false, true), "ctrl")).toBe(false);
+    expect(isZoomWheel(k(true, false), "alt")).toBe(false);
+    expect(isZoomWheel(k(false, false), "none")).toBe(true);
+    expect(isZoomWheel(k(false, true), "none")).toBe(false);
+  });
+  it("acelera perto da borda e para no meio", () => {
+    expect(edgeSpeed(0, 1000)).toBe(18);
+    expect(edgeSpeed(500, 1000)).toBe(0);
+    expect(edgeSpeed(1000, 1000)).toBe(-18);
+    expect(edgeSpeed(20, 1000)).toBe(9);
+  });
+});

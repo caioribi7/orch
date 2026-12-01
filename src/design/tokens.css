@@ -252,3 +252,17 @@ textarea,
     stroke-dashoffset: -10;
   }
 }
+
+/* Material dos nós: vidro translúcido (Configurações → Canvas). O desfoque custa GPU; por isso é opcional. */
+[data-node-material="glass"] .orch-node {
+  background: color-mix(in srgb, var(--orch-node) 72%, transparent);
+  backdrop-filter: blur(14px) saturate(1.2);
+}
+/* Estilo da seleção: tracejada (padrão), sólida ou com brilho. */
+[data-selection="solid"] .orch-sel {
+  border-style: solid;
+}
+[data-selection="glow"] .orch-sel {
+  border-style: solid;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--orch-signal) 25%, transparent), 0 0 18px color-mix(in srgb, var(--orch-signal) 45%, transparent);
+}

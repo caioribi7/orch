@@ -332,6 +332,11 @@ export interface UiPrefs {
   confirmClose?: boolean;
   /** Backup automático a cada hora (padrão: sim). */
   autoBackup?: boolean;
+  /** Tecla que faz a roda do mouse dar zoom: qualquer (Ctrl/⌘/Alt), só Ctrl/⌘, só Alt, ou nenhuma (roda = zoom). */
+  zoomModifier?: "any" | "ctrl" | "alt" | "none";
+  /** Corpo dos nós: opaco (padrão) ou vidro translúcido; e o estilo da seleção. */
+  nodeMaterial?: "opaque" | "glass";
+  selectionStyle?: "dashed" | "solid" | "glow";
   /** Editor externo para "Abrir no editor" (ex.: code, cursor, zed). */
   editor?: string;
 }

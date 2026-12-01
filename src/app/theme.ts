@@ -21,4 +21,11 @@ export function useApplyTheme() {
     document.documentElement.dataset.theme = theme;
     document.documentElement.style.colorScheme = theme;
   }, [theme]);
+  // Material dos nós e estilo da seleção (Configurações → Canvas) também viram atributos do <html>.
+  const material = useApp((s) => s.ui.nodeMaterial ?? "opaque");
+  const selection = useApp((s) => s.ui.selectionStyle ?? "dashed");
+  useEffect(() => {
+    document.documentElement.dataset.nodeMaterial = material;
+    document.documentElement.dataset.selection = selection;
+  }, [material, selection]);
 }
