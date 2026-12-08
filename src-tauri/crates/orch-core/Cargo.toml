@@ -1,6 +1,6 @@
 [package]
 name = "orch-core"
-version = "1.1.0"
+version = "1.2.0"
 edition = "2024"
 license = "MIT"
 description = "Núcleo do ORCH sem dependência de interface (armazenamento, e depois PTY, git, bridge)"

@@ -1,7 +1,7 @@
 {
   "name": "orch",
   "private": true,
-  "version": "1.1.0",
+  "version": "1.2.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -34,6 +34,7 @@
     "@lezer/highlight": "^1.2.5",
     "@tauri-apps/api": "^2",
     "@tauri-apps/plugin-dialog": "^2.8.4",
+    "@tauri-apps/plugin-http": "~2.9.0",
     "@tauri-apps/plugin-notification": "~2.8.1",
     "@tauri-apps/plugin-opener": "^2",
     "@tauri-apps/plugin-process": "~2.4.0",

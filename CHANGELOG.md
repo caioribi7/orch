@@ -1,6 +1,14 @@
 # Changelog
 
-## Próxima versão
+## 1.2.0
+- Nova identidade visual: tema Mono (preto e branco) com cor de destaque escolhida em
+  Configurações → Geral (Branco, Vermelho, Azul, Rosa, Verde ou própria), cantos quase retos,
+  fontes Geist, logo Rastro na barra lateral e ícone próprio do app.
+- Instalar agentes pelo Quick Start: Claude Code, Codex, OpenCode, Gemini CLI e Copilot CLI pela
+  fonte oficial, num terminal à vista, com selo grátis / plano grátis / pago.
+- Loja de skills (Ctrl+Alt+K) com o skills.sh: busca, instalações, auditorias de segurança e
+  instalação pelo CLI oficial `skills` (versão fixa, sem telemetria).
+- Menu de contexto não sai mais da tela.
 - Auto-update assinado: o app procura versão nova ao abrir e a cada 6 h, avisa com o botão
   "Atualizar", baixa, confere a assinatura e reinicia. Botão "Procurar atualizações" em Sobre e
   opção para desligar em Geral. (Linux: só no AppImage; .deb/.rpm atualizam pelo pacote.)
