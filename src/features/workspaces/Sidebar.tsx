@@ -16,6 +16,7 @@ import { copyCanvas, deleteCanvasFiles } from "@/state/persist";
 import { shortcutLabel } from "@/core/shortcuts";
 import { IconButton, type MenuItem, Tooltip, confirmDialog, cx, openMenu, toast } from "@/design/ui";
 import { WorkspaceIcon } from "./WorkspaceIcon";
+import { RastroMark } from "@/design/Logo";
 import { hibernateWorkspace, loadedCount, useTerminals } from "@/terminals/sessions";
 
 /** Ponto no ícone do Hub quando algum workspace dele tem terminal pedindo atenção. */
@@ -193,10 +194,8 @@ export function Sidebar() {
       <div className={cx("h-12 flex items-center gap-2 border-b border-line-soft", collapsed ? "justify-center" : "px-3")}>
         {!collapsed && (
           <>
-            <span className="font-bold tracking-tight text-fg">
-              ORCH<span className="text-accent">.</span>
-            </span>
-            <span className="text-2xs text-fg-3 truncate flex-1">{activeHub?.name}</span>
+            <RastroMark height={20} title="ORCH" className="shrink-0 ml-0.5" />
+            <span className="text-2xs text-fg-3 truncate flex-1 ml-1">{activeHub?.name}</span>
           </>
         )}
         <IconButton

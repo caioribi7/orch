@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024"><title>ORCH — ícone do app (Rastro)</title>
+<rect x="40" y="40" width="944" height="944" rx="200" fill="#000000"/>
+<rect x="40.5" y="40.5" width="943" height="943" rx="199.5" fill="none" stroke="#262626" stroke-width="3"/>
+<svg x="142" y="317" width="740" height="391" viewBox="23 20 291 154">
+<g transform="skewX(-12)" stroke="#000" stroke-width="6" paint-order="stroke">
+<path fill="#4A4A4A" d="M122 40h36a46 46 0 0 1 46 46v22a46 46 0 0 1-46 46h-36a46 46 0 0 1-46-46v-22a46 46 0 0 1 46-46z"/>
+<path fill="#8F8F8F" d="M160 40h36a46 46 0 0 1 46 46v22a46 46 0 0 1-46 46h-36a46 46 0 0 1-46-46v-22a46 46 0 0 1 46-46z"/>
+<path fill="#FFFFFF" d="M198 40h36a46 46 0 0 1 46 46v22a46 46 0 0 1-46 46h-36a46 46 0 0 1-46-46v-22a46 46 0 0 1 46-46z"/>
+<path fill="#000" stroke="none" d="M216 64a17 17 0 0 0-17 17v32a17 17 0 0 0 34 0v-32a17 17 0 0 0-17-17z"/>
+<rect x="290" y="124" width="30" height="30" fill="#FFFFFF" stroke="none"/>
+</g></svg></svg>
