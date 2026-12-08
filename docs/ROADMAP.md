@@ -104,7 +104,7 @@ O esqueleto em que todo o resto encaixa.
 ## Depois da 1.0 (1.1)
 Feito na 1.1: automação do portal (CDP), dispositivos, Computer Use e os itens menores do SPEC
 (cobertura do SPEC: 256 de 282 itens, 90,8%). Falta: implementação do ORCH Link e do ORCH Server
-(protocolo em `docs/LINK.md`), ambientes remotos (SSH/Docker), auto-update assinado e testes E2E.
+(protocolo em `docs/LINK.md`), ambientes remotos (SSH/Docker) e testes E2E. Auto-update assinado: feito (sai na próxima versão).
 Detalhes em `docs/passos/PASSO-7.md` e `PASSO-8.md`.
 
 ## Fora destes 8 passos

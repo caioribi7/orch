@@ -1,5 +1,10 @@
 # Changelog
 
+## Próxima versão
+- Auto-update assinado: o app procura versão nova ao abrir e a cada 6 h, avisa com o botão
+  "Atualizar", baixa, confere a assinatura e reinicia. Botão "Procurar atualizações" em Sobre e
+  opção para desligar em Geral. (Linux: só no AppImage; .deb/.rpm atualizam pelo pacote.)
+
 ## 1.1.0
 - Portal com navegador real (Chrome/Edge headless via CDP): perfil isolado e persistente,
   screenshot, inspetor, user-agent, Design Mode e automação pelo agente (`orch portal click/type/…`).
