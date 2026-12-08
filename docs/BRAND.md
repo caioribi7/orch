@@ -2,6 +2,46 @@
 
 Arquivo no Paper: "orch" → página "Identidade — 8 direções".
 
+## 🔄 Em andamento: v2 — Mono (08/12/2026)
+Mateus quis algo mais minimalista. Das 4 direções da página "Identidade v2 — minimalista"
+(Âmbar, Cobalto, Cobre, Mono) a escolhida foi a **04 — Mono**: só preto e branco, Geist (wordmark)
++ Geist Mono (interface), cantos quase retos, estado mostrado por peso e contorno.
+
+| Papel | Hex |
+|---|---|
+| Fundo | `#000000` |
+| Superfície | `#111111` |
+| Linha | `#2A2A2A` |
+| Apagado | `#8F8F8F` |
+| Texto | `#FFFFFF` |
+| **Accent** | escolhido pelo usuário (padrão: branco) |
+
+**Accent configurável (implementar no código):** em Configurações → Geral (ou Aparência), o usuário
+escolhe a cor de accent: Branco (padrão), Vermelho, Azul, Rosa, Verde (e Custom). O accent é o único
+ponto de cor da interface: foco, seleção, cabos, nó em destaque, ponto de atenção e o "slot" de cor
+da logo. Vira um token (`--accent` + `--accent-fg` para o texto em cima dele) que troca em tempo real;
+cada preset precisa de uma variante para o tema claro que passe AA.
+
+### ✅ Logo v2: **F — Rastro** (escolhida em 08/12/2026)
+Página no Paper: **"★ Identidade v2 — Rastro"** (logo, versões, ícone e accent, cores e tipografia,
+aplicação no app). Exploração completa (8 ideias × Nano Banana, GPT e SVG) em "Logo v2 — Mono".
+
+- **Ideia:** o "o." acelera e deixa rastro. O "o" é um retângulo bem arredondado, largo e itálico
+  (inclinação de 12°); dois ecos atrás (`#8F8F8F` e `#4A4A4A`) separados por um contorno da cor do
+  fundo; o ponto quadrado é o **único elemento em accent**. Base: imagem do GPT Image 2.6,
+  redesenhada em vetor.
+- **Wordmark:** `orch` em Archivo Black Italic, largura 125 (OFL). Precisa ser convertido em
+  contornos antes da versão final dos arquivos.
+- **Versões:** fundo escuro (ecos `#4A4A4A`/`#8F8F8F`), fundo claro (ecos `#CFCFCF`/`#8F8F8F`, "o"
+  preto), uma cor (ecos na mesma cor, separados pelo contorno) e corte pequeno sem ecos para menos
+  de 48 px.
+- **Tipografia da UI:** Geist (interface) e Geist Mono (terminal, rótulos).
+- **Accents:** Branco (padrão) `#FFFFFF` · Vermelho `#FF3B30` · Azul `#2F6BFF` · Rosa `#FF2D87` ·
+  Verde `#2BD576`.
+- **Arquivos:** `docs/brand/logo-v2/rastro/` (símbolo escuro, claro e corte pequeno).
+- **Falta:** wordmark em contornos, `export_variants` (favicon .ico, ícones de app por SO), tema
+  claro completo e checagem AA de cada accent.
+
 ## ✅ Escolhida: 01B — Neon Ciano (27/11/2026)
 Estrutura da direção 01 (símbolo `>_` numa moldura, wordmark `orch_` em JetBrains Mono 800,
 nós de terminal escuros com cabo de corda) com a paleta Neon Ciano.

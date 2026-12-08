@@ -1,6 +1,7 @@
 {
   "version": "0.0.1",
   "configurations": [
-    { "name": "orch-web", "runtimeExecutable": "pnpm", "runtimeArgs": ["dev"], "port": 1420 }
+    { "name": "orch-web", "runtimeExecutable": "pnpm", "runtimeArgs": ["dev"], "port": 1420 },
+    { "name": "orch-web-alt", "runtimeExecutable": "pnpm", "runtimeArgs": ["exec", "vite", "--port", "1430", "--strictPort", "--force"], "port": 1430 }
   ]
 }

@@ -47,4 +47,4 @@ Zustand · Tailwind + tokens próprios (claro/escuro) · canvas próprio (CSS tr
 ## Fase atual
 O app completo é construído em **8 passos** (`docs/ROADMAP.md`). Cada passo entrega visual +
 funcionamento real. O plano detalhado do passo em andamento fica em `docs/passos/PASSO-N.md`.
-Identidade escolhida: **01B Neon Ciano** (`docs/BRAND.md`).
+Identidade atual: **v2 Mono + logo Rastro**, com accent escolhido pelo usuário (`docs/BRAND.md`).

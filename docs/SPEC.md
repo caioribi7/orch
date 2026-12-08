@@ -103,6 +103,7 @@ Ao concluir um item, troque `(n)` por `✅`.
 - ✅ Presets de terminal e de agente (Quick Start)
 - ✅ Renderização GPU (xterm WebGL, até 12 terminais; depois DOM), Powerline/CJK pela fonte escolhida, padding configurável
 - ✅ Temas: Sistema, Escuro, Claro, Custom; 30+ esquemas
+- (v2) Cor de accent escolhida pelo usuário (Branco, Vermelho, Azul, Rosa, Verde, Custom) sobre a identidade Mono — ver `docs/BRAND.md`
 - ✅ Importar esquemas iTerm2 / Ghostty de uma pasta, sem reiniciar
 - ✅ Seguir aparência do sistema com par de temas claro/escuro
 - ✅ Buscar no terminal (Ctrl+F), limpar buffer (Ctrl+K)
