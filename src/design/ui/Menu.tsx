@@ -39,7 +39,7 @@ export function MenuHost() {
   const menu = useMenu((s) => s.menu);
   const close = useMenu((s) => s.close);
   const ref = useRef<HTMLDivElement>(null);
-  const [pos, setPos] = useState({ x: 0, y: 0 });
+  const [pos, setPos] = useState<{ x: number; y: number; maxH: number } | null>(null);
   const [active, setActive] = useState(-1);
   const restoreFocus = useRef<HTMLElement | null>(null);
 
@@ -48,18 +48,34 @@ export function MenuHost() {
     .map((it, i) => ({ it, i }))
     .filter(({ it }) => (it.type ?? "item") === "item" && !("disabled" in it && it.disabled));
 
-  // Mantém o menu dentro da janela.
+  // Mantém o menu inteiro dentro da janela: se não cabe à direita/abaixo do cursor, abre para o
+  // outro lado; se nem assim cabe, encosta na borda. Menus mais altos que a janela ganham rolagem.
   useLayoutEffect(() => {
-    if (!menu || !ref.current) return;
-    const r = ref.current.getBoundingClientRect();
-    setPos({
-      x: Math.min(menu.x, window.innerWidth - r.width - 8),
-      y: Math.min(menu.y, window.innerHeight - r.height - 8),
-    });
+    if (!menu || !ref.current) {
+      setPos(null);
+      return;
+    }
+    const M = 8;
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const maxH = vh - M * 2;
+    const w = ref.current.offsetWidth;
+    const h = Math.min(ref.current.scrollHeight, maxH);
+    let x = menu.x;
+    if (x + w > vw - M) x = menu.x - w >= M ? menu.x - w : vw - w - M;
+    let y = menu.y;
+    if (y + h > vh - M) y = menu.y - h >= M ? menu.y - h : vh - h - M;
+    setPos({ x: Math.max(M, x), y: Math.max(M, y), maxH });
     restoreFocus.current = document.activeElement as HTMLElement | null;
     setActive(-1);
     ref.current.focus();
   }, [menu]);
+
+  // Navegando pelo teclado num menu com rolagem, o item ativo fica sempre visível.
+  useEffect(() => {
+    if (active < 0) return;
+    (ref.current?.children[active] as HTMLElement | undefined)?.scrollIntoView({ block: "nearest" });
+  }, [active]);
 
   useEffect(() => {
     if (!menu) return;
@@ -113,8 +129,12 @@ export function MenuHost() {
       tabIndex={-1}
       onKeyDown={onKeyDown}
       onContextMenu={(e) => e.preventDefault()}
-      style={{ left: pos.x, top: pos.y }}
-      className="fixed z-[100] min-w-52 max-w-80 py-1.5 rounded-md bg-surface border border-line shadow-pop outline-none"
+      style={
+        pos
+          ? { left: pos.x, top: pos.y, maxHeight: pos.maxH }
+          : { left: 0, top: 0, maxHeight: "calc(100vh - 16px)", visibility: "hidden" }
+      }
+      className="fixed z-[100] min-w-52 max-w-80 py-1.5 overflow-y-auto overscroll-contain rounded-md bg-surface border border-line shadow-pop outline-none"
     >
       {items.map((it, i) => {
         if (it.type === "separator") return <div key={i} role="separator" className="my-1.5 h-px bg-line-soft" />;
