@@ -26,6 +26,7 @@ export const SHORTCUTS = [
   { id: "app.commandBar", group: "app", keys: ["Mod+P", "Mod+K"], whileTyping: true },
   { id: "app.elements", group: "app", keys: ["Mod+Alt+E"], whileTyping: true },
   { id: "app.blueprints", group: "app", keys: ["Mod+Alt+B"] },
+  { id: "app.skills", group: "app", keys: ["Mod+Alt+K"] },
   { id: "app.routines", group: "app", keys: ["Mod+Alt+O"] },
   { id: "app.rooms", group: "app", keys: ["Mod+Alt+R"] },
   { id: "app.settings", group: "app", keys: ["Mod+,"] },

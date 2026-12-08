@@ -344,3 +344,5 @@ Ao concluir um item, troque `(n)` por `✅`.
 - [X] Licença, trial, Pro e Teams — ORCH é gratuito
 - [X] Integração exclusiva com Apple Foundation Models — trocada por LLM local opcional (Digest)
 - [X] Spotlight e Liquid Glass — específicos do macOS; podem virar extras opcionais
+- (v2) Instalar agentes pelo Quick Start: fonte oficial (npm da empresa ou instalador nativo), terminal visível, selo grátis / plano grátis / pago — ver docs/SEGURANCA-INSTALACAO.md
+- (v2) Loja de skills (Ctrl+Alt+K) com o skills.sh: busca, instalações, auditorias de segurança e instalação pelo CLI oficial `skills` (versão fixa, sem telemetria)

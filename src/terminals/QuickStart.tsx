@@ -5,17 +5,35 @@
 import { terminalDefaults } from "@/canvas/defaults";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Check, Play, Settings2 } from "lucide-react";
+import { Check, Download, ExternalLink, Play, Settings2 } from "lucide-react";
 import type { CanvasNode, EnvKind, Id, TerminalConfig } from "@/core/model";
 import { useApp } from "@/state/appStore";
 import { useCanvas } from "@/state/canvasStore";
 import { Button, cx } from "@/design/ui";
 import { updateNodes } from "@/canvas/ops";
 import { PRESETS, detectAgents, executableOf, presetById } from "./presets";
+import { NODE_DOWNLOAD, type Pricing, installCommand, installFor, needsNpm, openOfficial } from "./install";
 import { allRoles, roleAgent } from "./roles";
 import { openRolesDialog } from "./RolesDialog";
 
 const ENVS: EnvKind[] = ["local", "wsl", "ssh", "docker"];
+const isWin = typeof navigator !== "undefined" && /Windows/i.test(navigator.userAgent);
+
+/** Selo de preço: grátis, com plano grátis ou pago. Texto, não só cor (acessibilidade). */
+function PriceTag({ pricing, inline }: { pricing: Pricing; inline?: boolean }) {
+  const { t } = useTranslation();
+  return (
+    <span
+      className={cx(
+        "text-2xs leading-4",
+        inline && "inline-flex items-center px-1.5 rounded-xs border font-semibold",
+        pricing === "paid" ? "text-fg-3 border-line" : "text-success border-[color-mix(in_srgb,var(--orch-success)_45%,transparent)]",
+      )}
+    >
+      {t(`terminal.install.pricing.${pricing}`)}
+    </span>
+  );
+}
 
 export function QuickStart({ node, wsId }: { node: CanvasNode; wsId: Id }) {
   const { t } = useTranslation();
@@ -31,7 +49,8 @@ export function QuickStart({ node, wsId }: { node: CanvasNode; wsId: Id }) {
   const [lead, setLead] = useState(false);
 
   useEffect(() => {
-    void detectAgents().then(setFound);
+    // Sempre redetecta: um agente pode ter acabado de ser instalado em outro terminal.
+    void detectAgents(true).then(setFound);
   }, []);
 
   const command = preset === "custom" ? custom : presetById(preset).command;
@@ -62,7 +81,27 @@ export function QuickStart({ node, wsId }: { node: CanvasNode; wsId: Id }) {
     );
   };
 
+  // Transforma este nó num terminal comum que roda o instalador oficial (visível, cancelável).
+  const install = () => {
+    const inst = installFor(preset);
+    const c = useCanvas.getState().canvases[wsId];
+    if (!inst || !c) return;
+    const cfg: TerminalConfig = {
+      preset: "shell",
+      command: installCommand(inst),
+      cwd: "",
+      env: { kind: "local", target: "" },
+      fontSize: 13,
+      ...terminalDefaults(),
+    };
+    const title = t("terminal.install.nodeTitle", { name: presetById(preset).label });
+    useCanvas.getState().commit(wsId, updateNodes(c.doc, [node.id], (n) => ({ ...n, term: cfg, title })));
+  };
+
   const stop = (e: React.PointerEvent | React.WheelEvent) => e.stopPropagation();
+  const selInstall = installFor(preset);
+  const selMissing = !!selInstall && env === "local" && !!found && !found[executableOf(command)];
+  const npmMissing = !!found && !found["npm"];
 
   return (
     <div
@@ -80,6 +119,8 @@ export function QuickStart({ node, wsId }: { node: CanvasNode; wsId: Id }) {
             const exe = executableOf(p.command);
             const installed = !exe || (found ? !!found[exe] : null);
             const Icon = p.icon;
+            const inst = installFor(p.id);
+            const pricing = inst?.pricing;
             return (
               <button
                 key={p.id}
@@ -88,14 +129,25 @@ export function QuickStart({ node, wsId }: { node: CanvasNode; wsId: Id }) {
                 aria-checked={preset === p.id}
                 onClick={() => setPreset(p.id)}
                 className={cx(
-                  "flex items-center gap-2 h-10 px-2.5 rounded-md border text-left transition-colors",
+                  "flex items-center gap-2 min-h-11 py-1.5 px-2.5 rounded-md border text-left transition-colors",
                   preset === p.id ? "border-accent bg-accent-soft text-fg" : "border-line hover:border-fg-3 text-fg-2",
                 )}
               >
                 <Icon size={15} style={{ color: p.color }} aria-hidden />
-                <span className="flex-1 truncate text-xs font-semibold">{p.label}</span>
-                {exe && installed === true && <Check size={13} className="text-signal" aria-label={t("terminal.qs.installed")} />}
-                {exe && installed === false && <span className="text-2xs text-fg-3">{t("terminal.qs.missing")}</span>}
+                <span className="flex-1 min-w-0 flex flex-col">
+                  <span className="truncate text-xs font-semibold">{p.label}</span>
+                  {pricing && <PriceTag pricing={pricing} />}
+                </span>
+                {exe && installed === true && <Check size={13} className="text-success shrink-0" aria-label={t("terminal.qs.installed")} />}
+                {exe && installed === false && (
+                  inst ? (
+                    <span className="shrink-0 text-fg-3" title={t("terminal.install.short")} aria-label={t("terminal.install.short")}>
+                      <Download size={13} aria-hidden />
+                    </span>
+                  ) : (
+                    <span className="shrink-0 text-2xs text-fg-3">{t("terminal.qs.missing")}</span>
+                  )
+                )}
               </button>
             );
           })}
@@ -109,8 +161,44 @@ export function QuickStart({ node, wsId }: { node: CanvasNode; wsId: Id }) {
             className="mt-2 w-full h-8 px-2.5 bg-bg border border-line rounded-md text-xs font-mono focus:border-signal focus:outline-none"
           />
         )}
-        {preset !== "shell" && preset !== "custom" && found && !found[executableOf(command)] && env === "local" && (
-          <p className="mt-2 text-xs text-attention">{t("terminal.qs.notFoundHint", { cmd: command })}</p>
+        {selMissing && selInstall ? (
+          <div className="mt-2 p-3 rounded-md border border-line bg-bg flex flex-col gap-2">
+            <p className="text-xs text-fg font-semibold">{t("terminal.install.notInstalled", { name: presetById(preset).label })}</p>
+            <p className="text-xs text-fg-2">
+              <PriceTag pricing={selInstall.pricing} inline /> {t(`terminal.install.price.${preset}`)}
+            </p>
+            {needsNpm(selInstall) && npmMissing ? (
+              <p className="text-xs text-fg-2">{t("terminal.install.needsNode", { v: selInstall.nodeMin ?? 18 })}</p>
+            ) : (
+              <>
+                <p className="text-2xs text-fg-3">
+                  {selInstall.script ? t("terminal.install.viaScript") : t("terminal.install.viaNpm", { pkg: selInstall.npm })}
+                  {selInstall.nodeMin ? ` ${t("terminal.install.nodeMin", { v: selInstall.nodeMin })}` : ""}
+                </p>
+                <code className="block px-2 py-1.5 rounded-sm bg-surface-2 text-2xs font-mono text-fg break-all select-text">{installCommand(selInstall)}</code>
+              </>
+            )}
+            {preset === "codex" && isWin && <p className="text-2xs text-fg-3">{t("terminal.install.codexWindows")}</p>}
+            <div className="flex flex-wrap gap-2 pt-0.5">
+              {needsNpm(selInstall) && npmMissing ? (
+                <Button size="sm" variant="primary" onClick={() => openOfficial(NODE_DOWNLOAD)}>
+                  <ExternalLink size={13} /> {t("terminal.install.getNode")}
+                </Button>
+              ) : (
+                <Button size="sm" variant="primary" onClick={install}>
+                  <Download size={13} /> {t("terminal.install.run")}
+                </Button>
+              )}
+              <Button size="sm" onClick={() => openOfficial(selInstall.site)}>
+                <ExternalLink size={13} /> {t("terminal.install.site")}
+              </Button>
+            </div>
+            <p className="text-2xs text-fg-3">{t("terminal.install.after")}</p>
+          </div>
+        ) : (
+          preset !== "shell" && preset !== "custom" && found && !found[executableOf(command)] && env === "local" && (
+            <p className="mt-2 text-xs text-attention">{t("terminal.qs.notFoundHint", { cmd: command })}</p>
+          )
         )}
       </div>
 

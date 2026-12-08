@@ -92,7 +92,8 @@
     "keepAwake": "Manter o computador acordado",
     "keepAwakeOn": "Mantendo o computador acordado (clique para desligar)",
     "notificationsOn": "Notificações ligadas",
-    "notificationsOff": "Notificações desligadas"
+    "notificationsOff": "Notificações desligadas",
+    "skills": "Loja de skills"
   },
   "canvas": {
     "label": "Canvas do workspace {{name}}",
@@ -205,7 +206,8 @@
         "routines": "Rotinas",
         "rooms": "Branch Rooms",
         "settings": "Configurações",
-        "digest": "Digest (resumos com LLM local)"
+        "digest": "Digest (resumos com LLM local)",
+        "skills": "Loja de skills"
       },
       "workspace": {
         "new": "Novo workspace",
@@ -374,7 +376,33 @@
     },
     "pasteImageFailed": "Não deu para colar a imagem: {{error}}",
     "scrollLocked": "Auto-scroll travado",
-    "scrollUnlocked": "Auto-scroll destravado"
+    "scrollUnlocked": "Auto-scroll destravado",
+    "install": {
+      "short": "Não instalado: clique para instalar",
+      "nodeTitle": "Instalando {{name}}",
+      "notInstalled": "{{name}} não está instalado neste computador.",
+      "pricing": {
+        "free": "grátis",
+        "freePlan": "plano grátis",
+        "paid": "pago"
+      },
+      "price": {
+        "claude": "Precisa de assinatura Claude (Pro ou Max) ou créditos da API da Anthropic.",
+        "codex": "Precisa de um plano pago do ChatGPT (Plus ou superior) ou de uma chave da API da OpenAI.",
+        "opencode": "Open source. Funciona com modelos gratuitos, sem conta, ou com a sua própria chave de API.",
+        "gemini": "Open source. Entrar com uma conta Google dá uma cota diária gratuita.",
+        "copilot": "Funciona no plano gratuito do GitHub Copilot, com limite de uso; os planos pagos dão mais."
+      },
+      "viaNpm": "Fonte oficial: pacote npm {{pkg}}.",
+      "viaScript": "Fonte oficial: instalador nativo da Anthropic (claude.ai, por HTTPS). Ele se atualiza sozinho.",
+      "nodeMin": "Precisa do Node.js {{v}} ou mais novo.",
+      "needsNode": "Para instalar este agente é preciso o Node.js (versão {{v}} ou mais nova), que não foi encontrado. Instale o Node.js e volte aqui.",
+      "getNode": "Baixar Node.js",
+      "codexWindows": "No Windows o Codex ainda é experimental; a OpenAI recomenda usar pelo WSL.",
+      "run": "Instalar neste terminal",
+      "site": "Site oficial",
+      "after": "A instalação roda aqui, à vista: dá para acompanhar e cancelar com Ctrl+C. Quando terminar, abra um terminal novo e escolha o agente. Na primeira vez ele pede login."
+    }
   },
   "roles": {
     "title": "Papéis",
@@ -946,5 +974,35 @@
     "install": "Atualizar",
     "downloading": "Baixando… {{progress}}%",
     "failed": "Não deu para atualizar agora. Tente de novo mais tarde."
+  },
+  "skillStore": {
+    "title": "Loja de skills",
+    "subtitle": "Skills do diretório público skills.sh: instruções extras que ensinam seu agente a fazer algo bem feito.",
+    "placeholder": "Buscar skills (ex.: react, testes, design)",
+    "search": "Buscar",
+    "searching": "Buscando…",
+    "try": "Comece por um tema:",
+    "privacy": "Nada é enviado até você buscar. A busca manda só o texto digitado ao skills.sh; a instalação desliga a telemetria do CLI.",
+    "error": "Não deu para falar com o skills.sh. Confira a internet e tente de novo.",
+    "results": "Resultados",
+    "empty": "Nenhuma skill encontrada.",
+    "installs": "Instalações",
+    "installsN": "{{n}} instalações",
+    "audits": "Auditorias de segurança",
+    "auditLoading": "Carregando auditorias…",
+    "auditNone": "Esta skill ainda não tem auditoria publicada.",
+    "where": "Onde instalar",
+    "global": "Em todos os projetos (global)",
+    "workspace": "Só neste workspace ({{dir}})",
+    "noWsDir": "Só neste workspace (defina a pasta do workspace primeiro)",
+    "command": "Comando",
+    "commandHint": "Roda num terminal novo no canvas, com o CLI oficial skills (Vercel) em versão fixa. Ele pergunta em quais agentes instalar. Dá para cancelar com Ctrl+C.",
+    "needsNode": "Precisa do Node.js (npx) para instalar skills.",
+    "acceptWarn": "Uma ou mais auditorias apontaram risco. Li os avisos e quero instalar mesmo assim.",
+    "acceptNone": "Sem auditoria, ninguém revisou esta skill. Uma skill pode mandar o agente rodar comandos. Revisei o código e quero instalar.",
+    "install": "Instalar",
+    "code": "Código",
+    "nodeTitle": "Skill: {{name}}",
+    "started": "Instalando {{name}} num terminal novo."
   }
 }

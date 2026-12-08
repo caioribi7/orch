@@ -14,6 +14,7 @@ import { CommandBarHost, openCommandBar } from "@/features/CommandBar";
 import { ComposerHost, toggleComposer } from "@/features/Composer";
 import { ChatHost, toggleChat } from "@/features/Chat";
 import { BlueprintsHost, exportWorkspace, openBlueprints, startImportWorkspace } from "@/features/Blueprints";
+import { SkillStoreHost, openSkillStore } from "@/features/SkillStore";
 import { RoutinesHost, openRoutines, startRoutines } from "@/features/Routines";
 import { RoomsDialogHost, openRooms } from "@/code/RoomsDialog";
 import { SettingsHost, applyShortcutPrefs, openSettings, startAutoBackup } from "@/features/Settings";
@@ -93,6 +94,7 @@ function useGlobalShortcuts(toggleDesign: () => void, theme: "dark" | "light") {
       "app.commandBar": () => openCommandBar(false),
       "app.elements": () => openCommandBar(true),
       "app.blueprints": openBlueprints,
+      "app.skills": openSkillStore,
       "app.routines": openRoutines,
       "app.rooms": openRooms,
       "app.settings": () => openSettings(),
@@ -246,6 +248,7 @@ export default function App() {
       <ComposerHost />
       <ChatHost />
       <BlueprintsHost />
+      <SkillStoreHost />
       <RoutinesHost />
       <RoomsDialogHost />
       <SettingsHost />

@@ -38,6 +38,8 @@
 | **Branch Rooms** | cópia isolada (worktree ou clone) para cada agente; Land por merge, squash, rebase ou PR |
 | **Portal** | navegador dentro do canvas; agentes mudam o endereço com `orch portal open` |
 | **Contas** | várias contas por CLI (pastas de configuração separadas) com anéis de uso |
+| **Instalar agentes** | instala Claude Code, Codex, OpenCode, Gemini CLI e Copilot CLI pela fonte oficial, num terminal à vista, mostrando o que é grátis e o que é pago |
+| **Loja de skills** | busca no [skills.sh](https://skills.sh), mostra instalações e auditorias de segurança e instala com o CLI oficial (`Ctrl+Alt+K`) |
 | **Digest** | resumo do que cada agente fez, com LLM **local** (Ollama). Nada vai para a nuvem |
 | **Aparência** | tema claro/escuro e uma cor de destaque à sua escolha (branco, vermelho, azul, rosa, verde ou própria) |
 | **Configurações** | atalhos remapeáveis, backup com snapshots, auto-update assinado, diagnóstico local |
@@ -62,6 +64,7 @@ o macOS (Gatekeeper) podem pedir confirmação.
 | `Ctrl+L` | Conectar os selecionados |
 | `Ctrl+Alt+R` | Branch Rooms |
 | `Ctrl+Alt+B` / `Ctrl+Alt+O` | Blueprints / Rotinas |
+| `Ctrl+Alt+K` | Loja de skills |
 | `Ctrl+Shift+O` | Digest |
 | `Ctrl+,` | Configurações (todos os atalhos são remapeáveis lá) |
 
@@ -174,6 +177,13 @@ O Rust fica dividido em dois crates para que a lógica seja testável sem abrir 
 
 O servidor escuta só em `127.0.0.1`; nada do ORCH fica exposto na rede.
 
+### Rede
+
+O ORCH só acessa a internet em três casos, todos visíveis: o auto-update (baixa o `latest.json`
+público do GitHub), a loja de skills (busca e auditorias em `https://skills.sh/api/*`, o único
+endereço que o plugin HTTP pode acessar) e as instalações que você dispara, que rodam num terminal à
+vista.
+
 ### Front-end
 
 - **Estado:** três stores [Zustand](https://zustand.docs.pmnd.rs):
@@ -248,6 +258,7 @@ Para gerar os ícones a partir da logo: `pnpm tauri icon docs/brand/logo-v2/rast
 - [docs/ROADMAP.md](docs/ROADMAP.md): os passos e o status
 - [docs/BRAND.md](docs/BRAND.md): identidade visual (Mono + logo Rastro)
 - [docs/LINK.md](docs/LINK.md): protocolo ORCH Link (acesso remoto)
+- [docs/SEGURANCA-INSTALACAO.md](docs/SEGURANCA-INSTALACAO.md): como o ORCH instala agentes e skills com segurança
 - [CHANGELOG.md](CHANGELOG.md): o que mudou em cada versão
 - [CONTRIBUTING.md](CONTRIBUTING.md): como contribuir
 

@@ -435,6 +435,28 @@ export function addTerminalPreset(presetId: string, screen?: Point) {
   );
 }
 
+/**
+ * Terminal comum (shell local) que já digita um comando ao abrir. Usado pela loja de skills:
+ * o comando roda à vista, no canvas, e o usuário pode acompanhar e cancelar.
+ */
+export function addCommandTerminal(title: string, command: string, cwd = "") {
+  const a = active();
+  if (!a) return false;
+  const at = screenToWorld(a.c.camera, { x: viewport.w / 2 - 320, y: viewport.h / 2 - 200 });
+  addNodes(
+    a.wsId,
+    [
+      {
+        kind: "terminal",
+        title,
+        term: { preset: "shell", command, cwd, env: { kind: "local", target: "" }, fontSize: 13, ...terminalDefaults() },
+      },
+    ],
+    at,
+  );
+  return true;
+}
+
 // ---------- coordenadas ----------
 
 /** Ponto da tela (clientX/Y) → mundo, usando o viewport e a câmera do workspace ativo. */

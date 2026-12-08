@@ -2,7 +2,8 @@
 import { useTranslation } from "react-i18next";
 import { openCommandBar } from "@/features/CommandBar";
 import { openSettings } from "@/features/Settings";
-import { Bell, BellOff, Coffee, Command, Moon, Palette, Redo2, Settings, Sun, Undo2 } from "lucide-react";
+import { Bell, BellOff, Blocks, Coffee, Command, Moon, Palette, Redo2, Settings, Sun, Undo2 } from "lucide-react";
+import { openSkillStore } from "@/features/SkillStore";
 import { useApp, useActiveWorkspace } from "@/state/appStore";
 import { useCanvas } from "@/state/canvasStore";
 import { shortcutLabel } from "@/core/shortcuts";
@@ -70,6 +71,9 @@ export function Toolbar({ onDesignSystem }: { onDesignSystem: () => void }) {
           onClick={() => useApp.getState().setUi({ notifications: !notifications })}
         >
           {notifications ? <Bell size={16} /> : <BellOff size={16} />}
+        </IconButton>
+        <IconButton label={t("toolbar.skills")} shortcut={shortcutLabel("app.skills")} onClick={openSkillStore}>
+          <Blocks size={16} />
         </IconButton>
         <IconButton label={t("toolbar.commandBar")} shortcut={shortcutLabel("app.commandBar")} onClick={() => openCommandBar(false)}>
           <Command size={16} />

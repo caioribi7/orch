@@ -35,7 +35,8 @@ let detectCache: Promise<Record<string, string | null>> | null = null;
 /** Quais CLIs dos presets estão instalados. Resultado em cache (redetectar = `force`). */
 export function detectAgents(force = false): Promise<Record<string, string | null>> {
   if (!detectCache || force) {
-    const cmds = PRESETS.map((p) => p.command).filter(Boolean);
+    // "npm" junto: a instalação de agentes (install.ts) precisa saber se o Node.js existe.
+    const cmds = [...PRESETS.map((p) => p.command).filter(Boolean), "npm"];
     detectCache = isTauri
       ? invoke<[string, string | null][]>("agents_detect", { commands: cmds }).then((r) => Object.fromEntries(r))
       : Promise.resolve(Object.fromEntries(cmds.map((c) => [c, null])));

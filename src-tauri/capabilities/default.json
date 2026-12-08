@@ -11,6 +11,14 @@
     "opener:default",
     "dialog:allow-open",
     "dialog:allow-save",
-    "notification:default"
+    "notification:default",
+    {
+      "identifier": "http:default",
+      "allow": [
+        {
+          "url": "https://skills.sh/api/*"
+        }
+      ]
+    }
   ]
 }

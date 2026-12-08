@@ -92,7 +92,8 @@
     "keepAwake": "Keep the computer awake",
     "keepAwakeOn": "Keeping the computer awake (click to turn off)",
     "notificationsOn": "Notifications on",
-    "notificationsOff": "Notifications off"
+    "notificationsOff": "Notifications off",
+    "skills": "Skill store"
   },
   "canvas": {
     "label": "Canvas of workspace {{name}}",
@@ -205,7 +206,8 @@
         "routines": "Routines",
         "rooms": "Branch Rooms",
         "settings": "Settings",
-        "digest": "Digest (local LLM summaries)"
+        "digest": "Digest (local LLM summaries)",
+        "skills": "Skill store"
       },
       "workspace": {
         "new": "New workspace",
@@ -374,7 +376,33 @@
     },
     "pasteImageFailed": "Could not paste the image: {{error}}",
     "scrollLocked": "Auto-scroll locked",
-    "scrollUnlocked": "Auto-scroll unlocked"
+    "scrollUnlocked": "Auto-scroll unlocked",
+    "install": {
+      "short": "Not installed: click to install",
+      "nodeTitle": "Installing {{name}}",
+      "notInstalled": "{{name}} is not installed on this computer.",
+      "pricing": {
+        "free": "free",
+        "freePlan": "free plan",
+        "paid": "paid"
+      },
+      "price": {
+        "claude": "Needs a Claude subscription (Pro or Max) or Anthropic API credits.",
+        "codex": "Needs a paid ChatGPT plan (Plus or higher) or an OpenAI API key.",
+        "opencode": "Open source. Works with free models, no account needed, or with your own API key.",
+        "gemini": "Open source. Signing in with a Google account gives a free daily quota.",
+        "copilot": "Works on the free GitHub Copilot plan, with usage limits; paid plans give more."
+      },
+      "viaNpm": "Official source: npm package {{pkg}}.",
+      "viaScript": "Official source: Anthropic's native installer (claude.ai, over HTTPS). It updates itself.",
+      "nodeMin": "Needs Node.js {{v}} or newer.",
+      "needsNode": "Installing this agent needs Node.js (version {{v}} or newer), which was not found. Install Node.js and come back.",
+      "getNode": "Download Node.js",
+      "codexWindows": "On Windows, Codex is still experimental; OpenAI recommends running it in WSL.",
+      "run": "Install in this terminal",
+      "site": "Official site",
+      "after": "The install runs right here, in view: you can follow it and cancel with Ctrl+C. When it finishes, open a new terminal and pick the agent. It asks you to sign in the first time."
+    }
   },
   "roles": {
     "title": "Roles",
@@ -946,5 +974,35 @@
     "install": "Update",
     "downloading": "Downloading… {{progress}}%",
     "failed": "Couldn't update right now. Try again later."
+  },
+  "skillStore": {
+    "title": "Skill store",
+    "subtitle": "Skills from the public skills.sh directory: extra instructions that teach your agent to do something well.",
+    "placeholder": "Search skills (e.g. react, testing, design)",
+    "search": "Search",
+    "searching": "Searching…",
+    "try": "Start with a topic:",
+    "privacy": "Nothing is sent until you search. Searching sends only the text you typed to skills.sh; installing turns off the CLI's telemetry.",
+    "error": "Could not reach skills.sh. Check your connection and try again.",
+    "results": "Results",
+    "empty": "No skills found.",
+    "installs": "Installs",
+    "installsN": "{{n}} installs",
+    "audits": "Security audits",
+    "auditLoading": "Loading audits…",
+    "auditNone": "This skill has no published audit yet.",
+    "where": "Where to install",
+    "global": "In every project (global)",
+    "workspace": "Only in this workspace ({{dir}})",
+    "noWsDir": "Only in this workspace (set the workspace folder first)",
+    "command": "Command",
+    "commandHint": "Runs in a new terminal on the canvas, with the official skills CLI (Vercel) at a pinned version. It asks which agents to install into. You can cancel with Ctrl+C.",
+    "needsNode": "Installing skills needs Node.js (npx).",
+    "acceptWarn": "One or more audits flagged a risk. I read the warnings and want to install anyway.",
+    "acceptNone": "Without an audit, nobody has reviewed this skill. A skill can tell the agent to run commands. I reviewed the code and want to install it.",
+    "install": "Install",
+    "code": "Code",
+    "nodeTitle": "Skill: {{name}}",
+    "started": "Installing {{name}} in a new terminal."
   }
 }
