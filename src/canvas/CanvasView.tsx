@@ -677,18 +677,34 @@ export function CanvasView({ ws }: { ws: Workspace }) {
   );
 }
 
-/** Grade de pontos desenhada pelo CSS do próprio viewport: custo ~zero, segue a câmera. */
+/**
+ * Grade de pontos desenhada pelo CSS do próprio viewport: custo ~zero, segue a câmera.
+ *
+ * Por que não tremer: com zoom, o espaçamento e a posição dos pontos caem entre pixels. Um ponto
+ * pequeno de borda dura (<1 px) aparece ou some conforme cai no centro de um pixel, e isso pisca a
+ * cada quadro do zoom. Então:
+ * - o ponto tem raio ≥ 1 px e uma borda suave de 1 px (antisserrilhado estável em qualquer posição);
+ * - as duas grades (de 20 e de 100) ficam sempre desenhadas e a fina some aos poucos quando fica
+ *   densa, em vez de trocar de uma vez num limite de zoom (o "pulo" também parecia tremor).
+ */
 function gridStyle(bg: Workspace["background"], cam: { x: number; y: number; zoom: number }): React.CSSProperties {
   if (bg === "transparent") return { background: "transparent" };
   if (bg === "plain") return { background: "var(--orch-canvas)" };
-  // Com zoom muito baixo a grade de 20 vira ruído: troca para a de 100.
-  const step = 20 * cam.zoom < 9 ? 100 : 20;
-  const s = step * cam.zoom;
-  const dot = Math.max(0.8, Math.min(1.6, 1.2 * cam.zoom));
+  const r = Math.max(1, Math.min(1.6, 1.2 * cam.zoom));
+  const dot = (alpha: number) => {
+    const c = alpha >= 1 ? "var(--orch-grid)" : `color-mix(in srgb, var(--orch-grid) ${Math.round(alpha * 100)}%, transparent)`;
+    return `radial-gradient(circle, ${c} ${(r - 0.5).toFixed(2)}px, transparent ${(r + 0.5).toFixed(2)}px)`;
+  };
+  const fine = 20 * cam.zoom;
+  const coarse = 100 * cam.zoom;
+  // Grade fina: inteira com 16 px de espaço ou mais, some até 8 px.
+  const fineAlpha = Math.max(0, Math.min(1, (fine - 8) / 8));
+  const layers: { img: string; s: number }[] = [{ img: dot(1), s: coarse }];
+  if (fineAlpha > 0) layers.unshift({ img: dot(fineAlpha), s: fine });
   return {
     backgroundColor: "var(--orch-canvas)",
-    backgroundImage: `radial-gradient(circle, var(--orch-grid) ${dot}px, transparent ${dot + 0.4}px)`,
-    backgroundSize: `${s}px ${s}px`,
-    backgroundPosition: `${cam.x - s / 2}px ${cam.y - s / 2}px`,
+    backgroundImage: layers.map((l) => l.img).join(", "),
+    backgroundSize: layers.map((l) => `${l.s}px ${l.s}px`).join(", "),
+    backgroundPosition: layers.map((l) => `${cam.x - l.s / 2}px ${cam.y - l.s / 2}px`).join(", "),
   };
 }
