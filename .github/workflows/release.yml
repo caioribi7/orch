@@ -2,6 +2,8 @@ name: Release
 
 # Ao enviar uma tag "v1.0.0", gera os instaladores (MSI/NSIS, AppImage/deb/rpm, DMG) e cria um
 # rascunho de release no GitHub com eles. Publicar o rascunho é manual.
+# Auto-update: os pacotes são assinados com a chave do secret TAURI_SIGNING_PRIVATE_KEY e o
+# tauri-action sobe o latest.json, que o app instalado consulta em releases/latest.
 on:
   push:
     tags: ["v*"]
@@ -63,6 +65,8 @@ jobs:
       - uses: tauri-apps/tauri-action@v0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
         with:
           tagName: ${{ github.ref_name }}
           releaseName: "ORCH ${{ github.ref_name }}"
@@ -70,3 +74,4 @@ jobs:
           releaseDraft: true
           prerelease: false
           args: ${{ matrix.args }}
+          includeUpdaterJson: true
