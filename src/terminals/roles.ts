@@ -8,11 +8,11 @@ import type { Role, TerminalConfig } from "@/core/model";
 import { useApp } from "@/state/appStore";
 
 export const BUILTIN_ROLES = [
-  { id: "lead", color: "#FF3EA5" },
-  { id: "builder", color: "#2EE6FF" },
-  { id: "reviewer", color: "#FFD23F" },
-  { id: "tester", color: "#3DDC97" },
-  { id: "docs", color: "#A78BFA" },
+  { id: "lead", color: "#2F6BFF" },
+  { id: "builder", color: "#8F8F8F" },
+  { id: "reviewer", color: "#FF9F0A" },
+  { id: "tester", color: "#2BD576" },
+  { id: "docs", color: "#FF2D87" },
 ] as const;
 
 export function builtinRole(id: string): Role | null {

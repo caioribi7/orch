@@ -306,6 +306,8 @@ export type Locale = "pt-BR" | "en";
 
 export interface UiPrefs {
   theme: ThemePref;
+  /** Cor de accent da interface Mono: preset (white, red, blue, pink, green) ou "#rrggbb". Padrão: white. */
+  accent?: string;
   locale: Locale;
   sidebarCollapsed: boolean;
   minimapVisible: boolean;

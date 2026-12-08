@@ -421,7 +421,7 @@ export function focusTerminal(id: Id) {
 export function findInTerminal(id: Id, query: string, back = false) {
   const s = sessions.get(id);
   if (!s || !query) return false;
-  const opts = { decorations: { activeMatchColorOverviewRuler: "#2ee6ff", matchOverviewRuler: "#ff3ea5" } };
+  const opts = { decorations: { activeMatchColorOverviewRuler: "#ffffff", matchOverviewRuler: "#8f8f8f" } };
   return back ? s.search.findPrevious(query, opts) : s.search.findNext(query, opts);
 }
 

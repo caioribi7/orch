@@ -129,7 +129,7 @@ orch presets | orch debug
 \`\`\`
 orch notify "Build finished"        # desktop notification + attention dot
 orch rename "API agent"             # rename yourself (or: orch rename <peer> <name>)
-orch color "#2EE6FF"                # change your color
+orch color "#2F6BFF"                # change your color
 orch arrange                        # line up the nodes wired to you next to you
 \`\`\`
 Add \`--json\` to any command for machine-readable output.

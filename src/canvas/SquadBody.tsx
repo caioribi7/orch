@@ -330,7 +330,7 @@ function MemberRow({
       )}
     >
       <div className="flex items-center gap-2 w-full min-w-0">
-        <span className="relative shrink-0 grid place-items-center rounded-full" style={{ width: big ? 34 : 28, height: big ? 34 : 28, background: `color-mix(in srgb, ${tint} 18%, transparent)`, color: tint }}>
+        <span className="relative shrink-0 grid place-items-center rounded-md" style={{ width: big ? 34 : 28, height: big ? 34 : 28, background: `color-mix(in srgb, ${tint} 18%, transparent)`, color: tint }}>
           <Icon size={big ? 17 : 14} aria-hidden />
           <span
             aria-hidden
@@ -354,7 +354,7 @@ function MemberRow({
         )}
       </div>
       {big && role && (
-        <span className="text-2xs font-semibold px-1.5 h-5 inline-flex items-center rounded-full border" style={{ color: role.color, borderColor: `color-mix(in srgb, ${role.color} 45%, transparent)` }}>
+        <span className="text-2xs font-semibold px-1.5 h-5 inline-flex items-center rounded-xs border" style={{ color: role.color, borderColor: `color-mix(in srgb, ${role.color} 45%, transparent)` }}>
           {role.name}
         </span>
       )}

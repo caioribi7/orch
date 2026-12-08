@@ -18,8 +18,8 @@ export function seedCanvas(wsId: Id): CanvasFile {
   if (!toSeed.has(wsId)) return file;
   toSeed.delete(wsId);
   let doc = file.doc;
-  doc = addNode(doc, { ...makeNode("terminal", { x: 80, y: 80, w: 560, h: 340 }, i18n.t("seed.lead")), color: "#FF3EA5" });
-  doc = addNode(doc, { ...makeNode("terminal", { x: 760, y: 180, w: 560, h: 300 }, i18n.t("seed.reviewer")), color: "#2EE6FF" });
+  doc = addNode(doc, { ...makeNode("terminal", { x: 80, y: 80, w: 560, h: 340 }, i18n.t("seed.lead")), color: "#2F6BFF" });
+  doc = addNode(doc, { ...makeNode("terminal", { x: 760, y: 180, w: 560, h: 300 }, i18n.t("seed.reviewer")), color: "#8F8F8F" });
   doc = addNode(doc, makeNode("note", { x: 80, y: 480, w: 360, h: 260 }, i18n.t("seed.plan")));
   doc = addNode(doc, makeNode("text", { x: 760, y: 80, w: 400, h: 60 }, i18n.t("seed.welcome")));
   return { ...file, doc, camera: { x: 40, y: 20, zoom: 0.85 } };

@@ -74,9 +74,9 @@ export const NodeView = memo(function NodeView({ wsId, id }: { wsId: Id; id: Id 
         selected ? "border-transparent" : "border-line",
       )}
     >
-      {/* Seleção: borda tracejada ciano por fora do nó */}
+      {/* Seleção: borda na cor do accent por fora do nó */}
       {selected && (
-        <div className="orch-sel pointer-events-none absolute -inset-[5px] rounded-[18px] border-[1.5px] border-dashed border-signal" />
+        <div className="orch-sel pointer-events-none absolute -inset-[5px] rounded-[10px] border-[1.5px] border-dashed border-signal" />
       )}
 
       <header
@@ -88,7 +88,7 @@ export const NodeView = memo(function NodeView({ wsId, id }: { wsId: Id; id: Id 
         )}
       >
         {num > 0 && num <= 9 ? (
-          <kbd aria-label={`Alt+${num}`} className="shrink-0 size-5 grid place-items-center rounded-[5px] bg-signal text-bg text-2xs font-bold">
+          <kbd aria-label={`Alt+${num}`} className="shrink-0 size-5 grid place-items-center rounded-[3px] bg-signal text-on-signal text-2xs font-bold">
             {num}
           </kbd>
         ) : (
@@ -100,7 +100,7 @@ export const NodeView = memo(function NodeView({ wsId, id }: { wsId: Id; id: Id 
         {node.term?.lead && <Crown size={13} className="text-attention shrink-0" aria-label="Lead" />}
         {role && (
           <span
-            className="shrink-0 text-2xs font-semibold px-1.5 h-5 inline-flex items-center rounded-full border"
+            className="shrink-0 text-2xs font-semibold px-1.5 h-5 inline-flex items-center rounded-xs border"
             style={{ color: role.color, borderColor: `color-mix(in srgb, ${role.color} 45%, transparent)` }}
           >
             {role.name}
@@ -191,7 +191,7 @@ function GroupFrame({ node, selected, color, g }: { node: CanvasNode; selected: 
         borderColor: selected ? "var(--orch-signal)" : `color-mix(in srgb, ${color} 70%, transparent)`,
         background: `color-mix(in srgb, ${color} 6%, transparent)`,
       }}
-      className={cx("absolute left-0 top-0 rounded-2xl border-2 pointer-events-none", selected ? "border-solid" : "border-dashed")}
+      className={cx("absolute left-0 top-0 rounded-xl border-2 pointer-events-none", selected ? "border-solid" : "border-dashed")}
     >
       <header
         tabIndex={0}
@@ -248,7 +248,7 @@ function TextNodeView({ node, wsId, selected, g }: { node: CanvasNode; wsId: Id;
         !selected && "hover:outline hover:outline-1 hover:outline-dashed hover:outline-line",
       )}
     >
-      {selected && <div className="pointer-events-none absolute -inset-[5px] rounded-[10px] border-[1.5px] border-dashed border-signal" />}
+      {selected && <div className="pointer-events-none absolute -inset-[5px] rounded-[8px] border-[1.5px] border-dashed border-signal" />}
       <TextBody node={node} wsId={wsId} selected={selected} editing={editing} setEditing={setEditing} />
       {selected && !node.locked && !editing && (
         <div

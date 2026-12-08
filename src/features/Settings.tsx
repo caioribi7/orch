@@ -11,6 +11,8 @@ import { SHORTCUTS, type ShortcutId, eventToCombo, formatCombo, keysFor, setShor
 import { isTauri, storageRoot } from "@/core/storage";
 import { setLocale } from "@/core/i18n";
 import { Button, Dialog, Kbd, Tabs, cx, confirmDialog } from "@/design/ui";
+import { ACCENT_PRESETS, DEFAULT_ACCENT, accentColor, isCustomAccent } from "@/design/accent";
+import { useResolvedTheme } from "@/app/theme";
 import { toast } from "@/design/ui/Toast";
 import { useApp } from "@/state/appStore";
 import { fileOp, join, listDir, type Entry } from "@/code/git";
@@ -50,8 +52,8 @@ function Row({ label, hint, children }: { label: string; hint?: string; children
   );
 }
 const Toggle = ({ on, onChange, label }: { on: boolean; onChange: (v: boolean) => void; label: string }) => (
-  <button type="button" role="switch" aria-checked={on} aria-label={label} onClick={() => onChange(!on)} className={cx("w-10 h-6 rounded-full p-0.5 transition-colors focus-visible:outline-2 focus-visible:outline-signal", on ? "bg-signal" : "bg-surface-2 border border-line")}>
-    <span className={cx("block size-5 rounded-full bg-fg transition-transform", on && "translate-x-4 bg-on-signal")} />
+  <button type="button" role="switch" aria-checked={on} aria-label={label} onClick={() => onChange(!on)} className={cx("w-10 h-6 rounded-sm p-0.5 transition-colors focus-visible:outline-2 focus-visible:outline-signal", on ? "bg-signal" : "bg-surface-2 border border-line")}>
+    <span className={cx("block size-5 rounded-xs bg-fg transition-transform", on && "translate-x-4 bg-on-signal")} />
   </button>
 );
 const sel = "h-8 px-2 rounded-md bg-bg border border-line text-sm";
@@ -84,6 +86,51 @@ export function zoomConflict(mod: UiPrefs["zoomModifier"], t: (k: string) => str
   return undefined;
 }
 
+/** Bolinhas dos presets de accent + um seletor de cor próprio. */
+function AccentPicker() {
+  const { t } = useTranslation();
+  const pref = useApp((s) => s.ui.accent) ?? DEFAULT_ACCENT;
+  const theme = useResolvedTheme();
+  const custom = isCustomAccent(pref);
+  const swatch = "size-6 rounded-sm border outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-surface focus-visible:ring-fg";
+  return (
+    <div role="radiogroup" aria-label={t("settings.accent")} className="flex items-center gap-2">
+      {ACCENT_PRESETS.map((p) => {
+        const on = pref === p.id;
+        return (
+          <button
+            key={p.id}
+            type="button"
+            role="radio"
+            aria-checked={on}
+            title={t(`settings.accents.${p.id}`)}
+            aria-label={t(`settings.accents.${p.id}`)}
+            onClick={() => setUi({ accent: p.id })}
+            className={cx(swatch, on ? "border-fg ring-1 ring-fg ring-offset-2 ring-offset-surface" : "border-line")}
+            style={{ background: p[theme] }}
+          />
+        );
+      })}
+      <label
+        title={t("settings.accents.custom")}
+        className={cx(swatch, "relative overflow-hidden cursor-pointer", custom ? "border-fg ring-1 ring-fg ring-offset-2 ring-offset-surface" : "border-line border-dashed")}
+        style={custom ? { background: pref } : undefined}
+      >
+        {!custom && <span className="absolute inset-0 grid place-items-center text-xs text-fg-3">+</span>}
+        <input
+          type="color"
+          role="radio"
+          aria-checked={custom}
+          aria-label={t("settings.accents.custom")}
+          value={accentColor(pref, theme).toLowerCase()}
+          onChange={(e) => setUi({ accent: e.target.value.toUpperCase() })}
+          className="absolute inset-0 opacity-0 cursor-pointer"
+        />
+      </label>
+    </div>
+  );
+}
+
 function General() {
   const { t } = useTranslation();
   const ui = useApp((s) => s.ui);
@@ -97,6 +144,9 @@ function General() {
             </option>
           ))}
         </select>
+      </Row>
+      <Row label={t("settings.accent")} hint={t("settings.accentHint")}>
+        <AccentPicker />
       </Row>
       <Row label={t("settings.language")}>
         <select className={sel} value={ui.locale} onChange={(e) => (setUi({ locale: e.target.value as Locale }), void setLocale(e.target.value as Locale))} aria-label={t("settings.language")}>

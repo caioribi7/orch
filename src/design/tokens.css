@@ -1,77 +1,83 @@
 /*
- * ORCH — Design tokens (identidade 01B "Neon Ciano")
+ * ORCH — Design tokens (identidade v2 "Mono" + logo Rastro, ver docs/BRAND.md)
  *
  * Como funciona:
  * 1. Os valores reais ficam em variáveis --orch-* dentro de [data-theme="dark"|"light"].
  * 2. O bloco @theme inline do Tailwind v4 expõe essas variáveis como utilitários
  *    (bg-surface, text-fg-2, border-line, ...). Trocar o tema = trocar o atributo no <html>.
  * 3. Nunca use hex direto nos componentes: use sempre um token.
+ * 4. A interface é preto e branco. A única cor é o ACCENT, escolhido pelo usuário em
+ *    Configurações (Branco, Vermelho, Azul, Rosa, Verde ou Custom). src/design/accent.ts
+ *    escreve --orch-accent* e --orch-signal* no <html> em tempo real; os valores abaixo são
+ *    só o padrão (Branco) para o primeiro quadro antes do React montar.
  *
- * Contraste (WCAG AA, texto normal ≥ 4.5:1) verificado em docs/BRAND.md.
+ * Contraste (WCAG AA, texto normal ≥ 4.5:1): fg-3 dá 6.5:1 no escuro e 5.3:1 no claro.
  */
 
 @import "tailwindcss";
+@import "@fontsource-variable/geist";
+@import "@fontsource-variable/geist-mono";
 @import "@fontsource-variable/jetbrains-mono";
 
 /* ---------- Tema escuro (padrão) ---------- */
 :root,
 [data-theme="dark"] {
   color-scheme: dark;
-  --orch-bg: #0b0a10; /* fundo da janela */
-  --orch-canvas: #0f0d15; /* fundo do canvas */
-  --orch-surface: #16131e; /* painéis, sidebar, menus */
-  --orch-surface-2: #1e1a29; /* hover / elevado */
-  --orch-surface-3: #262134; /* pressionado / ativo */
-  --orch-node: #14111b; /* corpo dos nós */
-  --orch-line: #2e2840; /* bordas */
-  --orch-line-soft: #221d30; /* divisórias */
-  --orch-grid: #2a2439; /* pontos da grade */
-  --orch-fg: #f6f2ff; /* texto principal */
-  --orch-fg-2: #c2bcd6; /* texto secundário */
-  --orch-fg-3: #8a82a3; /* texto apagado (5.0:1 sobre bg) */
-  --orch-accent: #ff3ea5; /* magenta — marca, destaque */
-  --orch-accent-hover: #ff62b6;
-  --orch-accent-soft: rgb(255 62 165 / 0.14);
-  --orch-on-accent: #0b0a10;
-  --orch-signal: #2ee6ff; /* ciano — cabos, seleção, sucesso */
-  --orch-signal-soft: rgb(46 230 255 / 0.14);
-  --orch-on-signal: #0b0a10;
-  --orch-attention: #ffd23f; /* ponto "esperando você" */
-  --orch-danger: #ff5470;
-  --orch-danger-soft: rgb(255 84 112 / 0.14);
-  --orch-shadow: 0 12px 32px rgb(0 0 0 / 0.45), 0 2px 6px rgb(0 0 0 / 0.35);
-  --orch-shadow-sm: 0 2px 8px rgb(0 0 0 / 0.35);
-  --orch-glass: rgb(22 19 30 / 0.78);
+  --orch-bg: #000000; /* fundo da janela */
+  --orch-canvas: #050505; /* fundo do canvas */
+  --orch-surface: #0e0e0e; /* painéis, sidebar, menus */
+  --orch-surface-2: #181818; /* hover / elevado */
+  --orch-surface-3: #222222; /* pressionado / ativo */
+  --orch-node: #0a0a0a; /* corpo dos nós */
+  --orch-line: #2a2a2a; /* bordas */
+  --orch-line-soft: #1c1c1c; /* divisórias */
+  --orch-grid: #2a2a2a; /* pontos da grade */
+  --orch-fg: #ffffff; /* texto principal */
+  --orch-fg-2: #bdbdbd; /* texto secundário */
+  --orch-fg-3: #8f8f8f; /* texto apagado (6.5:1 sobre bg) */
+  --orch-echo: #4a4a4a; /* eco mais distante da logo */
+  --orch-accent: #ffffff; /* accent do usuário (sobrescrito por accent.ts) */
+  --orch-accent-hover: #d9d9d9;
+  --orch-accent-soft: rgb(255 255 255 / 0.12);
+  --orch-on-accent: #000000;
+  --orch-signal: var(--orch-accent); /* cabos, seleção, foco: seguem o accent */
+  --orch-signal-soft: var(--orch-accent-soft);
+  --orch-on-signal: var(--orch-on-accent);
+  --orch-attention: var(--orch-accent); /* ponto "esperando você" */
+  --orch-success: #2bd576; /* diffs e estados de sucesso, independente do accent */
+  --orch-danger: #ff453a;
+  --orch-danger-soft: rgb(255 69 58 / 0.14);
+  --orch-shadow: 0 12px 32px rgb(0 0 0 / 0.6), 0 0 0 1px rgb(255 255 255 / 0.02);
+  --orch-shadow-sm: 0 2px 8px rgb(0 0 0 / 0.5);
+  --orch-glass: rgb(14 14 14 / 0.8);
 }
 
-/* ---------- Tema claro (derivado) ---------- */
+/* ---------- Tema claro ---------- */
 [data-theme="light"] {
   color-scheme: light;
-  --orch-bg: #fbfafe;
-  --orch-canvas: #f4f2fa;
+  --orch-bg: #ffffff;
+  --orch-canvas: #f6f6f6;
   --orch-surface: #ffffff;
-  --orch-surface-2: #f1eef8;
-  --orch-surface-3: #e7e2f2;
+  --orch-surface-2: #f1f1f1;
+  --orch-surface-3: #e6e6e6;
   --orch-node: #ffffff;
-  --orch-line: #dcd7ea;
-  --orch-line-soft: #ebe7f4;
-  --orch-grid: #cfc9df;
-  --orch-fg: #15121d;
-  --orch-fg-2: #4a4560;
-  --orch-fg-3: #6b6584; /* 5.2:1 sobre bg */
-  --orch-accent: #d1166f; /* magenta escurecido: 5.0:1 sobre branco */
-  --orch-accent-hover: #b70f5f;
-  --orch-accent-soft: rgb(209 22 111 / 0.1);
+  --orch-line: #dadada;
+  --orch-line-soft: #ebebeb;
+  --orch-grid: #d2d2d2;
+  --orch-fg: #000000;
+  --orch-fg-2: #3d3d3d;
+  --orch-fg-3: #6b6b6b; /* 5.3:1 sobre branco */
+  --orch-echo: #cfcfcf;
+  --orch-accent: #000000; /* "Branco" vira tinta preta no tema claro */
+  --orch-accent-hover: #262626;
+  --orch-accent-soft: rgb(0 0 0 / 0.08);
   --orch-on-accent: #ffffff;
-  --orch-signal: #007f99; /* ciano escurecido: 4.7:1 sobre branco */
-  --orch-signal-soft: rgb(0 127 153 / 0.1);
-  --orch-on-signal: #ffffff;
-  --orch-attention: #e0a800;
-  --orch-danger: #d42a48;
-  --orch-danger-soft: rgb(212 42 72 / 0.1);
-  --orch-shadow: 0 12px 32px rgb(40 30 70 / 0.14), 0 2px 6px rgb(40 30 70 / 0.08);
-  --orch-shadow-sm: 0 2px 8px rgb(40 30 70 / 0.1);
-  --orch-glass: rgb(255 255 255 / 0.82);
+  --orch-success: #0e7a3e;
+  --orch-danger: #d70015;
+  --orch-danger-soft: rgb(215 0 21 / 0.08);
+  --orch-shadow: 0 12px 32px rgb(0 0 0 / 0.12), 0 0 0 1px rgb(0 0 0 / 0.03);
+  --orch-shadow-sm: 0 2px 8px rgb(0 0 0 / 0.08);
+  --orch-glass: rgb(255 255 255 / 0.84);
 }
 
 /* ---------- Ponte para o Tailwind ---------- */
@@ -96,12 +102,14 @@
   --color-signal-soft: var(--orch-signal-soft);
   --color-on-signal: var(--orch-on-signal);
   --color-attention: var(--orch-attention);
+  --color-success: var(--orch-success);
+  --color-echo: var(--orch-echo);
   --color-danger: var(--orch-danger);
   --color-danger-soft: var(--orch-danger-soft);
   --color-glass: var(--orch-glass);
 
-  --font-sans: "JetBrains Mono Variable", ui-monospace, monospace;
-  --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
+  --font-sans: "Geist Variable", "Geist", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Geist Mono Variable", "Geist Mono", ui-monospace, monospace;
 
   --text-2xs: 11px;
   --text-2xs--line-height: 14px;
@@ -118,11 +126,12 @@
   --text-display: 56px;
   --text-display--line-height: 56px;
 
-  --radius-xs: 4px;
-  --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-lg: 14px;
-  --radius-xl: 20px;
+  /* Cantos quase retos (identidade Mono): presentes, mas discretos. */
+  --radius-xs: 2px;
+  --radius-sm: 3px;
+  --radius-md: 4px;
+  --radius-lg: 6px;
+  --radius-xl: 8px;
 
   --shadow-pop: var(--orch-shadow);
   --shadow-sm: var(--orch-shadow-sm);
@@ -153,7 +162,7 @@ body {
 :focus-visible {
   outline: 2px solid var(--orch-signal);
   outline-offset: 2px;
-  border-radius: 4px;
+  border-radius: 2px;
 }
 
 ::selection {
@@ -210,13 +219,13 @@ textarea,
 .orch-md em { font-style: italic; }
 .orch-md blockquote { border-left: 3px solid var(--orch-accent); padding-left: 0.8em; color: var(--orch-fg-2); }
 .orch-md hr { border: 0; border-top: 1px solid var(--orch-line); margin: 1em 0; }
-.orch-md code { font-family: "JetBrains Mono Variable", "JetBrains Mono", monospace; font-size: 0.88em; background: var(--orch-surface-2); padding: 0.1em 0.35em; border-radius: 4px; }
-.orch-md pre { background: var(--orch-surface); border: 1px solid var(--orch-line-soft); border-radius: 8px; padding: 0.7em 0.9em; overflow-x: auto; }
+.orch-md code { font-family: var(--font-mono); font-size: 0.88em; background: var(--orch-surface-2); padding: 0.1em 0.35em; border-radius: 2px; }
+.orch-md pre { background: var(--orch-surface); border: 1px solid var(--orch-line-soft); border-radius: 4px; padding: 0.7em 0.9em; overflow-x: auto; }
 .orch-md pre code { background: none; padding: 0; font-size: 0.85em; }
 .orch-md table { border-collapse: collapse; display: block; overflow-x: auto; max-width: 100%; }
 .orch-md th, .orch-md td { border: 1px solid var(--orch-line); padding: 0.3em 0.6em; text-align: left; }
 .orch-md th { background: var(--orch-surface-2); font-weight: 700; }
-.orch-md img { max-width: 100%; border-radius: 6px; }
+.orch-md img { max-width: 100%; border-radius: 3px; }
 .orch-md .math-block { overflow-x: auto; margin: 0 0 0.75em; }
 .orch-md .mermaid-src { margin: 0 0 0.75em; }
 .orch-md .mermaid-src svg { max-width: 100%; height: auto; }
@@ -224,12 +233,11 @@ textarea,
 .orch-md .empty { color: var(--orch-fg-3); }
 /* Código: cores do highlight.js com os tokens do ORCH */
 .orch-md .hljs-keyword, .orch-md .hljs-selector-tag, .orch-md .hljs-built_in { color: var(--orch-accent); }
-.orch-md .hljs-string, .orch-md .hljs-attr, .orch-md .hljs-template-variable { color: #3ddc97; }
-.orch-md .hljs-number, .orch-md .hljs-literal { color: var(--orch-attention); }
+.orch-md .hljs-string, .orch-md .hljs-attr, .orch-md .hljs-template-variable { color: var(--orch-success); }
+.orch-md .hljs-number, .orch-md .hljs-literal { color: var(--orch-fg-2); font-weight: 600; }
 .orch-md .hljs-comment, .orch-md .hljs-quote { color: var(--orch-fg-3); font-style: italic; }
-.orch-md .hljs-title, .orch-md .hljs-function, .orch-md .hljs-section { color: var(--orch-signal); }
-.orch-md .hljs-type, .orch-md .hljs-class { color: #a78bfa; }
-[data-theme="light"] .orch-md .hljs-string, [data-theme="light"] .orch-md .hljs-attr { color: #14945f; }
+.orch-md .hljs-title, .orch-md .hljs-function, .orch-md .hljs-section { color: var(--orch-fg); font-weight: 600; }
+.orch-md .hljs-type, .orch-md .hljs-class { color: var(--orch-fg-2); }
 
 /* ---------- Cabos ---------- */
 .orch-cable-vis {

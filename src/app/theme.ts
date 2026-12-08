@@ -1,6 +1,7 @@
 /** Tema: "system" segue o sistema operacional; o resultado vai para <html data-theme>. */
 import { useEffect, useSyncExternalStore } from "react";
 import { useApp } from "@/state/appStore";
+import { applyAccent } from "@/design/accent";
 
 const mq = typeof window !== "undefined" ? window.matchMedia("(prefers-color-scheme: light)") : null;
 
@@ -21,6 +22,9 @@ export function useApplyTheme() {
     document.documentElement.dataset.theme = theme;
     document.documentElement.style.colorScheme = theme;
   }, [theme]);
+  // Accent (a única cor da interface): muda junto com o tema, porque cada preset tem variante clara.
+  const accent = useApp((s) => s.ui.accent);
+  useEffect(() => applyAccent(accent, theme), [accent, theme]);
   // Material dos nós e estilo da seleção (Configurações → Canvas) também viram atributos do <html>.
   const material = useApp((s) => s.ui.nodeMaterial ?? "opaque");
   const selection = useApp((s) => s.ui.selectionStyle ?? "dashed");

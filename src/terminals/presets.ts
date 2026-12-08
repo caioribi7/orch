@@ -16,13 +16,13 @@ export interface Preset {
 }
 
 export const PRESETS: Preset[] = [
-  { id: "shell", label: "Shell", command: "", icon: SquareTerminal, color: "#C2BCD6" },
-  { id: "claude", label: "Claude Code", command: "claude", icon: Sparkles, color: "#FF3EA5" },
-  { id: "codex", label: "Codex", command: "codex", icon: Code2, color: "#2EE6FF" },
-  { id: "opencode", label: "OpenCode", command: "opencode", icon: Bot, color: "#3DDC97" },
-  { id: "gemini", label: "Gemini CLI", command: "gemini", icon: Gem, color: "#5B8CFF" },
-  { id: "copilot", label: "Copilot CLI", command: "copilot", icon: Cpu, color: "#A78BFA" },
-  { id: "custom", label: "Custom", command: "", icon: Wand2, color: "#FFD23F" },
+  { id: "shell", label: "Shell", command: "", icon: SquareTerminal, color: "#6B6B6B" },
+  { id: "claude", label: "Claude Code", command: "claude", icon: Sparkles, color: "#8F8F8F" },
+  { id: "codex", label: "Codex", command: "codex", icon: Code2, color: "#8F8F8F" },
+  { id: "opencode", label: "OpenCode", command: "opencode", icon: Bot, color: "#8F8F8F" },
+  { id: "gemini", label: "Gemini CLI", command: "gemini", icon: Gem, color: "#8F8F8F" },
+  { id: "copilot", label: "Copilot CLI", command: "copilot", icon: Cpu, color: "#8F8F8F" },
+  { id: "custom", label: "Custom", command: "", icon: Wand2, color: "#8F8F8F" },
 ];
 
 export const presetById = (id: string) => PRESETS.find((p) => p.id === id) ?? PRESETS[0]!;

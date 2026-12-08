@@ -177,7 +177,7 @@
   },
   "designSystem": {
     "title": "Design system",
-    "subtitle": "Identity 01B — Neon Cyan. Tokens in src/design/tokens.css.",
+    "subtitle": "Identity v2 — Mono · Rastro. Tokens in src/design/tokens.css.",
     "back": "Back to canvas",
     "tabs": {
       "colors": "Colors",
@@ -796,6 +796,16 @@
       "dark": "Dark",
       "light": "Light",
       "system": "System"
+    },
+    "accent": "Accent color",
+    "accentHint": "The only color in the interface: focus, selection, cables and the logo dot.",
+    "accents": {
+      "white": "White",
+      "red": "Red",
+      "blue": "Blue",
+      "pink": "Pink",
+      "green": "Green",
+      "custom": "Custom color"
     },
     "language": "Language",
     "notifications": "Notifications",

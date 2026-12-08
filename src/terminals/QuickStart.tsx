@@ -174,7 +174,7 @@ export function QuickStart({ node, wsId }: { node: CanvasNode; wsId: Id }) {
                 if (r.id === "lead") setLead(true);
               }}
               className={cx(
-                "h-7 px-2.5 rounded-full border text-xs inline-flex items-center gap-1.5",
+                "h-7 px-2.5 rounded-sm border text-xs inline-flex items-center gap-1.5",
                 roleId === r.id ? "border-current font-semibold" : "border-line text-fg-2 hover:border-fg-3",
               )}
               style={roleId === r.id ? { color: r.color } : undefined}

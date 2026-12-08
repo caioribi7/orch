@@ -15,19 +15,20 @@ import {
 export const STATE_VERSION = 1;
 export const CANVAS_VERSION = 1;
 
+/** Cores que o usuário pode dar a hubs, workspaces e nós: os tons Mono + os accents da marca. */
 export const ACCENT_CHOICES = [
-  "#FF3EA5",
-  "#2EE6FF",
+  "#FFFFFF",
+  "#8F8F8F",
+  "#4A4A4A",
+  "#FF3B30",
+  "#2F6BFF",
+  "#FF2D87",
+  "#2BD576",
   "#FFD23F",
-  "#7CFF6B",
-  "#FF8A3D",
-  "#A78BFA",
-  "#5B8CFF",
-  "#F6F2FF",
 ];
 
 export function defaultHub(): Hub {
-  return { id: newId(), name: "Principal", icon: "home", color: "#FF3EA5" };
+  return { id: newId(), name: "Principal", icon: "home", color: "#8F8F8F" };
 }
 
 export function defaultWorkspace(hubId: string, name: string): Workspace {
@@ -36,7 +37,7 @@ export function defaultWorkspace(hubId: string, name: string): Workspace {
     hubId,
     name,
     icon: "terminal-square",
-    color: "#2EE6FF",
+    color: "#8F8F8F",
     dir: "",
     agentInstructions: "",
     background: "grid",

@@ -28,7 +28,7 @@ export const KIND_META: Record<NodeKind, { icon: LucideIcon; color: string; step
   file: { icon: FileImage, color: "var(--orch-fg-2)", step: 3 },
   group: { icon: Frame, color: "var(--orch-fg-3)", step: 3 },
   binder: { icon: BookMarked, color: "#F59E6B", step: 3 },
-  squad: { icon: UsersRound, color: "#2EE6FF", step: 4 },
+  squad: { icon: UsersRound, color: "var(--orch-fg-2)", step: 4 },
 };
 
 export const TOOLS: { id: Tool; icon: LucideIcon; shortcut: `tool.${Tool}` }[] = [

@@ -246,7 +246,7 @@ function Composer({ target }: { target: { id: Id; wsId: Id } }) {
           /\.(png|jpe?g|gif|webp)$/i.test(f) ? (
             <img key={f} src={fileUrl(f)} alt={basename(f)} className="h-8 w-10 object-cover rounded-sm border border-line -rotate-3 shadow" />
           ) : (
-            <span key={f} className="h-6 px-2 flex items-center rounded-full bg-surface-2 text-2xs text-fg-2 max-w-40 truncate">{basename(f)}</span>
+            <span key={f} className="h-6 px-2 flex items-center rounded-sm bg-surface-2 text-2xs text-fg-2 max-w-40 truncate">{basename(f)}</span>
           ),
         )}
         <span className="flex-1" />

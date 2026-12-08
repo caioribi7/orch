@@ -74,7 +74,7 @@ export function ChatBadge({ node }: { node: Id }) {
   const n = useChatUnread((s) => s[node] ?? 0);
   if (!n) return null;
   return (
-    <span className="min-w-4 h-4 px-1 rounded-full bg-signal text-on-signal text-[10px] font-bold grid place-items-center" aria-label={i18n.t("chat.unread", { n })} title={i18n.t("chat.unread", { n })}>
+    <span className="min-w-4 h-4 px-1 rounded-xs bg-signal text-on-signal text-[10px] font-bold grid place-items-center" aria-label={i18n.t("chat.unread", { n })} title={i18n.t("chat.unread", { n })}>
       {n}
     </span>
   );
@@ -213,7 +213,7 @@ function Chat({ target }: { target: { id: Id; wsId: Id } }) {
             {x.role === "agent" && x === thread.turns[thread.turns.length - 1] && !working && (
               <div className="flex flex-wrap gap-1 mt-2">
                 {choicesIn(x.text).map((c, i) => (
-                  <button key={i} type="button" onClick={() => void send(`${i + 1}. ${c}`)} className="h-6 px-2 rounded-full border border-signal/50 text-2xs text-signal hover:bg-signal-soft">
+                  <button key={i} type="button" onClick={() => void send(`${i + 1}. ${c}`)} className="h-6 px-2 rounded-sm border border-signal/50 text-2xs text-signal hover:bg-signal-soft">
                     {i + 1}. {c}
                   </button>
                 ))}

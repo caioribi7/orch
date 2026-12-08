@@ -177,7 +177,7 @@
   },
   "designSystem": {
     "title": "Design system",
-    "subtitle": "Identidade 01B — Neon Ciano. Tokens em src/design/tokens.css.",
+    "subtitle": "Identidade v2 — Mono · Rastro. Tokens em src/design/tokens.css.",
     "back": "Voltar ao canvas",
     "tabs": {
       "colors": "Cores",
@@ -796,6 +796,16 @@
       "dark": "Escuro",
       "light": "Claro",
       "system": "Sistema"
+    },
+    "accent": "Cor de destaque",
+    "accentHint": "A única cor da interface: foco, seleção, cabos e o ponto da logo.",
+    "accents": {
+      "white": "Branco",
+      "red": "Vermelho",
+      "blue": "Azul",
+      "pink": "Rosa",
+      "green": "Verde",
+      "custom": "Cor própria"
     },
     "language": "Idioma",
     "notifications": "Notificações",

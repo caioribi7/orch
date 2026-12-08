@@ -23,7 +23,7 @@ import { CodeEditor, type EditorHandle } from "./Editor";
 import { gitMenu } from "./gitMenu";
 import { quickLook, showCommit } from "./QuickLook";
 
-const STATE_COLOR: Record<string, string> = { M: "text-attention", A: "text-signal", "?": "text-signal", D: "text-danger", R: "text-signal", U: "text-danger" };
+const STATE_COLOR: Record<string, string> = { M: "text-attention", A: "text-success", "?": "text-success", D: "text-danger", R: "text-success", U: "text-danger" };
 
 function setTree(wsId: Id, id: Id, patch: Partial<TreeConfig>) {
   const c = useCanvas.getState().canvases[wsId];
@@ -448,7 +448,7 @@ function Diff({ ctx, tick }: { ctx: Ctx; tick: number }) {
                       if (l.kind === "add" || l.kind === "del") void applyLine(f, i, true, staged);
                       else if (l.kind === "hunk") quoteHunk(f, i, ev.clientX, ev.clientY);
                     }}
-                    className={cx("px-2 whitespace-pre", l.kind === "add" && "bg-[color-mix(in_srgb,var(--orch-signal)_14%,transparent)] cursor-pointer", l.kind === "del" && "bg-[color-mix(in_srgb,var(--orch-danger)_14%,transparent)] cursor-pointer", l.kind === "hunk" && "text-signal cursor-pointer hover:underline", l.kind === "ctx" && "text-fg-3")}
+                    className={cx("px-2 whitespace-pre", l.kind === "add" && "bg-[color-mix(in_srgb,var(--orch-success)_14%,transparent)] cursor-pointer", l.kind === "del" && "bg-[color-mix(in_srgb,var(--orch-danger)_14%,transparent)] cursor-pointer", l.kind === "hunk" && "text-signal cursor-pointer hover:underline", l.kind === "ctx" && "text-fg-3")}
                   >
                     {l.text}
                   </div>

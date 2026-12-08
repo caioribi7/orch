@@ -454,7 +454,7 @@ export async function runCommand(me: Id, argv: string[], stdin?: string): Promis
         const name = rest.slice(1).join(" ").trim().slice(0, 60);
         if (!name) return fail("usage: orch hub new <name>");
         const prev = app.activeWorkspaceId;
-        const id = app.createHub({ name, icon: "layers", color: opt.color && /^#[0-9a-f]{6}$/i.test(opt.color) ? opt.color : "#2EE6FF" });
+        const id = app.createHub({ name, icon: "layers", color: opt.color && /^#[0-9a-f]{6}$/i.test(opt.color) ? opt.color : "#8F8F8F" });
         // Criar não muda a tela do usuário.
         if (prev) useApp.getState().setActiveWorkspace(prev);
         return ok(`created hub "${name}"`, { id });

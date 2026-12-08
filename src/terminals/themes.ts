@@ -1,7 +1,7 @@
 /**
  * Esquemas de cores do terminal.
  *
- * - "orch-dark" / "orch-light": a identidade 01B.
+ * - "orch-dark" / "orch-light": a identidade v2 (Mono).
  * - Paletas públicas conhecidas (créditos em docs/CREDITOS-TEMAS.md). São só valores de cor.
  * - Importados pelo usuário (iTerm2 `.itermcolors` e Ghostty), salvos em ~/.orch/themes.json.
  *
@@ -32,10 +32,10 @@ function s(id: string, name: string, dark: boolean, bg: string, fg: string, curs
 }
 
 export const BUILTIN_SCHEMES: TermScheme[] = [
-  s("orch-dark", "ORCH Neon (escuro)", true, "#14111b", "#f6f2ff", "#2ee6ff", "#ff3ea555",
-    "#221d30 #ff5470 #3ddc97 #ffd23f #5b8cff #ff3ea5 #2ee6ff #c2bcd6 #8a82a3 #ff7a90 #6ff0b8 #ffe27a #8aaeff #ff7cc2 #7ff0ff #f6f2ff"),
-  s("orch-light", "ORCH Neon (claro)", false, "#fbf9ff", "#1d1a26", "#007f99", "#d1166f33",
-    "#1d1a26 #d7263d #14945f #a87b00 #3557d6 #d1166f #007f99 #6b6584 #8a82a3 #e5485f #1fae73 #c49200 #4a6ef0 #e0378a #0096b4 #0b0a10"),
+  s("orch-dark", "ORCH Mono (escuro)", true, "#0a0a0a", "#ededed", "#ffffff", "#ffffff33",
+    "#1c1c1c #ff453a #2bd576 #ffd23f #2f6bff #ff2d87 #5ac8fa #bdbdbd #6b6b6b #ff6961 #5be39a #ffe066 #6b93ff #ff6aa9 #8ad9fb #ffffff"),
+  s("orch-light", "ORCH Mono (claro)", false, "#ffffff", "#111111", "#000000", "#00000022",
+    "#111111 #d70015 #0e7a3e #9a6b00 #1f55e0 #d1105f #0071a4 #6b6b6b #8f8f8f #e5333f #13964d #b88400 #3d6df0 #e0337a #0089c7 #000000"),
   s("dracula", "Dracula", true, "#282a36", "#f8f8f2", "#f8f8f2", "#44475a",
     "#21222c #ff5555 #50fa7b #f1fa8c #bd93f9 #ff79c6 #8be9fd #f8f8f2 #6272a4 #ff6e6e #69ff94 #ffffa5 #d6acff #ff92df #a4ffff #ffffff"),
   s("nord", "Nord", true, "#2e3440", "#d8dee9", "#d8dee9", "#434c5e",

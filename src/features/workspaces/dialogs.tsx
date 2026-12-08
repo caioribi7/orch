@@ -43,7 +43,7 @@ function WorkspaceDialog({ id }: { id?: Id }) {
   const existing = useApp((s) => s.workspaces.find((w) => w.id === id));
   const [form, setForm] = useState<Pick<Workspace, "name" | "icon" | "color" | "dir" | "agentInstructions" | "background" | "syncInstructions">>(
     () =>
-      existing ?? { name: "", icon: "terminal-square", color: "#2EE6FF", dir: "", agentInstructions: "", background: "grid", syncInstructions: false },
+      existing ?? { name: "", icon: "terminal-square", color: "#8F8F8F", dir: "", agentInstructions: "", background: "grid", syncInstructions: false },
   );
   const set = <K extends keyof typeof form>(k: K, v: (typeof form)[K]) => setForm((f) => ({ ...f, [k]: v }));
 
@@ -161,7 +161,7 @@ function WorkspaceDialog({ id }: { id?: Id }) {
 function HubDialog({ id }: { id?: Id }) {
   const { t } = useTranslation();
   const existing = useApp((s) => s.hubs.find((h) => h.id === id));
-  const [form, setForm] = useState<Omit<Hub, "id">>(() => existing ?? { name: "", icon: "briefcase", color: "#FF3EA5" });
+  const [form, setForm] = useState<Omit<Hub, "id">>(() => existing ?? { name: "", icon: "briefcase", color: "#8F8F8F" });
 
   const save = () => {
     const name = form.name.trim();
