@@ -16,6 +16,7 @@ import { useApp } from "@/state/appStore";
 import { fileOp, join, listDir, type Entry } from "@/code/git";
 import { ACCOUNT_ENV, createAccount, removeAccount, updateAccount, usageCounts } from "./accounts";
 import { DIGEST_DEFAULT, llm } from "./Digest";
+import { checkForUpdate, installUpdate, useUpdates } from "./updates";
 
 type Tab = "general" | "shortcuts" | "accounts" | "digest" | "backup" | "about";
 export const APP_VERSION = "1.1.0";
@@ -153,6 +154,9 @@ function General() {
       </Row>
       <Row label={t("settings.autoBackup")}>
         <Toggle label={t("settings.autoBackup")} on={ui.autoBackup !== false} onChange={(v) => setUi({ autoBackup: v })} />
+      </Row>
+      <Row label={t("settings.checkUpdates")} hint={t("settings.checkUpdatesHint")}>
+        <Toggle label={t("settings.checkUpdates")} on={ui.checkUpdates !== false} onChange={(v) => setUi({ checkUpdates: v })} />
       </Row>
       <Row label={t("settings.computerUse")} hint={t("settings.computerUseHint")}>
         <Toggle label={t("settings.computerUse")} on={!!ui.computerUse} onChange={(v) => setUi({ computerUse: v })} />
@@ -382,6 +386,31 @@ export function diagnostics(): string {
   ].join("\n");
 }
 
+function UpdateRow() {
+  const { t } = useTranslation();
+  const { status, version, progress } = useUpdates();
+  if (!isTauri) return null;
+  const label =
+    status === "checking" ? t("updates.checking")
+    : status === "none" ? t("updates.upToDate")
+    : status === "available" ? t("updates.available", { version })
+    : status === "downloading" ? t("updates.downloading", { progress: progress ?? 0 })
+    : status === "error" ? t("updates.failed")
+    : "";
+  return (
+    <div className="flex items-center gap-3">
+      {status === "available" ? (
+        <Button onClick={() => void installUpdate()}>{t("updates.install")}</Button>
+      ) : (
+        <Button variant="ghost" disabled={status === "checking" || status === "downloading"} onClick={() => void checkForUpdate()}>
+          {t("updates.check")}
+        </Button>
+      )}
+      <span className="text-xs text-fg-3" aria-live="polite">{label}</span>
+    </div>
+  );
+}
+
 function About() {
   const { t } = useTranslation();
   const report = async () => {
@@ -395,6 +424,7 @@ function About() {
       <p>
         <strong>ORCH {APP_VERSION}</strong> — {t("settings.aboutText")}
       </p>
+      <UpdateRow />
       <p className="text-xs text-fg-3">{t("settings.privacy")}</p>
       <pre className="p-2 rounded-md bg-bg text-2xs font-mono text-fg-2 whitespace-pre-wrap">{diagnostics()}</pre>
       <div className="flex gap-2">

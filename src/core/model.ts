@@ -332,6 +332,8 @@ export interface UiPrefs {
   confirmClose?: boolean;
   /** Backup automático a cada hora (padrão: sim). */
   autoBackup?: boolean;
+  /** Procurar atualizações ao abrir e a cada 6 h (padrão: sim). Só baixa o latest.json público. */
+  checkUpdates?: boolean;
   /** Tecla que faz a roda do mouse dar zoom: qualquer (Ctrl/⌘/Alt), só Ctrl/⌘, só Alt, ou nenhuma (roda = zoom). */
   zoomModifier?: "any" | "ctrl" | "alt" | "none";
   /** Corpo dos nós: opaco (padrão) ou vidro translúcido; e o estilo da seleção. */

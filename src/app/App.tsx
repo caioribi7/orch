@@ -18,6 +18,7 @@ import { RoutinesHost, openRoutines, startRoutines } from "@/features/Routines";
 import { RoomsDialogHost, openRooms } from "@/code/RoomsDialog";
 import { SettingsHost, applyShortcutPrefs, openSettings, startAutoBackup } from "@/features/Settings";
 import { ComputerHost } from "@/computer/ComputerHost";
+import { startUpdateCheck } from "@/features/updates";
 import { QuickLookHost } from "@/code/QuickLook";
 import { DigestHost, startDigestWatcher, toggleDigest } from "@/features/Digest";
 import { ConfirmHost, MenuHost, PromptHost, ToastHost, Button, useMenu } from "@/design/ui";
@@ -192,6 +193,7 @@ export default function App() {
   useEffect(() => startDigestWatcher(), []);
   useEffect(() => applyShortcutPrefs(), []);
   useEffect(() => startAutoBackup(), []);
+  useEffect(() => startUpdateCheck(), []);
   useTerminalSystem(goToTerminal);
 
   if (!hydrated) {

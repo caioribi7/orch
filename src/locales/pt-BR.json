@@ -837,7 +837,7 @@
     "confirmRestore": "Restaurar o backup {{name}}? Um backup do estado atual é feito antes.",
     "restored": "Restaurado. Recarregando…",
     "aboutText": "orquestra agentes de IA numa tela infinita. Código aberto (MIT), gratuito.",
-    "privacy": "Zero telemetria: nada sai do seu computador. O diagnóstico abaixo só é copiado quando você pede.",
+    "privacy": "Zero telemetria: nenhum dado seu sai do computador. A busca por atualizações só baixa um arquivo público do GitHub (dá para desligar em Geral). O diagnóstico abaixo só é copiado quando você pede.",
     "report": "Reportar problema",
     "reportCopied": "Diagnóstico copiado: cole na issue que vai abrir.",
     "whatHappened": "O que aconteceu",
@@ -847,6 +847,8 @@
     "autoBackup": "Backup automático a cada hora",
     "computerUse": "Computer Use",
     "computerUseHint": "Deixa agentes operarem outros apps. Cada app pede sua aprovação.",
+    "checkUpdates": "Procurar atualizações",
+    "checkUpdatesHint": "Ao abrir e a cada 6 h. Só baixa o arquivo público da última versão no GitHub.",
     "material": "Material dos nós",
     "opaque": "Opaco",
     "glass": "Vidro translúcido",
@@ -925,5 +927,14 @@
     "hour": "Por 1 hora",
     "deny": "Negar",
     "confirmClose": "Há {{count}} terminal(is) rodando. Fechar o ORCH encerra todos. Fechar mesmo assim?"
+  },
+  "updates": {
+    "check": "Procurar atualizações",
+    "checking": "Procurando…",
+    "upToDate": "O ORCH está atualizado.",
+    "available": "ORCH {{version}} disponível.",
+    "install": "Atualizar",
+    "downloading": "Baixando… {{progress}}%",
+    "failed": "Não deu para atualizar agora. Tente de novo mais tarde."
   }
 }

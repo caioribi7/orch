@@ -1,0 +1,17 @@
+{
+  "identifier": "desktop-capability",
+  "platforms": [
+    "macOS",
+    "windows",
+    "linux"
+  ],
+  "windows": [
+    "main"
+  ],
+  "permissions": [
+    "updater:default",
+    "process:allow-restart"
+  ],
+  "description": "Permissões só do desktop: procurar/instalar atualizações e reiniciar o app",
+  "$schema": "../gen/schemas/desktop-schema.json"
+}

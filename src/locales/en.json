@@ -837,7 +837,7 @@
     "confirmRestore": "Restore backup {{name}}? The current state is backed up first.",
     "restored": "Restored. Reloading…",
     "aboutText": "orchestrates AI agents on an infinite canvas. Open source (MIT), free.",
-    "privacy": "Zero telemetry: nothing leaves your computer. The diagnostics below are only copied when you ask.",
+    "privacy": "Zero telemetry: none of your data leaves your computer. The update check only downloads a public file from GitHub (turn it off in General). The diagnostics below are only copied when you ask.",
     "report": "Report a problem",
     "reportCopied": "Diagnostics copied: paste them into the issue that opens.",
     "whatHappened": "What happened",
@@ -847,6 +847,8 @@
     "autoBackup": "Automatic hourly backup",
     "computerUse": "Computer Use",
     "computerUseHint": "Lets agents operate other apps. Each app asks for your approval.",
+    "checkUpdates": "Check for updates",
+    "checkUpdatesHint": "On launch and every 6 h. Only downloads the public latest-release file from GitHub.",
     "material": "Node material",
     "opaque": "Opaque",
     "glass": "Translucent glass",
@@ -925,5 +927,14 @@
     "hour": "For 1 hour",
     "deny": "Deny",
     "confirmClose": "{{count}} terminal(s) running. Closing ORCH ends them all. Close anyway?"
+  },
+  "updates": {
+    "check": "Check for updates",
+    "checking": "Checking…",
+    "upToDate": "ORCH is up to date.",
+    "available": "ORCH {{version}} is available.",
+    "install": "Update",
+    "downloading": "Downloading… {{progress}}%",
+    "failed": "Couldn't update right now. Try again later."
   }
 }

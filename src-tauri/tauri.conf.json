@@ -35,7 +35,9 @@
   "bundle": {
     "active": true,
     "targets": "all",
-    "externalBin": ["binaries/orch-cli"],
+    "externalBin": [
+      "binaries/orch-cli"
+    ],
     "category": "DeveloperTool",
     "shortDescription": "Orquestre agentes de IA de programação numa tela infinita",
     "license": "MIT",
@@ -45,6 +47,18 @@
       "icons/128x128@2x.png",
       "icons/icon.icns",
       "icons/icon.ico"
-    ]
+    ],
+    "createUpdaterArtifacts": true
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEMwQ0IyNTQzQjAzNTQ5RDEKUldUUlNUV3dReVhMd0tBS0RGbU5TeVpuRkdDV3J5Q1lFdjRacGg2REtDR0NVeUwyY3EvdWI4U0YK",
+      "endpoints": [
+        "https://github.com/caioribi7/orch/releases/latest/download/latest.json"
+      ],
+      "windows": {
+        "installMode": "passive"
+      }
+    }
   }
 }
