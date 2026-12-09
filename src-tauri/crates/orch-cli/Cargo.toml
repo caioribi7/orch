@@ -1,6 +1,6 @@
 [package]
 name = "orch-cli"
-version = "1.2.0"
+version = "1.2.1"
 edition = "2024"
 license = "MIT"
 description = "CLI `orch`: o que os agentes usam para falar com o ORCH (copiado para ~/.orch/bin/orch)"

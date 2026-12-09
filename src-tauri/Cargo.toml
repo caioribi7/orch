@@ -3,7 +3,7 @@ members = ["crates/*"]
 
 [package]
 name = "orch"
-version = "1.2.0"
+version = "1.2.1"
 description = "ORCH — orquestrador de agentes de IA numa tela infinita"
 authors = ["Mateus"]
 license = "MIT"

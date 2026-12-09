@@ -21,7 +21,7 @@ import { DIGEST_DEFAULT, llm } from "./Digest";
 import { checkForUpdate, installUpdate, useUpdates } from "./updates";
 
 type Tab = "general" | "shortcuts" | "accounts" | "digest" | "backup" | "about";
-export const APP_VERSION = "1.2.0";
+export const APP_VERSION = "1.2.1";
 export const REPO_URL = "https://github.com/caioribi7/orch";
 
 export const useSettings = create<{ tab: Tab | null }>()(() => ({ tab: null }));

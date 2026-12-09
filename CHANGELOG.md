@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.1
+- Os pontos da grade do canvas não tremem mais ao dar zoom.
+- Primeira versão publicada com auto-update (a 1.2.0 não chegou a ser publicada).
+
 ## 1.2.0
 - Nova identidade visual: tema Mono (preto e branco) com cor de destaque escolhida em
   Configurações → Geral (Branco, Vermelho, Azul, Rosa, Verde ou própria), cantos quase retos,
