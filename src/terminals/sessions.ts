@@ -79,9 +79,18 @@ interface Session {
   pendingCommand: string;
   /** O shell é POSIX (bash/zsh/sh)? Muda aspas e atalhos. */
   posix: boolean;
+  /** Número do lançamento atual do processo (ver `spawn`). */
+  launch?: number;
 }
 
 const sessions = new Map<Id, Session>();
+/**
+ * Cada `spawn` recebe um número novo. Saída e "processo terminou" de um lançamento antigo são
+ * ignorados: ao reiniciar, hibernar/acordar ou reabrir um terminal, o processo velho é morto (no
+ * Windows isso sai com código 1) e o aviso dele chega até 1 s depois, quando o novo já está
+ * rodando. Sem isso, o terminal vivo aparecia como "processo terminou (código 1)".
+ */
+let launchSeq = 0;
 export const DEFAULT_SCROLLBACK = 10_000;
 const fontStack = (f?: string) =>
   `${f?.trim() ? `"${f.trim()}", ` : ""}"JetBrains Mono Variable", "JetBrains Mono", "Cascadia Mono", Consolas, Menlo, monospace`;
@@ -327,6 +336,9 @@ async function spawnOptions(s: Session, cfg: TerminalConfig) {
 
 async function spawn(s: Session, cfg: TerminalConfig) {
   s.spawned = true;
+  const launch = ++launchSeq;
+  s.launch = launch;
+  const current = () => s.launch === launch && sessions.get(s.id) === s;
   setStatus(s.id, { state: "starting", exitCode: undefined, error: undefined });
   if (!isTauri) {
     s.term.write(`\x1b[33m${i18n.t("terminal.browserOnly")}\x1b[0m\r\n`);
@@ -336,6 +348,7 @@ async function spawn(s: Session, cfg: TerminalConfig) {
   const onData = new Channel<ArrayBuffer>();
   let first = true;
   onData.onmessage = (buf) => {
+    if (!current()) return;
     if (s.scrollLock) {
       const y = s.term.buffer.active.viewportY;
       s.term.write(new Uint8Array(buf), () => s.term.scrollToLine(y));
@@ -359,6 +372,7 @@ async function spawn(s: Session, cfg: TerminalConfig) {
   };
   const onExit = new Channel<number | null>();
   onExit.onmessage = (code) => {
+    if (!current()) return; // aviso de um processo antigo, já substituído
     s.spawned = false;
     s.term.write(`\r\n\x1b[90m${i18n.t("terminal.exited", { code: code ?? "?" })}\x1b[0m\r\n`);
     setStatus(s.id, { state: "exited", exitCode: code });
@@ -371,6 +385,7 @@ async function spawn(s: Session, cfg: TerminalConfig) {
     if (cfg.task) clearTask(s);
     await invoke("pty_spawn", { id: s.id, opts, onData, onExit });
   } catch (e) {
+    if (!current()) return;
     s.spawned = false;
     const msg = String(e);
     s.term.write(`\x1b[31m${msg}\x1b[0m\r\n`);
@@ -435,6 +450,7 @@ export async function restart(id: Id) {
   const cfg = s && nodeOf(s)?.term;
   if (!s || !cfg) return;
   if (s.spawned && isTauri) {
+    s.launch = undefined;
     await invoke("pty_kill", { id }).catch(() => {});
     await new Promise((r) => setTimeout(r, 300));
   }
