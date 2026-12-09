@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.2.2
+- Terminais não aparecem mais como "processo terminou (código 1)" depois de reiniciar, hibernar ou reabrir: o aviso do processo antigo era aplicado ao novo.
+
 ## 1.2.1
 - Os pontos da grade do canvas não tremem mais ao dar zoom.
 - Primeira versão publicada com auto-update (a 1.2.0 não chegou a ser publicada).
